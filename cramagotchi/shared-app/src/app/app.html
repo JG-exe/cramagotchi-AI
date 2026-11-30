@@ -15,8 +15,17 @@
     <p class="app-tagline">Calm, zero-punishment study sanctuary</p>
   </header>
 
-  <!-- View pages: List / Add / Calendar -->
-  <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
+  <!-- View pages: List / Add / Calendar — one recessed track, one thumb
+       gliding between the pages (same pattern as the Deadline/Exam toggle).
+       On mobile the nav sits in a docked bottom bar so it never floats. -->
+  <div class="page-nav-dock">
+    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
+    <span
+      class="page-tab-thumb"
+      aria-hidden="true"
+      data-testid="page-tab-thumb"
+      [style.transform]="'translateX(' + activeIndex() * 100 + '%)'"
+    ></span>
     @for (page of pages; track page.id) {
       <button
         type="button"
@@ -28,7 +37,8 @@
         [attr.data-testid]="'page-tab-' + page.id"
       >{{ page.label }}</button>
     }
-  </nav>
+    </nav>
+  </div>
 
   <main class="app-layout">
     <!-- Study tasks panel: the active view page -->

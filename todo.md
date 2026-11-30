@@ -427,3 +427,20 @@ Metric: **V** = done
   Verified: 88 engine tests incl. 7 new `BreakLengthTest` specs,
   91/91 `ng test` (3 new break-span specs), `ng build` clean, KMP JS
   bundle resynced, desktop resources + android debug compile clean.
+- V **Sliding page nav, docked on mobile (feat/sliding-nav):** the
+  List/Add/Calendar tab bar now uses the same sliding pattern as the
+  Deadline/Exam toggle: one recessed pill track, one thumb that glides
+  between the three columns (transform driven by the active page index,
+  360ms standard ease). On mobile the nav is permanently visible, docked
+  to the bottom of the viewport with safe-area support; content keeps
+  clear via `--nav-dock-clearance`. On desktop (>= 768px) it returns to
+  the page flow above the layout. Tabs stay real buttons; the thumb is
+  decorative (`aria-hidden`, `pointer-events: none`).
+
+  Verified: 93/93 `ng test` (2 new nav specs: thumb glide + real-button
+  structure), `ng build` clean.
+- V **Nav dock bar on mobile (feat/sliding-nav):** the docked page nav no
+  longer floats: it rides in a fixed full-width bottom bar with the page
+  background, a subtle top border and a soft upward shadow; the pill
+  track sits centred inside it. On desktop the dock chrome disappears
+  and the nav returns to the page flow.

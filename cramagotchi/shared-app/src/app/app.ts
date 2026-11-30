@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MonsterStoreService } from './services/monster-store.service';
 import { ExamPortfolioComponent } from './components/exam-portfolio/exam-portfolio.component';
 import { TaskQueueComponent } from './components/task-queue/task-queue.component';
@@ -26,6 +26,11 @@ export class App {
 
   /** Active view page — List on boot. */
   readonly activePage = signal<ViewPage>('list');
+
+  /** Index of the active page — drives the nav thumb's glide. */
+  readonly activeIndex = computed(() =>
+    this.pages.findIndex((page) => page.id === this.activePage()),
+  );
 
   goToPage(page: ViewPage): void {
     this.activePage.set(page);
