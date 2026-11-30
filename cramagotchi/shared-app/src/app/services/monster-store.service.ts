@@ -51,6 +51,12 @@ export interface MonsterState {
   sleepUntil?: number;
   /** The active creature's own tint (∈ 0..359); undefined on legacy saves until reconciled. */
   hue?: number;
+  /**
+   * Total length (eating + sleeping) of the current sleep block, in ms —
+   * snack feeds buy a 5-minute break, meals a 20-minute one. Undefined on
+   * legacy saves; the UI falls back to the old uniform 25-minute meal span.
+   */
+  sleepBlockMs?: number;
 }
 
 /** One retired monster in the collected gallery (fully evolved only). */
@@ -348,6 +354,7 @@ function toMonsterState(m: KmpAppState['monster']): MonsterState {
     eatingUntil: m.eatingUntil ?? undefined,
     sleepUntil: m.sleepUntil ?? undefined,
     hue: m.hue ?? undefined,
+    sleepBlockMs: m.sleepBlockMs ?? undefined,
   };
 }
 

@@ -171,7 +171,14 @@ object CramagotchiEngine {
 
         var next = state.copy(
             tasks = updatedTasks,
-            monster = feedMonster(state.monster, newXp, newStage, now)
+            // The break the task earned: snacks buy a short one, meals a long one.
+            monster = feedMonster(
+                state.monster,
+                newXp,
+                newStage,
+                now,
+                if (task.weight == TaskWeight.SNACK) SNACK_FEED_CYCLE_MS else MEAL_FEED_CYCLE_MS
+            )
         )
         return graduateIfNeeded(next, now, hueRng)
     }
@@ -179,13 +186,16 @@ object CramagotchiEngine {
     /**
      * The feeding side-effect of every XP award: a SLEEPING monster quietly
      * banks the XP (anti-distraction lock — the sleep timer is untouched),
-     * anything else starts the 3 s EATING → 25 min SLEEPING cycle.
+     * anything else starts the 3 s EATING → break cycle. The break length
+     * follows what was eaten: a snack earns a 5-minute study break, a meal
+     * a 20-minute one.
      */
     private fun feedMonster(
         monster: MonsterState,
         newXp: Int,
         newStage: EvolutionStage,
-        now: Double
+        now: Double,
+        feedCycleMs: Double = MEAL_FEED_CYCLE_MS
     ): MonsterState {
         return if (monster.status == MonsterStatus.SLEEPING) {
             monster.copy(xp = newXp, stage = newStage, lastFedAt = now)
@@ -195,8 +205,9 @@ object CramagotchiEngine {
                 stage = newStage,
                 status = MonsterStatus.EATING,
                 lastFedAt = now,
-                eatingUntil = now + 3_000.0,
-                sleepUntil = now + 1_503_000.0
+                eatingUntil = now + EATING_MS,
+                sleepUntil = now + feedCycleMs,
+                sleepBlockMs = feedCycleMs
             )
         }
     }
@@ -487,6 +498,15 @@ object CramagotchiEngine {
     }
 
     private const val MILLIS_PER_DAY = 86_400_000.0
+
+    /** The 3-second eating phase every feed starts with. */
+    private const val EATING_MS = 3_000.0
+
+    /** Snack feed cycle: 3 s eating + a 5-minute study break. */
+    private const val SNACK_FEED_CYCLE_MS = 303_000.0
+
+    /** Meal feed cycle: 3 s eating + a 20-minute study break. */
+    private const val MEAL_FEED_CYCLE_MS = 1_203_000.0
 
     /**
      * Parse a `YYYY-MM-DD` string into a day count since the Unix epoch

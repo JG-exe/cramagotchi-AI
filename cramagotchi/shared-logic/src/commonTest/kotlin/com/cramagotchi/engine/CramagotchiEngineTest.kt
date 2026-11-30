@@ -72,7 +72,7 @@ class CramagotchiEngineTest {
         // Monster enters EATING state
         assertEquals(MonsterStatus.EATING, updated.monster.status)
         assertEquals(T + 3_000.0, updated.monster.eatingUntil)
-        assertEquals(T + 1_503_000.0, updated.monster.sleepUntil)
+        assertEquals(T + 1_203_000.0, updated.monster.sleepUntil)
 
         // lastFedAt updated
         assertEquals(T, updated.monster.lastFedAt)
@@ -98,8 +98,16 @@ class CramagotchiEngineTest {
             "Should transition from EATING to SLEEPING after eatingUntil"
         )
 
-        // After 1503001ms: SLEEPING → IDLE
-        val afterSleeping = CramagotchiEngine.evaluateTime(state, T + 1_503_001.0)
+        // Still asleep just before the 20-minute break ends
+        val beforeWake = CramagotchiEngine.evaluateTime(state, T + 1_202_999.0)
+        assertEquals(
+            MonsterStatus.SLEEPING,
+            beforeWake.monster.status,
+            "Must still be SLEEPING just before sleepUntil"
+        )
+
+        // After 1203001ms: SLEEPING → IDLE
+        val afterSleeping = CramagotchiEngine.evaluateTime(state, T + 1_203_001.0)
         assertEquals(
             MonsterStatus.IDLE,
             afterSleeping.monster.status,

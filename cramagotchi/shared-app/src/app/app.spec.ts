@@ -955,8 +955,8 @@ describe('App (view pages)', () => {
  * - A "back at HH:MM" end clock shows when the break ends.
  */
 describe('App (break timer)', () => {
-  function renderSleeping(sleepUntil: number): HTMLElement {
-    const mock = createMockStore({ status: 'SLEEPING', sleepUntil });
+  function renderSleeping(sleepUntil: number, sleepBlockMs?: number): HTMLElement {
+    const mock = createMockStore({ status: 'SLEEPING', sleepUntil, sleepBlockMs });
     TestBed.overrideProvider(MonsterStoreService, { useValue: mock });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -1015,5 +1015,36 @@ describe('App (break timer)', () => {
     const compiled = renderSleeping(0);
     expect(compiled.querySelector('[data-testid="break-timer-countdown"]')).toBeNull();
     expect(compiled.querySelector('[data-testid="break-timer-progress"]')).toBeNull();
+  });
+
+  // ── Break length follows the task weight ─────────────────
+
+  it('spans the progress bar over a snack break (5 min), not the meal length', () => {
+    // Snack block: 303_000 ms total (3 s eating + 5 min sleeping);
+    // 150 s remaining = halfway through the break.
+    const compiled = renderSleeping(Date.now() + 150_000, 303_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('spans the progress bar over the full 20 minutes for a meal break', () => {
+    // Meal block: 1_203_000 ms total (3 s eating + 20 min sleeping);
+    // 600 s remaining = halfway through the break.
+    const compiled = renderSleeping(Date.now() + 600_000, 1_203_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('falls back to the 25-minute span for legacy saves without a recorded block', () => {
+    // No sleepBlockMs (legacy): halfway of 25 min must read ~50%.
+    const compiled = renderSleeping(Date.now() + 750_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
   });
 });

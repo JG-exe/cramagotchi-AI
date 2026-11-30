@@ -112,16 +112,24 @@ export class MonsterSanctuaryComponent {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   });
 
-  /** Length of the passive focus block in seconds (25 min; the 3s eating
-   *  phase runs before the sleep block starts). */
-  readonly breakTotalSec = 1500;
+  /** Length of the current sleep block's sleeping phase, in seconds —
+   *  derived from the block the feed recorded (snack 5 min, meal 20 min),
+   *  minus the shared 3 s eating phase. Legacy saves without a recorded
+   *  block fall back to the old uniform 25-minute meal span. */
+  readonly LEGACY_BLOCK_MS = 1_503_000;
 
-  /** Break progress as 0–100, from elapsed time of the 25-min block. */
+  readonly breakTotalSec = computed(() => {
+    const block = this.store.monster().sleepBlockMs ?? this.LEGACY_BLOCK_MS;
+    return block / 1000 - 3;
+  });
+
+  /** Break progress as 0–100, from elapsed time of the current block. */
   readonly breakProgressPercent = computed(() => {
+    const total = this.breakTotalSec();
     const remaining = this.sleepRemainingSec();
     if (remaining === null) return 0;
-    const elapsed = this.breakTotalSec - remaining;
-    return Math.min(100, Math.max(0, (elapsed / this.breakTotalSec) * 100));
+    const elapsed = total - remaining;
+    return Math.min(100, Math.max(0, (elapsed / total) * 100));
   });
 
   /** Wall-clock time the break ends, as HH:mm (24h). */
