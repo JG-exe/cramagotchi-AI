@@ -92,8 +92,8 @@ describe('colour math', () => {
     const { light, dark } = deriveFullPalette('#8A5A44'); // warm coffee brown
     const baseHue = hexToHsl('#8A5A44').h;
 
-    // near-white surfaces quantize hue coarsely — allow a few degrees there
-    expect(Math.abs(hexToHsl(light['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(6);
+    // near-white surfaces quantize hue coarsely (one RGB step ≈ 7° there)
+    expect(Math.abs(hexToHsl(light['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(8);
     expect(Math.abs(hexToHsl(dark['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(2);
   });
 
