@@ -103,12 +103,32 @@ export class MonsterSanctuaryComponent {
     return Math.max(0, Math.round((until - Date.now()) / 1000));
   });
 
-  /** MM:SS countdown for the sleep banner. */
+  /** MM:SS countdown for the break timer. */
   readonly sleepCountdown = computed(() => {
     const total = this.sleepRemainingSec();
     if (total === null) return null;
     const mins = Math.floor(total / 60);
     const secs = total % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  });
+
+  /** Length of the passive focus block in seconds (25 min; the 3s eating
+   *  phase runs before the sleep block starts). */
+  readonly breakTotalSec = 1500;
+
+  /** Break progress as 0–100, from elapsed time of the 25-min block. */
+  readonly breakProgressPercent = computed(() => {
+    const remaining = this.sleepRemainingSec();
+    if (remaining === null) return 0;
+    const elapsed = this.breakTotalSec - remaining;
+    return Math.min(100, Math.max(0, (elapsed / this.breakTotalSec) * 100));
+  });
+
+  /** Wall-clock time the break ends, as HH:mm (24h). */
+  readonly breakEndTime = computed(() => {
+    const until = this.store.monster().sleepUntil;
+    if (!until) return null;
+    const d = new Date(until);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   });
 }

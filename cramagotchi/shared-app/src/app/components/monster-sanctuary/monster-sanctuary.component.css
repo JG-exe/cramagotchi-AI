@@ -180,45 +180,78 @@
 }
 
 /* ── Sleeping banner ───────────────────────────────────────────────── */
-.sleep-focus-banner {
+/* ── Break timer (SLEEPING presentation) ─────────────────────────────
+   The passive sleep block framed as an earned break: calm sleep-tinted
+   card, big mono countdown as the centerpiece, progress across the
+   25 minutes, and the wall-clock return time. */
+.break-timer {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
   text-align: center;
-  padding: var(--space-sm) var(--space-md);
-  background: #EEF0EA;
+  padding: var(--space-md);
   background: color-mix(in srgb, var(--color-status-sleep) 14%, var(--color-surface-elevated));
   border-radius: var(--radius-md);
 }
 
-.sleep-focus-text {
+.break-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: color-mix(in srgb, var(--color-status-sleep) 55%, var(--color-espresso-dark));
+  margin: 0;
+}
+
+.break-subtitle {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   color: color-mix(in srgb, var(--color-status-sleep) 60%, var(--color-espresso-dark));
+  margin: 0;
 }
 
-.pomodoro-row {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.pomodoro-hint {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.pomodoro-timer {
+.break-countdown {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-xl);
+  line-height: 1.1;
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  padding: 2px var(--space-xs);
+  padding: var(--space-2xs) var(--space-lg);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-diffuse-sm);
+}
+
+/* Break progress across the 25-minute block — same recessed track
+   language as the XP bar, filled with the sleep tone. */
+.break-progress-track {
+  width: 100%;
+  height: 0.5rem;
+  background: var(--color-surface-recessed);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-inset-recessed);
+  overflow: hidden;
+}
+
+.break-progress-fill {
+  height: 100%;
+  background: var(--color-status-sleep);
+  border-radius: var(--radius-pill);
+  transition: width var(--duration-normal) var(--ease-standard);
+}
+
+.break-end {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.break-end-time {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
 }
 
 /* ── Evolution & XP ────────────────────────────────────────────────── */

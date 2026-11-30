@@ -183,9 +183,9 @@ describe('App (root component)', () => {
     expect(mockStore.completeTaskWithTime).toHaveBeenCalledWith('task-1', null);
   });
 
-  // ── Test 4: Shows anti-distraction message when SLEEPING ──
+  // ── Test 4: Shows the break timer when SLEEPING ───────────
 
-  it('should display "Digesting peacefully" when monster status is SLEEPING', () => {
+  it('should display the break timer with the digesting line when monster status is SLEEPING', () => {
     mockStore = createMockStore({ status: 'SLEEPING', sleepUntil: Date.now() + 1_000_000 });
     TestBed.overrideProvider(MonsterStoreService, { useValue: mockStore });
 
@@ -193,9 +193,24 @@ describe('App (root component)', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const message = compiled.querySelector('[data-testid="digesting-message"]');
-    expect(message).toBeTruthy();
-    expect(message?.textContent).toContain('Digesting peacefully');
+    const timer = compiled.querySelector('[data-testid="break-timer"]');
+    expect(timer).toBeTruthy();
+    expect(timer?.textContent).toContain('Break time');
+    expect(timer?.textContent).toContain('Digesting peacefully');
+    // The old passive-block banner is fully replaced
+    expect(compiled.querySelector('[data-testid="digesting-message"]')).toBeNull();
+  });
+
+  it('should not render the break timer outside the SLEEPING status', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    for (const status of ['IDLE', 'EATING', 'HUNGRY'] as const) {
+      mockStore.monster.set({ ...mockStore.monster(), status });
+      fixture.detectChanges();
+      expect(compiled.querySelector('[data-testid="break-timer"]')).toBeNull();
+    }
   });
 
   // ── Test 5: Subject badge gets a deterministic per-subject colour ──
@@ -923,5 +938,82 @@ describe('App (view pages)', () => {
 
     expect(compiled.querySelectorAll('.page-tab-active').length).toBe(1);
     expect(compiled.querySelector('.page-tab-active')?.getAttribute('data-testid')).toBe('page-tab-calendar');
+  });
+});
+
+// ── Break timer (SLEEPING presentation) ───────────────────
+
+/**
+ * TDD Test Suite for the break-timer presentation of the passive sleep
+ * block. Written FIRST — must be reviewed before implementation.
+ *
+ * Contract under test (engine untouched — still SLEEPING + sleepUntil):
+ * - The sanctuary's sleeping banner is a break timer: "Break time" title,
+ *   the calm digesting line, a big MM:SS countdown as the centerpiece.
+ * - A progress bar fills across the 25-minute break (elapsed / 1500s,
+ *   clamped 0–100).
+ * - A "back at HH:MM" end clock shows when the break ends.
+ */
+describe('App (break timer)', () => {
+  function renderSleeping(sleepUntil: number): HTMLElement {
+    const mock = createMockStore({ status: 'SLEEPING', sleepUntil });
+    TestBed.overrideProvider(MonsterStoreService, { useValue: mock });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows a big MM:SS countdown as the timer centerpiece', () => {
+    const compiled = renderSleeping(Date.now() + 65_000); // 1 min 5 s left
+    const countdown = compiled.querySelector('[data-testid="break-timer-countdown"]');
+    expect(countdown).toBeTruthy();
+    expect(countdown?.textContent?.trim()).toMatch(/^\d{2}:\d{2}$/);
+    expect(countdown?.textContent?.trim()).toBe('01:05');
+  });
+
+  it('shows a progress bar near zero at the start of the break', () => {
+    const compiled = renderSleeping(Date.now() + 1_500_000); // fresh 25-min block
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(fill).toBeTruthy();
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThanOrEqual(0);
+    expect(width).toBeLessThan(5);
+  });
+
+  it('fills the progress bar to about half at the halfway point', () => {
+    const compiled = renderSleeping(Date.now() + 750_000); // ~12.5 min left
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(fill).toBeTruthy();
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('clamps the progress bar at 100% when the break has effectively elapsed', () => {
+    const compiled = renderSleeping(Date.now() + 500); // about to wake
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeLessThanOrEqual(100);
+    expect(width).toBeGreaterThan(95);
+  });
+
+  it('shows the clock time the break ends, as "back at HH:MM"', () => {
+    const until = Date.now() + 1_200_000;
+    const compiled = renderSleeping(until);
+    const end = compiled.querySelector('[data-testid="break-timer-end"]');
+    expect(end).toBeTruthy();
+
+    const expected = (() => {
+      const d = new Date(until);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    })();
+    expect(end?.textContent?.trim()).toBe(expected);
+    expect(compiled.querySelector('[data-testid="break-timer"]')?.textContent).toContain('back at');
+  });
+
+  it('keeps the timer hidden when no sleep block is set', () => {
+    const compiled = renderSleeping(0);
+    expect(compiled.querySelector('[data-testid="break-timer-countdown"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="break-timer-progress"]')).toBeNull();
   });
 });
