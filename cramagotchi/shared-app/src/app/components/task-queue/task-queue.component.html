@@ -1,10 +1,13 @@
 <section class="task-queue-container">
-  <header class="section-header">
-    <h2 class="section-title">Study Queue</h2>
-    <span class="active-count">{{ store.activeTasks().length }} remaining</span>
-  </header>
+  @if (view() !== 'add') {
+    <header class="section-header">
+      <h2 class="section-title">Study Queue</h2>
+      <span class="active-count">{{ store.activeTasks().length }} remaining</span>
+    </header>
+  }
 
   <!-- Task Creation Form -->
+  @if (view() !== 'list') {
   <form class="task-form" (ngSubmit)="onSubmit()" data-testid="task-form">
     <div class="form-row">
       <div class="field-title-wrap">
@@ -81,8 +84,10 @@
       </label>
     </div>
   </form>
+  }
 
   <!-- Active Tasks List -->
+  @if (view() !== 'add') {
   <div class="task-list" data-testid="active-tasks-list">
     @if (store.activeTasks().length === 0) {
       <div class="empty-state">
@@ -245,9 +250,10 @@
       </div>
     }
   </div>
+  }
 
   <!-- Devoured History Accordion -->
-  @if (filteredDevouredTasks().length > 0) {
+  @if (view() !== 'add' && filteredDevouredTasks().length > 0) {
     <div class="devoured-section">
       <button
         type="button"

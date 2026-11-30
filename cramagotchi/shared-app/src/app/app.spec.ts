@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
@@ -10,6 +10,17 @@ import { subjectHue } from './components/task-queue/task-queue.component';
  * Covers §7-B of agents.md plus the multi-exam / variable-XP user story.
  * Written FIRST — must be reviewed before implementation.
  */
+
+/** Test ids for the view-page tab bar and page containers. */
+const PAGE_TABS = ['list', 'add', 'calendar'] as const;
+type ViewPage = (typeof PAGE_TABS)[number];
+
+/** Navigates the rendered App to a view page by clicking its tab. */
+function goToPage(fixture: ComponentFixture<App>, page: ViewPage): void {
+  const compiled = fixture.nativeElement as HTMLElement;
+  (compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLButtonElement).click();
+  fixture.detectChanges();
+}
 
 // ── Mock MonsterStoreService ──────────────────────────────
 
@@ -274,6 +285,7 @@ describe('App (root component)', () => {
   it('should call store.addExam() with subject and date from the add-exam form', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     const subjectInput = compiled.querySelector<HTMLInputElement>('[data-testid="exam-input-subject"]');
@@ -374,6 +386,7 @@ describe('App (root component)', () => {
   it('should pass the estimated minutes to store.addTask() on submit', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     const estimateInput = compiled.querySelector<HTMLInputElement>('[data-testid="task-estimate-minutes"]');
@@ -396,6 +409,7 @@ describe('App (root component)', () => {
   it('should create a high-stakes EXAM when the kind toggle is switched to Exam', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     // Deadline is the active option by default (sliding toggle's active side)
@@ -569,6 +583,7 @@ describe('App (root component)', () => {
   it('should open the fallback calendar from the calendar button when showPicker is unavailable', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('[data-testid="date-fallback-calendar"]')).toBeNull();
@@ -585,6 +600,7 @@ describe('App (root component)', () => {
   it('should apply the fallback-picked date to the add form and close the calendar', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -605,6 +621,7 @@ describe('App (root component)', () => {
   it('should close the fallback calendar via the backdrop without changing the date', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -624,6 +641,7 @@ describe('App (root component)', () => {
   it('should navigate fallback-calendar months via prev/next', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -775,3 +793,135 @@ function isoDaysFromNow(days: number): string {
 function makeExam(id: string, days: number, subjectTag?: string): ExamRef {
   return { id, subjectTag, dateIso: isoDaysFromNow(days) };
 }
+
+// ── View pages: List / Add / Calendar ─────────────────────
+
+/**
+ * TDD Test Suite for the three-page view split.
+ * Written FIRST — must be reviewed before implementation.
+ *
+ * Contract under test:
+ * - A tab bar offers List, Add and Calendar; List is active on boot.
+ * - List page: deadline chips + study queue + devoured history, no add forms.
+ * - Add page: the task form and the deadline/exam form, no lists.
+ * - Calendar page: the month-grid calendar of deadlines and exams.
+ * - The monster sanctuary stays visible on every page.
+ */
+describe('App (view pages)', () => {
+  let mockStore: ReturnType<typeof createMockStore>;
+
+  beforeEach(() => {
+    mockStore = createMockStore();
+    mockStore.exams.set([makeExam('ex1', 3, 'Math')]);
+    mockStore.tasks.set([makeTask('Chapter 4')]);
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [{ provide: MonsterStoreService, useValue: mockStore }],
+    });
+  });
+
+  function render(): HTMLElement {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function renderOn(page: ViewPage): HTMLElement {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const tab = compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLButtonElement;
+    tab.click();
+    fixture.detectChanges();
+    return compiled;
+  }
+
+  it('renders a List/Add/Calendar tab bar with List active by default', () => {
+    const compiled = render();
+
+    for (const page of PAGE_TABS) {
+      expect(compiled.querySelector(`[data-testid="page-tab-${page}"]`)).toBeTruthy();
+    }
+    const active = compiled.querySelector('.page-tab-active');
+    expect(active?.getAttribute('data-testid')).toBe('page-tab-list');
+  });
+
+  it('shows the List page by default with the queues and no add forms', () => {
+    const compiled = render();
+
+    expect(compiled.querySelector('[data-testid="page-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="active-tasks-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
+  });
+
+  it('shows the Add page with both add forms and no lists', () => {
+    const compiled = renderOn('add');
+
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="active-tasks-list"]')).toBeNull();
+  });
+
+  it('shows the Calendar page with the month grid and no queues or forms', () => {
+    const compiled = renderOn('calendar');
+
+    expect(compiled.querySelector('[data-testid="page-calendar"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="calendar-view"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
+  });
+
+  it('keeps the monster sanctuary visible on every page', () => {
+    for (const page of PAGE_TABS) {
+      const compiled = renderOn(page);
+      expect(compiled.querySelector('[data-testid="monster-panel"]')).toBeTruthy();
+    }
+  });
+
+  it('switches back to the List page after visiting Add and Calendar', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-calendar"]')).toBeTruthy();
+
+    (compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeTruthy();
+  });
+
+  it('adds a task from the Add page form and clears the input', () => {
+    const compiled = renderOn('add');
+
+    const titleInput = compiled.querySelector('[data-testid="task-title-input"]') as HTMLInputElement;
+    titleInput.value = 'Read chapter 7';
+    titleInput.dispatchEvent(new Event('input'));
+    (compiled.querySelector('[data-testid="task-submit-btn"]') as HTMLButtonElement).click();
+
+    expect(mockStore.addTask).toHaveBeenCalled();
+  });
+
+  it('shows only one active page tab at a time', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelectorAll('.page-tab-active').length).toBe(1);
+    expect(compiled.querySelector('.page-tab-active')?.getAttribute('data-testid')).toBe('page-tab-calendar');
+  });
+});

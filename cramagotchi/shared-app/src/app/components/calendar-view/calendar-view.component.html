@@ -1,0 +1,65 @@
+<section class="calendar-view" data-testid="calendar-view">
+  <header class="section-header">
+    <h2 class="section-title">Calendar</h2>
+    <div class="calendar-nav">
+      <button
+        type="button"
+        class="calendar-nav-btn"
+        (click)="shiftMonth(-1)"
+        aria-label="Previous month"
+        data-testid="calendar-prev"
+      ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="calendar-month-label" data-testid="calendar-month-label">{{ monthLabel() }}</span>
+      <button
+        type="button"
+        class="calendar-nav-btn"
+        (click)="shiftMonth(1)"
+        aria-label="Next month"
+        data-testid="calendar-next"
+      ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+
+  <div class="calendar-card">
+    <div class="calendar-grid" role="grid" aria-label="Deadlines and exams by day">
+      @for (wd of weekdays; track $index) {
+        <span class="calendar-wd" role="columnheader" data-testid="calendar-weekday">{{ wd }}</span>
+      }
+
+      @for (cell of cells(); track $index) {
+        <div
+          class="calendar-day"
+          role="gridcell"
+          [class.calendar-day-muted]="!cell.iso"
+          [class.calendar-day-today]="cell.isToday"
+          [attr.data-date]="cell.iso"
+          data-testid="calendar-day"
+        >
+          @if (cell.iso) {
+            <span class="calendar-day-number">{{ cell.day }}</span>
+            @for (item of cell.items; track item.id) {
+              <div
+                class="calendar-item"
+                [class.calendar-item-exam]="item.kind === 'EXAM'"
+                [style.--subject-hue]="item.subjectTag ? subjectHue(item.subjectTag) : null"
+                data-testid="calendar-item"
+              >
+                <span class="calendar-item-kind">{{ item.kind === 'EXAM' ? 'Exam' : 'Due' }}</span>
+                @if (item.subjectTag) {
+                  <span class="calendar-item-subject" data-testid="calendar-item-subject">{{ item.subjectTag }}</span>
+                }
+                @if (item.timeIso) {
+                  <span class="calendar-item-time">{{ item.timeIso }}</span>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    @if (viewedItemCount() === 0) {
+      <p class="calendar-empty" data-testid="calendar-empty">Nothing due this month — calm skies.</p>
+    }
+  </div>
+</section>

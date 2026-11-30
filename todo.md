@@ -386,3 +386,23 @@ Metric: **V** = done
   `GraduationTest`; migration incl. duplicate-guard), 60/60 `ng test`
   (gallery tile pose assertions, restore-reconciliation specs), `ng build`,
   desktop resources + android debug compile clean.
+- V **View pages + calendar + Finish button (feat/view-pages-calendar):**
+  the single scrolling view is now three pages behind a List / Add /
+  Calendar tab bar (`App.activePage` signal; List on boot; monster
+  sanctuary stays visible on every page). List page: deadline chips +
+  countdown, study queue, devoured history — no forms. Add page: task
+  form + deadline/exam form — no lists. Calendar page: new
+  `CalendarViewComponent`, a Monday-first month grid of deadlines and
+  exams (prev/next navigation crossing year boundaries, today highlighted,
+  Exam vs Due colour coding, subject pills with the shared hue mapping,
+  optional HH:mm, empty state, muted adjacent-month filler cells;
+  display-only — editing stays on the List page chips). Deadline chips'
+  Finish action restyled as an unmistakable button: espresso border, hard
+  bottom shadow, uppercase label with a check glyph, hover lift + press
+  states. `ExamPortfolioComponent`/`TaskQueueComponent` gained a
+  `view: 'full' | 'list' | 'add'` input ('full' = previous behaviour, so
+  existing usages stay valid).
+
+  Verified: 81/81 `ng test` (10 new calendar-view specs, 8 new
+  'App (view pages)' specs, ~19 existing form specs retargeted to click
+  the Add tab first), `ng build` clean.

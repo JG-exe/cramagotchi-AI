@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MonsterStoreService, ExamKind } from '../../services/monster-store.service';
@@ -83,6 +83,10 @@ export function formatExamDateDisplay(iso: string): string {
 })
 export class ExamPortfolioComponent {
   readonly store = inject(MonsterStoreService);
+
+  /** Which page slice this instance renders: everything ('full'), only the
+   *  chip list and countdown ('list'), or only the add form ('add'). */
+  readonly view = input<'full' | 'list' | 'add'>('full');
 
   /** Template-exposed date formatter (`DD Mon YYYY` for chip pills). */
   readonly formatExamDateDisplay = formatExamDateDisplay;

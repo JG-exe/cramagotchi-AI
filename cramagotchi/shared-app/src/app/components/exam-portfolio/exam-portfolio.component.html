@@ -1,18 +1,20 @@
 <section class="exam-portfolio" data-testid="exam-portfolio">
-  <header class="section-header">
-    <h2 class="section-title">Deadlines &amp; Exams</h2>
-    <span class="countdown-pill" data-testid="exam-countdown">
-      @if (store.nearestExamDays() !== null) {
-        <strong>{{ store.nearestExamDays() }}</strong>&nbsp;{{ store.nearestExamDays() === 1 ? 'day' : 'days' }} → next {{ nearestIsExam() ? 'exam' : 'deadline' }}
-      } @else {
-        <span class="countdown-prompt">No upcoming deadlines — add one below</span>
-      }
-    </span>
-  </header>
+  @if (view() !== 'add') {
+    <header class="section-header">
+      <h2 class="section-title">Deadlines &amp; Exams</h2>
+      <span class="countdown-pill" data-testid="exam-countdown">
+        @if (store.nearestExamDays() !== null) {
+          <strong>{{ store.nearestExamDays() }}</strong>&nbsp;{{ store.nearestExamDays() === 1 ? 'day' : 'days' }} → next {{ nearestIsExam() ? 'exam' : 'deadline' }}
+        } @else {
+          <span class="countdown-prompt">No upcoming deadlines — add one below</span>
+        }
+      </span>
+    </header>
+  }
 
   <!-- Card body: existing chips up top, the add form beneath — one coherent card -->
   <div class="exam-card">
-    @if (store.exams().length > 0) {
+    @if (view() !== 'add' && store.exams().length > 0) {
       <div class="exams-list" data-testid="exams-list">
         @for (exam of store.exams(); track exam.id) {
           @if (editingExamId() === exam.id) {
@@ -191,6 +193,9 @@
                   title="I'm done with this — bonus XP while it's still days out"
                   data-testid="exam-chip-finish"
                 >
+                  <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                   Finish
                 </button>
               }
@@ -218,6 +223,7 @@
       </div>
     }
 
+    @if (view() !== 'list') {
     <form class="exam-add-form" (ngSubmit)="onAddExam()" data-testid="exam-form">
       <div class="field-exam-subject-wrap">
         <label
@@ -367,5 +373,6 @@
         </button>
       </div>
     </form>
+    }
   </div>
 </section>
