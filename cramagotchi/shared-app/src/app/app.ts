@@ -5,6 +5,7 @@ import { TaskQueueComponent } from './components/task-queue/task-queue.component
 import { MonsterSanctuaryComponent } from './components/monster-sanctuary/monster-sanctuary.component';
 import { CalendarViewComponent } from './components/calendar-view/calendar-view.component';
 import { ThemeToggleComponent } from './shared/theme-toggle.component';
+import { HighlightPickerComponent } from './shared/highlight-picker.component';
 
 /** The three view pages the header tabs switch between. */
 export type ViewPage = 'list' | 'add' | 'calendar';
@@ -12,7 +13,7 @@ export type ViewPage = 'list' | 'add' | 'calendar';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, ThemeToggleComponent],
+  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, ThemeToggleComponent, HighlightPickerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
