@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
@@ -71,6 +71,12 @@ function makeTask(title: string): StudyTask {
   };
 }
 
+/** Navigates the rendered App to the Add page (the add forms live there). */
+function goToAddPage(fixture: ComponentFixture<App>): void {
+  const compiled = fixture.nativeElement as HTMLElement;
+  (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+  fixture.detectChanges();
+}
 describe('isValidIsoDate (date-format boundary)', () => {
   it('accepts well-formed dates including leap day', () => {
     expect(isValidIsoDate('2026-05-10')).toBe(true);
@@ -106,6 +112,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects an exam submission with an empty date', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -121,6 +128,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects a malformed exam date string', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -137,6 +145,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects an impossible calendar date (month 13, day 45)', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -151,6 +160,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects an impossible calendar date (Feb 30) and wrong separators', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const dateInput = compiled.querySelector<HTMLInputElement>('[data-testid="exam-input-date"]')!;
@@ -168,6 +178,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('still accepts a well-formed exam date (past dates are allowed by design)', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -186,6 +197,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects an empty / whitespace exam name and flags it inline', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     // blank name + well-formed date → rejected
@@ -241,6 +253,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects an empty / whitespace title', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -259,6 +272,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects a negative estimated-minutes value', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -277,6 +291,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('rejects zero and non-numeric estimated-minutes values', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const title = compiled.querySelector<HTMLInputElement>('[data-testid="task-title-input"]')!;
@@ -299,6 +314,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('accepts fractional minutes as a valid positive duration', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(
@@ -377,6 +393,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('formats digits as you type into strict YYYY-MM-DD', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const subjectInput = compiled.querySelector<HTMLInputElement>('[data-testid="exam-input-subject"]')!;
@@ -407,6 +424,7 @@ describe('Invalid & edge-case input guards (DOM-level)', () => {
   it('offers a native date-picker companion on the masked inputs', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     // one picker button + hidden picker <input type="date"> per date field

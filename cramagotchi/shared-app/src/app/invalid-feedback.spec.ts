@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
@@ -59,6 +59,12 @@ function setInput(el: HTMLInputElement, value: string): void {
   el.dispatchEvent(new Event('change'));
 }
 
+/** Navigates the rendered App to the Add page (the add forms live there). */
+function goToAddPage(fixture: ComponentFixture<App>): void {
+  const compiled = fixture.nativeElement as HTMLElement;
+  (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+  fixture.detectChanges();
+}
 describe('Invalid-submit feedback animations', () => {
   let mockStore: MockStore;
 
@@ -75,6 +81,7 @@ describe('Invalid-submit feedback animations', () => {
   it('shakes the title field and the submit button when the title is empty', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const before = mockStore.addTask.mock.calls.length;
@@ -95,6 +102,7 @@ describe('Invalid-submit feedback animations', () => {
   it('keeps the title field visually highlighted while the error is showing, then clears it', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="task-submit-btn"]')!.click();
@@ -112,6 +120,7 @@ describe('Invalid-submit feedback animations', () => {
   it('shows the add button as inactive while the title is empty and active once present', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const submitBtn = compiled.querySelector<HTMLButtonElement>('[data-testid="task-submit-btn"]')!;
@@ -130,6 +139,7 @@ describe('Invalid-submit feedback animations', () => {
   it('shakes the date field and the add button when the exam date is missing or invalid', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     setInput(compiled.querySelector<HTMLInputElement>('[data-testid="exam-input-subject"]')!, 'MATH');
@@ -151,6 +161,7 @@ describe('Invalid-submit feedback animations', () => {
   it('shows the exam add button as inactive until both a name and a valid date are present', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToAddPage(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
 
     const addBtn = compiled.querySelector<HTMLButtonElement>('[data-testid="exam-add-btn"]')!;

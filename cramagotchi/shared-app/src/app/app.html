@@ -15,11 +15,43 @@
     <p class="app-tagline">Calm, zero-punishment study sanctuary</p>
   </header>
 
+  <!-- View pages: List / Add / Calendar -->
+  <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
+    @for (page of pages; track page.id) {
+      <button
+        type="button"
+        role="tab"
+        class="page-tab"
+        [class.page-tab-active]="activePage() === page.id"
+        [attr.aria-selected]="activePage() === page.id"
+        (click)="goToPage(page.id)"
+        [attr.data-testid]="'page-tab-' + page.id"
+      >{{ page.label }}</button>
+    }
+  </nav>
+
   <main class="app-layout">
-    <!-- Study tasks panel: Deadlines & Exams first, then the Study Queue -->
+    <!-- Study tasks panel: the active view page -->
     <section class="task-panel" data-testid="task-panel">
-      <app-exam-portfolio />
-      <app-task-queue />
+      @switch (activePage()) {
+        @case ('list') {
+          <div class="page-view" data-testid="page-list">
+            <app-exam-portfolio view="list" />
+            <app-task-queue view="list" />
+          </div>
+        }
+        @case ('add') {
+          <div class="page-view" data-testid="page-add">
+            <app-exam-portfolio view="add" />
+            <app-task-queue view="add" />
+          </div>
+        }
+        @case ('calendar') {
+          <div class="page-view" data-testid="page-calendar">
+            <app-calendar-view />
+          </div>
+        }
+      }
     </section>
 
     <!-- Monster sanctuary panel -->

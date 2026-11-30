@@ -203,16 +203,26 @@
       <p class="stage-caption">{{ stageMeta().description }}</p>
     </div>
 
-    <!-- Anti-Distraction Sleeping Banner with live passive-Pomodoro countdown -->
+    <!-- Break timer: the passive sleep block framed as an earned break -->
     @if (store.monster().status === 'SLEEPING') {
-      <div class="sleep-focus-banner" data-testid="digesting-message">
-        <p class="sleep-focus-text">Digesting peacefully... keep studying!</p>
-        <span class="pomodoro-row">
-          <span class="pomodoro-hint">Passive focus block</span>
-          @if (sleepCountdown() !== null) {
-            <span class="pomodoro-timer">{{ sleepCountdown() }}</span>
-          }
-        </span>
+      <div class="break-timer" data-testid="break-timer">
+        <p class="break-title">Break time</p>
+        <p class="break-subtitle">Digesting peacefully — step away, stretch, breathe.</p>
+        @if (sleepCountdown() !== null) {
+          <span class="break-countdown" data-testid="break-timer-countdown">{{ sleepCountdown() }}</span>
+        }
+        @if (store.monster().sleepUntil) {
+          <div class="break-progress-track" data-testid="break-timer-track">
+            <div
+              class="break-progress-fill"
+              [style.width.%]="breakProgressPercent()"
+              data-testid="break-timer-progress"
+            ></div>
+          </div>
+        }
+        @if (breakEndTime() !== null) {
+          <p class="break-end">back at <span class="break-end-time" data-testid="break-timer-end">{{ breakEndTime() }}</span></p>
+        }
       </div>
     }
 

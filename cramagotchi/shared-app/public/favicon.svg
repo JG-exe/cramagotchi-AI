@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <!-- Cramagotchi egg — same silhouette and face as the EGG stage in monster-sanctuary -->
+  <rect width="220" height="220" rx="48" fill="#FAF6F0"/>
+  <path d="M110 54 C138 54, 153 80, 157 106 C161 136, 150 170, 110 170 C70 170, 59 136, 63 106 C67 80, 82 54, 110 54 Z"
+        fill="#FAF1E3" stroke="#2C221E" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="92" cy="74" rx="4" ry="2.5" fill="#D69749" opacity="0.35"/>
+  <ellipse cx="127" cy="88" rx="3.2" ry="2" fill="#D69749" opacity="0.3"/>
+  <ellipse cx="117" cy="63" rx="2.4" ry="1.6" fill="#D69749" opacity="0.25"/>
+  <path d="M97 118 L105 124 L113 117 L122 123" fill="none"
+        stroke="#2C221E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="94" cy="95" r="8" fill="#FFFDF9" fill-opacity="0.9"
+          stroke="#2C221E" stroke-width="4.5"/>
+  <circle cx="126" cy="95" r="8" fill="#FFFDF9" fill-opacity="0.9"
+          stroke="#2C221E" stroke-width="4.5"/>
+</svg>

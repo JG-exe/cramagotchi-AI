@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
@@ -10,6 +10,17 @@ import { subjectHue } from './components/task-queue/task-queue.component';
  * Covers §7-B of agents.md plus the multi-exam / variable-XP user story.
  * Written FIRST — must be reviewed before implementation.
  */
+
+/** Test ids for the view-page tab bar and page containers. */
+const PAGE_TABS = ['list', 'add', 'calendar'] as const;
+type ViewPage = (typeof PAGE_TABS)[number];
+
+/** Navigates the rendered App to a view page by clicking its tab. */
+function goToPage(fixture: ComponentFixture<App>, page: ViewPage): void {
+  const compiled = fixture.nativeElement as HTMLElement;
+  (compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLButtonElement).click();
+  fixture.detectChanges();
+}
 
 // ── Mock MonsterStoreService ──────────────────────────────
 
@@ -172,9 +183,9 @@ describe('App (root component)', () => {
     expect(mockStore.completeTaskWithTime).toHaveBeenCalledWith('task-1', null);
   });
 
-  // ── Test 4: Shows anti-distraction message when SLEEPING ──
+  // ── Test 4: Shows the break timer when SLEEPING ───────────
 
-  it('should display "Digesting peacefully" when monster status is SLEEPING', () => {
+  it('should display the break timer with the digesting line when monster status is SLEEPING', () => {
     mockStore = createMockStore({ status: 'SLEEPING', sleepUntil: Date.now() + 1_000_000 });
     TestBed.overrideProvider(MonsterStoreService, { useValue: mockStore });
 
@@ -182,9 +193,24 @@ describe('App (root component)', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const message = compiled.querySelector('[data-testid="digesting-message"]');
-    expect(message).toBeTruthy();
-    expect(message?.textContent).toContain('Digesting peacefully');
+    const timer = compiled.querySelector('[data-testid="break-timer"]');
+    expect(timer).toBeTruthy();
+    expect(timer?.textContent).toContain('Break time');
+    expect(timer?.textContent).toContain('Digesting peacefully');
+    // The old passive-block banner is fully replaced
+    expect(compiled.querySelector('[data-testid="digesting-message"]')).toBeNull();
+  });
+
+  it('should not render the break timer outside the SLEEPING status', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    for (const status of ['IDLE', 'EATING', 'HUNGRY'] as const) {
+      mockStore.monster.set({ ...mockStore.monster(), status });
+      fixture.detectChanges();
+      expect(compiled.querySelector('[data-testid="break-timer"]')).toBeNull();
+    }
   });
 
   // ── Test 5: Subject badge gets a deterministic per-subject colour ──
@@ -274,6 +300,7 @@ describe('App (root component)', () => {
   it('should call store.addExam() with subject and date from the add-exam form', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     const subjectInput = compiled.querySelector<HTMLInputElement>('[data-testid="exam-input-subject"]');
@@ -374,6 +401,7 @@ describe('App (root component)', () => {
   it('should pass the estimated minutes to store.addTask() on submit', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     const estimateInput = compiled.querySelector<HTMLInputElement>('[data-testid="task-estimate-minutes"]');
@@ -396,6 +424,7 @@ describe('App (root component)', () => {
   it('should create a high-stakes EXAM when the kind toggle is switched to Exam', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     // Deadline is the active option by default (sliding toggle's active side)
@@ -569,6 +598,7 @@ describe('App (root component)', () => {
   it('should open the fallback calendar from the calendar button when showPicker is unavailable', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('[data-testid="date-fallback-calendar"]')).toBeNull();
@@ -585,6 +615,7 @@ describe('App (root component)', () => {
   it('should apply the fallback-picked date to the add form and close the calendar', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -605,6 +636,7 @@ describe('App (root component)', () => {
   it('should close the fallback calendar via the backdrop without changing the date', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -624,6 +656,7 @@ describe('App (root component)', () => {
   it('should navigate fallback-calendar months via prev/next', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    goToPage(fixture, 'add');
     const compiled = fixture.nativeElement as HTMLElement;
 
     compiled.querySelector<HTMLButtonElement>('[data-testid="exam-date-picker-btn"]')!.click();
@@ -775,3 +808,243 @@ function isoDaysFromNow(days: number): string {
 function makeExam(id: string, days: number, subjectTag?: string): ExamRef {
   return { id, subjectTag, dateIso: isoDaysFromNow(days) };
 }
+
+// ── View pages: List / Add / Calendar ─────────────────────
+
+/**
+ * TDD Test Suite for the three-page view split.
+ * Written FIRST — must be reviewed before implementation.
+ *
+ * Contract under test:
+ * - A tab bar offers List, Add and Calendar; List is active on boot.
+ * - List page: deadline chips + study queue + devoured history, no add forms.
+ * - Add page: the task form and the deadline/exam form, no lists.
+ * - Calendar page: the month-grid calendar of deadlines and exams.
+ * - The monster sanctuary stays visible on every page.
+ */
+describe('App (view pages)', () => {
+  let mockStore: ReturnType<typeof createMockStore>;
+
+  beforeEach(() => {
+    mockStore = createMockStore();
+    mockStore.exams.set([makeExam('ex1', 3, 'Math')]);
+    mockStore.tasks.set([makeTask('Chapter 4')]);
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [{ provide: MonsterStoreService, useValue: mockStore }],
+    });
+  });
+
+  function render(): HTMLElement {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function renderOn(page: ViewPage): HTMLElement {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const tab = compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLButtonElement;
+    tab.click();
+    fixture.detectChanges();
+    return compiled;
+  }
+
+  it('renders a List/Add/Calendar tab bar with List active by default', () => {
+    const compiled = render();
+
+    for (const page of PAGE_TABS) {
+      expect(compiled.querySelector(`[data-testid="page-tab-${page}"]`)).toBeTruthy();
+    }
+    const active = compiled.querySelector('.page-tab-active');
+    expect(active?.getAttribute('data-testid')).toBe('page-tab-list');
+  });
+
+  it('shows the List page by default with the queues and no add forms', () => {
+    const compiled = render();
+
+    expect(compiled.querySelector('[data-testid="page-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="active-tasks-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
+  });
+
+  it('shows the Add page with both add forms and no lists', () => {
+    const compiled = renderOn('add');
+
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="active-tasks-list"]')).toBeNull();
+  });
+
+  it('shows the Calendar page with the month grid and no queues or forms', () => {
+    const compiled = renderOn('calendar');
+
+    expect(compiled.querySelector('[data-testid="page-calendar"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="calendar-view"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
+  });
+
+  it('keeps the monster sanctuary visible on every page', () => {
+    for (const page of PAGE_TABS) {
+      const compiled = renderOn(page);
+      expect(compiled.querySelector('[data-testid="monster-panel"]')).toBeTruthy();
+    }
+  });
+
+  it('switches back to the List page after visiting Add and Calendar', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-calendar"]')).toBeTruthy();
+
+    (compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[data-testid="page-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeTruthy();
+  });
+
+  it('adds a task from the Add page form and clears the input', () => {
+    const compiled = renderOn('add');
+
+    const titleInput = compiled.querySelector('[data-testid="task-title-input"]') as HTMLInputElement;
+    titleInput.value = 'Read chapter 7';
+    titleInput.dispatchEvent(new Event('input'));
+    (compiled.querySelector('[data-testid="task-submit-btn"]') as HTMLButtonElement).click();
+
+    expect(mockStore.addTask).toHaveBeenCalled();
+  });
+
+  it('shows only one active page tab at a time', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelectorAll('.page-tab-active').length).toBe(1);
+    expect(compiled.querySelector('.page-tab-active')?.getAttribute('data-testid')).toBe('page-tab-calendar');
+  });
+});
+
+// ── Break timer (SLEEPING presentation) ───────────────────
+
+/**
+ * TDD Test Suite for the break-timer presentation of the passive sleep
+ * block. Written FIRST — must be reviewed before implementation.
+ *
+ * Contract under test (engine untouched — still SLEEPING + sleepUntil):
+ * - The sanctuary's sleeping banner is a break timer: "Break time" title,
+ *   the calm digesting line, a big MM:SS countdown as the centerpiece.
+ * - A progress bar fills across the 25-minute break (elapsed / 1500s,
+ *   clamped 0–100).
+ * - A "back at HH:MM" end clock shows when the break ends.
+ */
+describe('App (break timer)', () => {
+  function renderSleeping(sleepUntil: number, sleepBlockMs?: number): HTMLElement {
+    const mock = createMockStore({ status: 'SLEEPING', sleepUntil, sleepBlockMs });
+    TestBed.overrideProvider(MonsterStoreService, { useValue: mock });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows a big MM:SS countdown as the timer centerpiece', () => {
+    const compiled = renderSleeping(Date.now() + 65_000); // 1 min 5 s left
+    const countdown = compiled.querySelector('[data-testid="break-timer-countdown"]');
+    expect(countdown).toBeTruthy();
+    expect(countdown?.textContent?.trim()).toMatch(/^\d{2}:\d{2}$/);
+    expect(countdown?.textContent?.trim()).toBe('01:05');
+  });
+
+  it('shows a progress bar near zero at the start of the break', () => {
+    const compiled = renderSleeping(Date.now() + 1_500_000); // fresh 25-min block
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(fill).toBeTruthy();
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThanOrEqual(0);
+    expect(width).toBeLessThan(5);
+  });
+
+  it('fills the progress bar to about half at the halfway point', () => {
+    const compiled = renderSleeping(Date.now() + 750_000); // ~12.5 min left
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(fill).toBeTruthy();
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('clamps the progress bar at 100% when the break has effectively elapsed', () => {
+    const compiled = renderSleeping(Date.now() + 500); // about to wake
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeLessThanOrEqual(100);
+    expect(width).toBeGreaterThan(95);
+  });
+
+  it('shows the clock time the break ends, as "back at HH:MM"', () => {
+    const until = Date.now() + 1_200_000;
+    const compiled = renderSleeping(until);
+    const end = compiled.querySelector('[data-testid="break-timer-end"]');
+    expect(end).toBeTruthy();
+
+    const expected = (() => {
+      const d = new Date(until);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    })();
+    expect(end?.textContent?.trim()).toBe(expected);
+    expect(compiled.querySelector('[data-testid="break-timer"]')?.textContent).toContain('back at');
+  });
+
+  it('keeps the timer hidden when no sleep block is set', () => {
+    const compiled = renderSleeping(0);
+    expect(compiled.querySelector('[data-testid="break-timer-countdown"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="break-timer-progress"]')).toBeNull();
+  });
+
+  // ── Break length follows the task weight ─────────────────
+
+  it('spans the progress bar over a snack break (5 min), not the meal length', () => {
+    // Snack block: 303_000 ms total (3 s eating + 5 min sleeping);
+    // 150 s remaining = halfway through the break.
+    const compiled = renderSleeping(Date.now() + 150_000, 303_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('spans the progress bar over the full 20 minutes for a meal break', () => {
+    // Meal block: 1_203_000 ms total (3 s eating + 20 min sleeping);
+    // 600 s remaining = halfway through the break.
+    const compiled = renderSleeping(Date.now() + 600_000, 1_203_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+
+  it('falls back to the 25-minute span for legacy saves without a recorded block', () => {
+    // No sleepBlockMs (legacy): halfway of 25 min must read ~50%.
+    const compiled = renderSleeping(Date.now() + 750_000);
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    const width = parseFloat(fill!.style.width);
+    expect(width).toBeGreaterThan(45);
+    expect(width).toBeLessThan(55);
+  });
+});
