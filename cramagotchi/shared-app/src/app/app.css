@@ -38,10 +38,14 @@
   color: var(--color-text-muted);
 }
 
-/* Theme toggle rides the header's right edge; centered so the pill
-   doesn't stretch to the title's baseline. */
-.app-theme-toggle {
+/* Theme toggle + highlight picker ride the header's right edge;
+   centered so the pills don't stretch to the title's baseline. */
+.app-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   align-self: center;
+  margin-left: auto;
 }
 
 .app-layout {

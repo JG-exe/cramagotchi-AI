@@ -5,6 +5,28 @@ All notable changes to Cramagotchi. The format loosely follows
 [Semantic Versioning](https://semver.org/). Releases reach `main` through
 review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 
+## [3.3.0] — Highlight colour picker
+
+### Added
+- **Highlight colour picker** — pick one base colour and the entire
+  palette derives from it, in both themes: a six-preset row (the stock
+  accent family) plus a labelled **Custom** chip (line-art pencil,
+  filled with the picked colour) opening the native colour input. Sage
+  doubles as "back to stock". The choice persists in `localStorage`.
+- **Full-palette derivation** — `colour.ts` computes every token
+  explicitly (backgrounds, surfaces, ink, muted text, six accents,
+  semantic aliases, recessed surfaces, borders, shadows, tag pills,
+  monster fills) in both theme rules — nothing depends on the browser
+  re-resolving `color-mix()` chains, so the whole app recolours, not
+  just the saturated highlights.
+- **Hue-tinted neutrals** — light-mode neutrals take the base hue with
+  the stock lightness/saturation structure; the ceiling is lowered
+  (surface 0.965, background 0.95) so picks read as paper, not glow.
+- **Dark mode stays dark** — dark neutrals keep fixed low lightness
+  (background 0.13, surface 0.16, shadow anchor 0.10) regardless of how
+  light the picked base is, so dark mode always keeps a high amount of
+  dark in the mix. Monsters keep their daylight canvas and espresso ink.
+
 ## [3.2.0] — Dark mode
 
 ### Added
