@@ -536,3 +536,38 @@ Metric: **V** = done
   the art via z-index -1 with `isolation: isolate` on the stage.
 
   Verified: 112/112 `ng test`, `ng build` clean.
+
+- V **Highlight colour picker — one base colour drives the palette** —
+  Pure colour math (`shared/colour.ts`): the picked base seeds the
+  primary highlight; the other five accents (ochre, terracotta, moss,
+  rose, plum) derive from it by replaying each role's stock hue offset,
+  saturation ratio and lightness delta — measured against the default
+  sage anchor, so the stock palette reproduces exactly at default and
+  any pick keeps role character (muted stays muted). Dark mode applies
+  each role's stock light→dark lift on top. `HighlightService` persists
+  the hex (`cramagotchi.highlight`), and writes a dynamically injected
+  `<style>` carrying both a `:root` and a `[data-theme="dark"]` rule —
+  appended last it wins by stylesheet order without touching inline
+  styles (which would defeat the dark block). Everything downstream
+  (tag pills, monster fills, XP bar, status colours, focus rings) already
+  color-mix()es from the six accent tokens, so it all follows
+  automatically. The header gains a `HighlightPicker`: six preset
+  swatches + a native colour input (visually a swatch, keyboard
+  reachable); sage = stock palette (reset).
+
+  Verified: 127/127 `ng test` (15 new: 6 colour math, 6 service, 3
+  picker), `ng build` clean, desktop/android compiles + resources clean.
+
+- V **Highlight picker: full-palette derivation + presets/custom split** —
+  The derived palette now covers EVERY token explicitly (neutrals,
+  accents, semantic aliases, recessed surfaces, borders, shadows, tag
+  pills, monster fills) in both theme rules — nothing relies on the
+  browser re-resolving color-mix() chains, which is why only the XP bar
+  (direct saturated var) had visibly moved before. Neutrals take the
+  base hue with stock lightness/saturation structure; dark mode keeps
+  fixed low lightness (l ≤ 0.11 bg) regardless of base — pinned by a
+  spec. The picker separates the six preset dots from the custom
+  control: a divider, then a labelled "Custom" chip (line-art pencil)
+  filled with the currently picked colour.
+
+  Verified: 131/131 `ng test` (4 new), `ng build` clean.
