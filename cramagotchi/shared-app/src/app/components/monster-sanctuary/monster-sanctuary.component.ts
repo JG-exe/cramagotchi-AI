@@ -103,12 +103,40 @@ export class MonsterSanctuaryComponent {
     return Math.max(0, Math.round((until - Date.now()) / 1000));
   });
 
-  /** MM:SS countdown for the sleep banner. */
+  /** MM:SS countdown for the break timer. */
   readonly sleepCountdown = computed(() => {
     const total = this.sleepRemainingSec();
     if (total === null) return null;
     const mins = Math.floor(total / 60);
     const secs = total % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  });
+
+  /** Length of the current sleep block's sleeping phase, in seconds —
+   *  derived from the block the feed recorded (snack 5 min, meal 20 min),
+   *  minus the shared 3 s eating phase. Legacy saves without a recorded
+   *  block fall back to the old uniform 25-minute meal span. */
+  readonly LEGACY_BLOCK_MS = 1_503_000;
+
+  readonly breakTotalSec = computed(() => {
+    const block = this.store.monster().sleepBlockMs ?? this.LEGACY_BLOCK_MS;
+    return block / 1000 - 3;
+  });
+
+  /** Break progress as 0–100, from elapsed time of the current block. */
+  readonly breakProgressPercent = computed(() => {
+    const total = this.breakTotalSec();
+    const remaining = this.sleepRemainingSec();
+    if (remaining === null) return 0;
+    const elapsed = total - remaining;
+    return Math.min(100, Math.max(0, (elapsed / total) * 100));
+  });
+
+  /** Wall-clock time the break ends, as HH:mm (24h). */
+  readonly breakEndTime = computed(() => {
+    const until = this.store.monster().sleepUntil;
+    if (!until) return null;
+    const d = new Date(until);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   });
 }

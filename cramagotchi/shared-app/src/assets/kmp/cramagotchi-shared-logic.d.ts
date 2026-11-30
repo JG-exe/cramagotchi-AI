@@ -16,6 +16,7 @@ export declare namespace com.cramagotchi.engine {
         addTask(state: com.cramagotchi.model.AppState, title: string, weight: com.cramagotchi.model.TaskWeight, now: number, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
         updateTask(state: com.cramagotchi.model.AppState, taskId: string, title: string, weight: com.cramagotchi.model.TaskWeight, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
         completeTask(state: com.cramagotchi.model.AppState, taskId: string, now: number, actualMinutes?: Nullable<number>, rng?: number, hueRng?: number): com.cramagotchi.model.AppState;
+        static feedMonster$default($this: typeof com.cramagotchi.engine.CramagotchiEngine, monster: com.cramagotchi.model.MonsterState, newXp: number, newStage: com.cramagotchi.model.EvolutionStage, now: number, feedCycleMs?: number): com.cramagotchi.model.MonsterState;
         deleteTask(state: com.cramagotchi.model.AppState, taskId: string): com.cramagotchi.model.AppState;
         evaluateTime(state: com.cramagotchi.model.AppState, now: number): com.cramagotchi.model.AppState;
         calculateEvolution(xp: number): com.cramagotchi.model.EvolutionStage;
@@ -144,7 +145,7 @@ export declare namespace com.cramagotchi.model {
         };
     }
     class MonsterState {
-        constructor(name: string | undefined, xp: number | undefined, stage: com.cramagotchi.model.EvolutionStage | undefined, status: com.cramagotchi.model.MonsterStatus | undefined, lastFedAt: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>);
+        constructor(name: string | undefined, xp: number | undefined, stage: com.cramagotchi.model.EvolutionStage | undefined, status: com.cramagotchi.model.MonsterStatus | undefined, lastFedAt: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>);
         get name(): string;
         get xp(): number;
         get stage(): com.cramagotchi.model.EvolutionStage;
@@ -153,7 +154,8 @@ export declare namespace com.cramagotchi.model {
         get eatingUntil(): Nullable<number>;
         get sleepUntil(): Nullable<number>;
         get hue(): Nullable<number>;
-        copy(name?: string, xp?: number, stage?: com.cramagotchi.model.EvolutionStage, status?: com.cramagotchi.model.MonsterStatus, lastFedAt?: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>): com.cramagotchi.model.MonsterState;
+        get sleepBlockMs(): Nullable<number>;
+        copy(name?: string, xp?: number, stage?: com.cramagotchi.model.EvolutionStage, status?: com.cramagotchi.model.MonsterStatus, lastFedAt?: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>): com.cramagotchi.model.MonsterState;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;

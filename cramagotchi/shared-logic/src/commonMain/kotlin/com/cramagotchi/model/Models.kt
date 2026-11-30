@@ -85,7 +85,14 @@ data class MonsterState(
      * spawns. Null on legacy saves until [reconcileCollection] backfills it
      * from the roster; null means "use the default stage fill".
      */
-    val hue: Int? = null
+    val hue: Int? = null,
+    /**
+     * Total length (eating + sleeping) of the sleep block started by the
+     * last feeding completion, in ms — the break the task earned. Snack
+     * feeds start a short break, meals a longer one. Null on legacy saves
+     * (the UI falls back to the old uniform meal length for rendering).
+     */
+    val sleepBlockMs: Double? = null
 )
 
 /**

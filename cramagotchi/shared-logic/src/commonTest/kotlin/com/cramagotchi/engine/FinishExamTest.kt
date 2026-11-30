@@ -92,7 +92,7 @@ class FinishExamTest {
         val finished = CramagotchiEngine.finishExam(state, "exam-1", dec1)
         assertEquals(MonsterStatus.EATING, finished.monster.status)
         assertEquals(dec1 + 3000.0, finished.monster.eatingUntil)
-        assertEquals(dec1 + 1_503_000.0, finished.monster.sleepUntil)
+        assertEquals(dec1 + 1_203_000.0, finished.monster.sleepUntil)
     }
 
     @Test

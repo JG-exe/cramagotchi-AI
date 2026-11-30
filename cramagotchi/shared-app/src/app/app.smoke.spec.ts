@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, it, expect } from 'vitest';
 import { App } from './app';
 import { MonsterStoreService } from './services/monster-store.service';
@@ -32,6 +32,16 @@ function setInput(el: HTMLInputElement, value: string): void {
   el.dispatchEvent(new Event('change'));
 }
 
+/** Navigates the rendered App to a view page by clicking its tab. */
+function goToPage(
+  fixture: ComponentFixture<App>,
+  page: 'list' | 'add' | 'calendar',
+): void {
+  const compiled = fixture.nativeElement as HTMLElement;
+  (compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLButtonElement).click();
+  fixture.detectChanges();
+}
+
 describe('App smoke — real engine, full user journey', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -43,12 +53,19 @@ describe('App smoke — real engine, full user journey', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
+    // Boot lands on the List page: the queues, not the forms
+    expect(compiled.querySelector('[data-testid="page-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="active-tasks-list"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    // Fresh engine state: empty queue shows the calm empty state
+    expect(compiled.querySelector('.empty-state')?.textContent).toContain('devoured');
+
+    // The forms live on the Add page
+    goToPage(fixture, 'add');
     expect(compiled.querySelector('[data-testid="task-form"]')).toBeTruthy();
     expect(compiled.querySelector('[data-testid="task-title-input"]')).toBeTruthy();
     expect(compiled.querySelector('[data-testid="exam-form"]')).toBeTruthy();
     expect(compiled.querySelector('[data-testid="exam-input-date"]')).toBeTruthy();
-    // Fresh engine state: empty queue shows the calm empty state
-    expect(compiled.querySelector('.empty-state')?.textContent).toContain('devoured');
   });
 
   it('task lifecycle: add → complete via feed button → devoured → delete', () => {
@@ -56,6 +73,7 @@ describe('App smoke — real engine, full user journey', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     const store = TestBed.inject(MonsterStoreService);
+    goToPage(fixture, 'add');
 
     // 1. Empty title → add button inactive (dimmed, clickable)
     const addBtn = compiled.querySelector<HTMLButtonElement>('[data-testid="task-submit-btn"]')!;
@@ -74,6 +92,9 @@ describe('App smoke — real engine, full user journey', () => {
     expect(store.activeTasks()[0].title).toBe('Smoke chapter 4');
     expect(compiled.querySelector('.empty-state')).toBeNull();
     expect(localStorage.getItem(Storage.STORAGE_KEY)!).toContain('Smoke chapter 4');
+
+    // Back to the List page for the queue interactions below
+    goToPage(fixture, 'list');
 
     // 4. Circular feed button (not a Material checkbox) completes the task
     const completeBtn = compiled.querySelector<HTMLButtonElement>('[data-testid="task-complete-btn"]')!;
@@ -105,6 +126,7 @@ describe('App smoke — real engine, full user journey', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     const store = TestBed.inject(MonsterStoreService);
+    goToPage(fixture, 'add');
 
     const addBtn = compiled.querySelector<HTMLButtonElement>('[data-testid="exam-add-btn"]')!;
     expect(addBtn.classList).toContain('btn-submit-inactive');
@@ -124,7 +146,8 @@ describe('App smoke — real engine, full user journey', () => {
     expect(store.exams().length).toBe(1);
     expect(store.exams()[0].subjectTag).toBe('SMOKE');
     expect(store.exams()[0].dateIso).toBe('2099-01-15');
-    // Renders as a chip in the portfolio list
+    // Renders as a chip in the portfolio list on the List page
+    goToPage(fixture, 'list');
     expect(compiled.querySelector('[data-testid="exams-list"]')?.textContent).toContain('SMOKE');
   });
 
