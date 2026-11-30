@@ -140,15 +140,16 @@ export function deriveFullPalette(baseHex: string): DerivedPalette {
   const bgSat = clamp(base.s * 0.6, 0.08, 0.45);
   const surfaceSat = clamp(base.s * 0.55, 0.08, 0.4);
 
-  const lightCream = { h: neutralHue, s: bgSat, l: 0.96 };
-  const lightSurface = { h: neutralHue, s: surfaceSat, l: 0.985 };
+  // Light mode's ceiling pulled down a touch (paper, not glow):
+  const lightCream = { h: neutralHue, s: bgSat, l: 0.95 };
+  const lightSurface = { h: neutralHue, s: surfaceSat, l: 0.965 };
   const lightInk = { h: neutralHue, s: 0.2, l: 0.15 };
   const lightMuted = { h: neutralHue, s: 0.14, l: 0.38 };
 
-  // Dark keeps its darkness: fixed low lightness, base hue only.
-  const darkBg = { h: neutralHue, s: 0.17, l: 0.11 };
-  const darkSurface = { h: neutralHue, s: 0.2, l: 0.14 };
-  const darkRoast = { h: neutralHue, s: 0.2, l: 0.06 };
+  // Dark keeps its darkness — but its floor is lifted off pure black:
+  const darkBg = { h: neutralHue, s: 0.17, l: 0.13 };
+  const darkSurface = { h: neutralHue, s: 0.2, l: 0.16 };
+  const darkRoast = { h: neutralHue, s: 0.2, l: 0.1 };
   const darkInk = { h: neutralHue, s: 0.35, l: 0.9 };
   const darkMuted = { h: neutralHue, s: 0.22, l: 0.67 };
 
