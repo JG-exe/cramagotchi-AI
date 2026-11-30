@@ -962,8 +962,38 @@ describe('App (view pages)', () => {
     expect(thumb.style.transform).toBe('translateX(0%)');
   });
 
-  it('keeps every page tab a real button above the thumb, inside the dock', () => {
+  it('wires each tab to its panel with ARIA and a roving tabindex', () => {
     const compiled = render();
+
+    for (const page of PAGE_TABS) {
+      const tab = compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLElement;
+      // aria-controls names the panel; the panel itself is @switch-rendered,
+      // so only the ACTIVE page's panel exists in the DOM right now.
+      expect(tab.getAttribute('aria-controls')).toBe(`page-${page}`);
+      expect(tab.getAttribute('id')).toBe(`page-tab-${page}`);
+      // Roving tabindex: only the active tab is in the tab order.
+      expect(tab.getAttribute('tabindex')).toBe(page === 'list' ? '0' : '-1');
+    }
+
+    const activePanel = compiled.querySelector('#page-list');
+    expect(activePanel?.getAttribute('role')).toBe('tabpanel');
+    expect(activePanel?.getAttribute('aria-labelledby')).toBe('page-tab-list');
+  });
+
+  it('moves the selection and focus with the arrow keys', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const activeTab = compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement;
+    activeTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+    expect(document.activeElement).toBe(compiled.querySelector('[data-testid="page-tab-add"]'));
+  });
+
+  it('keeps every page tab a real button above the thumb, inside the dock', () => {    const compiled = render();
 
     const tabs = compiled.querySelectorAll('.page-tabs .page-tab');
     expect(tabs.length).toBe(3);
@@ -1007,6 +1037,17 @@ describe('App (break timer)', () => {
     expect(countdown).toBeTruthy();
     expect(countdown?.textContent?.trim()).toMatch(/^\d{2}:\d{2}$/);
     expect(countdown?.textContent?.trim()).toBe('01:05');
+    expect(countdown?.getAttribute('role')).toBe('timer');
+  });
+
+  it('reports full progress instead of NaN for a degenerate block', () => {
+    // A block no longer than the eating phase leaves no sleeping span;
+    // the progress bar must read 100, never NaN.
+    const compiled = renderSleeping(Date.now() + 500, 2_000);
+    const track = compiled.querySelector('[data-testid="break-timer-track"]');
+    expect(track?.getAttribute('aria-valuenow')).toBe('100');
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(parseFloat(fill!.style.width)).not.toBeNaN();
   });
 
   it('shows a progress bar near zero at the start of the break', () => {

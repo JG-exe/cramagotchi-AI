@@ -18,11 +18,12 @@ import { Component, computed, input, output } from '@angular/core';
 @Component({
   selector: 'app-sliding-toggle',
   template: `
-    <span class="toggle-thumb" [class.toggle-thumb-right]="isRight()"></span>
+    <span class="toggle-thumb" aria-hidden="true" [class.toggle-thumb-right]="isRight()"></span>
     <button
       type="button"
       class="toggle-option"
       [class.toggle-option-active]="!isRight()"
+      [attr.aria-pressed]="!isRight()"
       [attr.data-testid]="leftTestId()"
       (click)="select(false)"
     >{{ left() }}</button>
@@ -30,6 +31,7 @@ import { Component, computed, input, output } from '@angular/core';
       type="button"
       class="toggle-option"
       [class.toggle-option-active]="isRight()"
+      [attr.aria-pressed]="isRight()"
       [attr.data-testid]="rightTestId()"
       (click)="select(true)"
     >{{ right() }}</button>

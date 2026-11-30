@@ -444,3 +444,34 @@ Metric: **V** = done
   background, a subtle top border and a soft upward shadow; the pill
   track sits centred inside it. On desktop the dock chrome disappears
   and the nav returns to the page flow.
+- V **Adversarial review pass — engine holes + a11y wiring (dev):**
+  two independent reviews (engine, UI) and a full verification sweep.
+  Engine fixes, all regression-tested first (new `EngineRobustnessTest`,
+  9 specs): completing a task during the 3 s EATING window no longer
+  restarts the cycle (it could shorten an in-flight meal break to 5
+  minutes — now it banks XP exactly like SLEEPING); `evaluateTime`
+  repairs corrupt/legacy states (EATING/SLEEPING with a null deadline
+  resolve onward instead of sticking forever; stale deadlines on an
+  awake monster are cleared); `sleepBlockMs` is cleared when a break
+  ends and never inherited by a graduated egg; the graduation roster
+  dedupe keys on species+hue+collectedAt, so a same-hue graduation no
+  longer silently drops a collectible; `addTask` sanitizes estimates
+  like `updateTask` (0/negative/NaN → null). UI: real APG tabs wiring
+  (tab ids, aria-controls, tabpanel/aria-labelledby panels, roving
+  tabindex, Arrow/Home/End navigation with focus following the
+  selection); SlidingToggle options expose aria-pressed and its thumb
+  is aria-hidden; calendar drops its invalid role=grid/columnheader/
+  gridcell (no row wrappers) and re-derives "today" per tick so the
+  highlight rolls over at midnight on an open page; break timer gains
+  role=timer/progressbar with live aria values and a degenerate-block
+  guard (progress 100, never NaN); the fallback date dialog closes on
+  Escape and declares aria-modal; deadline chips say "Remove deadline"
+  instead of "Remove exam"; --text-2xs tokenized; celebration timer
+  cleans up via effect onCleanup. Deliberately left: XP-bar tests
+  still exercise the mock's formula (mock/real drift documented), the
+  px-scale component dimensions, and the app-lifetime store interval.
+
+  Verified: 109 engine tests (9 new), 99/99 `ng test` (6 new UI
+  specs incl. a dedicated SlidingToggleComponent suite), `ng build`
+  clean, KMP JS bundle resynced, bundleWebApp sync + desktop/android
+  compiles clean.

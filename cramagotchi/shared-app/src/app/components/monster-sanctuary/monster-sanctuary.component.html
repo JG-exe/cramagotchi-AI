@@ -209,10 +209,23 @@
         <p class="break-title">Break time</p>
         <p class="break-subtitle">Digesting peacefully — step away, stretch, breathe.</p>
         @if (sleepCountdown() !== null) {
-          <span class="break-countdown" data-testid="break-timer-countdown">{{ sleepCountdown() }}</span>
+          <span
+            class="break-countdown"
+            role="timer"
+            aria-label="Break time remaining"
+            data-testid="break-timer-countdown"
+          >{{ sleepCountdown() }}</span>
         }
         @if (store.monster().sleepUntil) {
-          <div class="break-progress-track" data-testid="break-timer-track">
+          <div
+            class="break-progress-track"
+            role="progressbar"
+            aria-label="Break progress"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="100"
+            [attr.aria-valuenow]="breakProgressPercent()"
+            data-testid="break-timer-track"
+          >
             <div
               class="break-progress-fill"
               [style.width.%]="breakProgressPercent()"

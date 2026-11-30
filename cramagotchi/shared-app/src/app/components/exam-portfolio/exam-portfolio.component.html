@@ -87,7 +87,7 @@
                 />
                 @if (calendarOpen() === 'edit') {
                   <div class="date-fallback-backdrop" (click)="closeFallbackCalendar()" data-testid="date-calendar-backdrop"></div>
-                  <div class="date-fallback" role="dialog" aria-label="Choose a date" data-testid="date-fallback-calendar">
+                  <div class="date-fallback" role="dialog" aria-modal="true" aria-label="Choose a date" data-testid="date-fallback-calendar">
                     <div class="date-fallback-head">
                       <button
                         type="button"
@@ -211,8 +211,8 @@
                 type="button"
                 class="btn-delete"
                 (click)="removeExam(exam.id)"
-                aria-label="Remove exam"
-                title="Remove exam"
+                [attr.aria-label]="exam.kind === 'EXAM' ? 'Remove exam' : 'Remove deadline'"
+                [attr.title]="exam.kind === 'EXAM' ? 'Remove exam' : 'Remove deadline'"
                 data-testid="exam-chip-remove"
               >
                 <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
@@ -284,7 +284,7 @@
         }
         @if (calendarOpen() === 'add') {
           <div class="date-fallback-backdrop" (click)="closeFallbackCalendar()" data-testid="date-calendar-backdrop"></div>
-          <div class="date-fallback" role="dialog" aria-label="Choose a date" data-testid="date-fallback-calendar">
+          <div class="date-fallback" role="dialog" aria-modal="true" aria-label="Choose a date" data-testid="date-fallback-calendar">
             <div class="date-fallback-head">
               <button
                 type="button"

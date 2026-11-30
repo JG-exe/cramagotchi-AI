@@ -19,7 +19,7 @@
        gliding between the pages (same pattern as the Deadline/Exam toggle).
        On mobile the nav sits in a docked bottom bar so it never floats. -->
   <div class="page-nav-dock">
-    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
+    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs" (keydown)="onNavKeydown($event)">
     <span
       class="page-tab-thumb"
       aria-hidden="true"
@@ -32,7 +32,10 @@
         role="tab"
         class="page-tab"
         [class.page-tab-active]="activePage() === page.id"
+        [attr.id]="'page-tab-' + page.id"
         [attr.aria-selected]="activePage() === page.id"
+        [attr.aria-controls]="'page-' + page.id"
+        [attr.tabindex]="activePage() === page.id ? 0 : -1"
         (click)="goToPage(page.id)"
         [attr.data-testid]="'page-tab-' + page.id"
       >{{ page.label }}</button>
@@ -45,19 +48,19 @@
     <section class="task-panel" data-testid="task-panel">
       @switch (activePage()) {
         @case ('list') {
-          <div class="page-view" data-testid="page-list">
+          <div class="page-view" role="tabpanel" id="page-list" aria-labelledby="page-tab-list" tabindex="0" data-testid="page-list">
             <app-exam-portfolio view="list" />
             <app-task-queue view="list" />
           </div>
         }
         @case ('add') {
-          <div class="page-view" data-testid="page-add">
+          <div class="page-view" role="tabpanel" id="page-add" aria-labelledby="page-tab-add" tabindex="0" data-testid="page-add">
             <app-exam-portfolio view="add" />
             <app-task-queue view="add" />
           </div>
         }
         @case ('calendar') {
-          <div class="page-view" data-testid="page-calendar">
+          <div class="page-view" role="tabpanel" id="page-calendar" aria-labelledby="page-tab-calendar" tabindex="0" data-testid="page-calendar">
             <app-calendar-view />
           </div>
         }

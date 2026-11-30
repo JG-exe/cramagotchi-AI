@@ -77,7 +77,9 @@ object CramagotchiEngine {
             completed = false,
             createdAt = now,
             completedAt = null,
-            estimatedMinutes = estimatedMinutes
+            // Same sanitization as updateTask: 0, negative and NaN estimates
+            // are "no estimate" (they would poison the accuracy bonus).
+            estimatedMinutes = estimatedMinutes?.takeIf { it > 0 }
         )
         return state.copy(
             tasks = state.tasks + newTask
@@ -184,11 +186,15 @@ object CramagotchiEngine {
     }
 
     /**
-     * The feeding side-effect of every XP award: a SLEEPING monster quietly
-     * banks the XP (anti-distraction lock — the sleep timer is untouched),
-     * anything else starts the 3 s EATING → break cycle. The break length
-     * follows what was eaten: a snack earns a 5-minute study break, a meal
-     * a 20-minute one.
+     * The feeding side-effect of every XP award: a monster in an active
+     * block (EATING or SLEEPING) quietly banks the XP — the anti-distraction
+     * lock: the in-flight eatingUntil/sleepUntil/sleepBlockMs are never
+     * shortened or lengthened by later completions (a snack during a meal's
+     * 3 s eating window must not cut the 20-minute break short). Anything
+     * else starts the 3 s EATING → break cycle. The break length follows
+     * what was eaten: a snack earns a 5-minute study break, a meal a
+     * 20-minute one. Banking also refreshes lastFedAt, so a monster fed
+     * during its break still holds off the 24-hour hunger clock.
      */
     private fun feedMonster(
         monster: MonsterState,
@@ -197,7 +203,9 @@ object CramagotchiEngine {
         now: Double,
         feedCycleMs: Double = MEAL_FEED_CYCLE_MS
     ): MonsterState {
-        return if (monster.status == MonsterStatus.SLEEPING) {
+        val banking = monster.status == MonsterStatus.SLEEPING ||
+            monster.status == MonsterStatus.EATING
+        return if (banking) {
             monster.copy(xp = newXp, stage = newStage, lastFedAt = now)
         } else {
             monster.copy(
@@ -219,26 +227,35 @@ object CramagotchiEngine {
         )
     }
 
-    /** Evaluate elapsed time: transition EATING→SLEEPING→IDLE, check 24h hunger. */
+    /**
+     * Evaluate elapsed time: transition EATING→SLEEPING→IDLE, check 24h
+     * hunger, and repair impossible states. A corrupt or partially-written
+     * save can hold an active status with a null deadline (stuck forever)
+     * or stale deadlines on an awake monster — both are resolved here, so
+     * no input state can wedge the machine. The recorded block length is
+     * cleared whenever the monster is not SLEEPING: it describes the
+     * current break only and never leaks onto an awake monster.
+     */
     fun evaluateTime(state: AppState, now: Double): AppState {
         val monster = state.monster
         var newStatus = monster.status
         var newEatingUntil = monster.eatingUntil
         var newSleepUntil = monster.sleepUntil
 
-        // Resolve EATING → SLEEPING transition
+        // Resolve EATING → SLEEPING transition. A missing deadline on an
+        // eating monster counts as expired (corrupt-save repair).
         if (newStatus == MonsterStatus.EATING) {
             val eatingEnd = monster.eatingUntil
-            if (eatingEnd != null && now > eatingEnd) {
+            if (eatingEnd == null || now > eatingEnd) {
                 newStatus = MonsterStatus.SLEEPING
                 newEatingUntil = null
             }
         }
 
-        // Resolve SLEEPING → IDLE transition
+        // Resolve SLEEPING → IDLE transition; same null repair.
         if (newStatus == MonsterStatus.SLEEPING) {
             val sleepEnd = monster.sleepUntil
-            if (sleepEnd != null && now > sleepEnd) {
+            if (sleepEnd == null || now > sleepEnd) {
                 newStatus = MonsterStatus.IDLE
                 newSleepUntil = null
             }
@@ -251,11 +268,18 @@ object CramagotchiEngine {
             }
         }
 
+        // Invariant repair: live deadlines (and the block length) belong to
+        // their phase only — clear whatever an awake monster still carries.
+        val liveEatingUntil = if (newStatus == MonsterStatus.EATING) newEatingUntil else null
+        val liveSleepUntil = if (newStatus == MonsterStatus.SLEEPING) newSleepUntil else null
+        val liveSleepBlockMs = if (newStatus == MonsterStatus.SLEEPING) monster.sleepBlockMs else null
+
         return state.copy(
             monster = monster.copy(
                 status = newStatus,
-                eatingUntil = newEatingUntil,
-                sleepUntil = newSleepUntil
+                eatingUntil = liveEatingUntil,
+                sleepUntil = liveSleepUntil,
+                sleepBlockMs = liveSleepBlockMs
             )
         )
     }
@@ -457,9 +481,14 @@ object CramagotchiEngine {
             collectedAt = now,
             sleeping = ((hueRng + POSE_STIR) % 1.0) < 0.5
         )
-        // Defensive dedupe: a legacy roster may already hold the same creature.
-        val alreadyRetired =
-            state.collection.any { it.speciesId == entry.speciesId && it.hue == retiredHue }
+        // Defensive dedupe: a true double-insert (same species, hue AND
+        // collection time) is ignored; hue alone never drops a retiree,
+        // because two graduations can legitimately roll the same hue.
+        val alreadyRetired = state.collection.any {
+            it.speciesId == entry.speciesId &&
+                it.hue == entry.hue &&
+                it.collectedAt == entry.collectedAt
+        }
         return state.copy(
             collection = if (alreadyRetired) state.collection else state.collection + entry,
             monster = state.monster.copy(
@@ -469,6 +498,7 @@ object CramagotchiEngine {
                 lastFedAt = now,
                 eatingUntil = null,
                 sleepUntil = null,
+                sleepBlockMs = null,
                 hue = hueFrom((hueRng + GOLDEN_STIR) % 1.0)
             )
         )
