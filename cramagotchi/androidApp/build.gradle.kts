@@ -13,8 +13,8 @@ android {
         applicationId = "com.cramagotchi.android"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "3.1.0"
+        versionCode = 6
+        versionName = "3.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

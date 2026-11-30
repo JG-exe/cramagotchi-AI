@@ -5,6 +5,35 @@ All notable changes to Cramagotchi. The format loosely follows
 [Semantic Versioning](https://semver.org/). Releases reach `main` through
 review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 
+## [3.2.0] — Dark mode
+
+### Added
+- **Dark mode** — a dark-roast coffee palette (strictly no blue) built as a
+  token override in `_colours.css`: the four base neutrals flip and every
+  derived token (subject tags, monster fills, borders) recomputes through
+  the existing `color-mix` chain; shadows and recessed depth re-anchor to a
+  new `--color-roast-deep` so the light ink never paints glows.
+- **Theme toggle** — a System / Dark / Light three-segment toggle in the
+  header, in the same sliding-thumb language as the page nav and the
+  Deadline/Exam toggle (aria-pressed on each option).
+- **System sync & zero-flash boot** — the preference persists in
+  `localStorage`; "System" follows the OS `prefers-color-scheme` live via a
+  matchMedia listener; `<html data-theme>`, `color-scheme` and the
+  theme-color meta update imperatively, and an inline pre-paint script in
+  `index.html` resolves the theme before first paint so there is no light
+  flash on boot.
+- **Dark readability** — Quicksand's thin strokes step up one weight in
+  dark mode (`--weight-regular` 400→500, `--weight-medium` 500→600).
+
+### Fixed
+- Monsters keep their daylight colours when the theme flips: creature art
+  paints on a fixed cream canvas (`--color-monster-canvas`) with its own
+  espresso ink tokens (`--monster-ink` / `--monster-ink-soft`); all
+  sanctuary SVG line art and the header egg mark reference them.
+- The dark-mode stage reads as a lamp-lit night scene: a layered top-down
+  glow (lamp core + warm wash + faint ochre rim) behind the creature; the
+  floor under the monster stays untouched.
+
 ## [3.1.0] — Sliding nav, mobile dock & engine hardening
 
 ### Added
