@@ -406,3 +406,24 @@ Metric: **V** = done
   Verified: 81/81 `ng test` (10 new calendar-view specs, 8 new
   'App (view pages)' specs, ~19 existing form specs retargeted to click
   the Add tab first), `ng build` clean.
+- V **Finish button neumorphic rework:** the hard-bordered espresso
+  button clashed with the soft theme, so it is now borderless sage
+  with a diffuse neumorphic shadow, then pushed further to pop: deeper
+  32% diffuse shadow plus a contact shadow and a top-light inset edge,
+  hover rise, `--space-md` padding.
+
+  Verified: `ng test`, `ng build` clean.
+- V **Break timer, weight-sized (feat/view-pages-calendar):** the sleep
+  banner is now a break-timer card ("Break time", stretch/breathe
+  subtitle, big MM:SS countdown, progress bar, "back at HH:MM"; testid
+  `break-timer`). The block length follows the food: SNACK feeds start
+  a 3s eating + 5-minute break, MEAL feeds a 3s eating + 20-minute
+  break (was a uniform 25 min); early deadline finishes keep the
+  meal-length break. `MonsterState.sleepBlockMs` persists the block
+  length (null on legacy saves — the timer falls back to the old
+  25-minute span). Anti-distraction rule unchanged: tasks finished
+  while on break bank XP and preserve `sleepUntil`/`sleepBlockMs`.
+
+  Verified: 88 engine tests incl. 7 new `BreakLengthTest` specs,
+  91/91 `ng test` (3 new break-span specs), `ng build` clean, KMP JS
+  bundle resynced, desktop resources + android debug compile clean.
