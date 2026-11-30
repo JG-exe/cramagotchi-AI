@@ -38,6 +38,12 @@
   color: var(--color-text-muted);
 }
 
+/* Theme toggle rides the header's right edge; centered so the pill
+   doesn't stretch to the title's baseline. */
+.app-theme-toggle {
+  align-self: center;
+}
+
 .app-layout {
   display: flex;
   flex-direction: column;
