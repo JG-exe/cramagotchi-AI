@@ -7,7 +7,7 @@ little randomness — and never take anything away from the player.
 
 This project explores agentic development.
 
-Latest release: **v3.2.0** (`main`). Development happens on `dev` and reaches
+Latest release: **v3.3.0** (`main`). Development happens on `dev` and reaches
 `main` through review-gated pull requests. New versions on `main` trigger a
 deploy webhook that updates the live site automatically.
 
