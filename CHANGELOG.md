@@ -26,9 +26,9 @@ review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 - **Egg identity** — favicon and Android launcher icon are now the Cramagotchi
   egg (SVG favicon plus generated multi-resolution `.ico` and `mipmap` PNGs),
   replacing the Angular default and the system default app icon.
-- **Deploy webhook** — a GitHub Actions workflow notifies the hosting server
-  (authenticated with the `SERVER_SECRET` secret) whenever a new version
-  reaches `main` or a `vX.Y.Z` tag is pushed.
+- **Deploy webhook** — a repository webhook notifies the hosting server
+  (authenticated with a shared secret) whenever a new version reaches
+  `main` or a `vX.Y.Z` tag is pushed, so the live site updates itself.
 
 ### Changed
 - **Finish button** — deadline chips' Finish action restyled to match the
