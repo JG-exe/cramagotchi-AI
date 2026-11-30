@@ -108,17 +108,72 @@
   padding: var(--space-md) var(--space-md) var(--space-sm);
 }
 
-/* Dark mode: the monster keeps its daylight colours, so give the stage a
-   soft top-down spotlight — warm lamp glow pooling behind the creature
-   (café table at night, not a sci-fi beam). */
+/* Dark mode: the monster keeps its daylight colours, so the stage
+   becomes a little night scene — a warm lamp glow falling from the top
+   edge and a soft light pool collecting under the creature. Layered
+   gradients (core + wash + faint ochre rim) read as one lamp, not a
+   sci-fi beam; z-index -1 + isolation keeps the glow behind the art
+   but above the stage's own background. */
 :host-context([data-theme="dark"]) .monster-stage-display {
+  isolation: isolate;
+  background: var(--color-surface-recessed);
+}
+
+:host-context([data-theme="dark"]) .monster-stage-display::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
   background:
+    /* lamp core — brightest right above the creature */
     radial-gradient(
-      ellipse 62% 48% at 50% 0%,
-      color-mix(in srgb, #FFF3DF 13%, transparent),
+      ellipse 46% 34% at 50% 0%,
+      color-mix(in srgb, #FFF8EC 15%, transparent),
+      transparent 70%
+    ),
+    /* broad warm wash falling from the top edge */
+    radial-gradient(
+      ellipse 82% 62% at 50% -6%,
+      color-mix(in srgb, #FFEFD6 9%, transparent),
       transparent 72%
     ),
-    var(--color-surface-recessed);
+    /* faint ochre rim ties the lamp into the accent family */
+    radial-gradient(
+      ellipse 100% 80% at 50% -12%,
+      color-mix(in srgb, var(--color-ochre-base) 6%, transparent),
+      transparent 76%
+    );
+}
+
+/* Light pool on the ground: an irregular, hand-drawn-feeling ellipse
+   (organic border radii + blur) so it reads as painted light, matching
+   the line-art creature rather than a CSS-perfect disc. */
+:host-context([data-theme="dark"]) .monster-stage-display::after {
+  content: "";
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  width: 58%;
+  height: 14%;
+  transform: translateX(-50%);
+  z-index: -1;
+  border-radius: 52% 46% 50% 44% / 62% 56% 64% 58%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, #FFF3DF 16%, transparent),
+    transparent 68%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* The in-art ground shadow is a dark espresso ellipse — invisible on
+   the dark stage, so in dark mode it becomes part of the light pool. */
+:host-context([data-theme="dark"]) .ground-shadow {
+  fill: var(--color-ochre-base);
+  opacity: 0.18;
 }
 
 .monster-svg {

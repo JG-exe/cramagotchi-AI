@@ -525,3 +525,14 @@ Metric: **V** = done
   rather than pasted on.
 
   Verified: 112/112 `ng test`, `ng build` clean.
+
+- V **Spotlight restyled to match the monster art** — The dark-mode
+  stage light is now a layered lamp scene: a bright core above the
+  creature, a broad warm wash from the top edge, and a faint ochre rim
+  tying it into the accent family. A blurred, irregular light pool
+  (organic border radii) collects under the creature, and the SVG's own
+  ground-shadow ellipse flips from dark espresso to a warm ochre glow
+  in dark mode so it stays part of the scene. Glow layers sit behind
+  the art via z-index -1 with `isolation: isolate` on the stage.
+
+  Verified: 112/112 `ng test`, `ng build` clean.
