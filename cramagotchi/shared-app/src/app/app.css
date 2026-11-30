@@ -46,17 +46,29 @@
 
 /* ── View pages: List / Add / Calendar nav — one recessed track, one
    thumb gliding between the pages, mirroring the Deadline/Exam toggle.
-   Mobile-first: docked to the bottom of the viewport, always in reach. ── */
-.page-tabs {
+   Mobile-first: the nav rides in a docked bottom bar — page background,
+   soft top edge — so it is permanently visible without floating. ── */
+.page-nav-dock {
   position: fixed;
-  left: var(--space-md);
-  right: var(--space-md);
-  bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 50;
-  max-width: 480px;
-  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xs) var(--space-md) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-subtle);
+  box-shadow: 0 -4px 14px -6px color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
+}
+
+.page-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
   padding: var(--space-2xs);
   background: var(--color-surface-recessed);
   border-radius: var(--radius-pill);
@@ -125,11 +137,17 @@
     padding-bottom: var(--space-xl);
   }
 
+  .page-nav-dock {
+    /* The nav returns to the page flow on desktop — no dock chrome. */
+    position: static;
+    padding: 0;
+    background: none;
+    border-top: none;
+    box-shadow: none;
+  }
+
   .page-tabs {
     position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
     max-width: 420px;
     margin: 0 0 var(--space-lg);
     box-shadow: none;

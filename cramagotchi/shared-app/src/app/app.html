@@ -16,8 +16,10 @@
   </header>
 
   <!-- View pages: List / Add / Calendar — one recessed track, one thumb
-       gliding between the pages (same pattern as the Deadline/Exam toggle) -->
-  <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
+       gliding between the pages (same pattern as the Deadline/Exam toggle).
+       On mobile the nav sits in a docked bottom bar so it never floats. -->
+  <div class="page-nav-dock">
+    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs">
     <span
       class="page-tab-thumb"
       aria-hidden="true"
@@ -35,7 +37,8 @@
         [attr.data-testid]="'page-tab-' + page.id"
       >{{ page.label }}</button>
     }
-  </nav>
+    </nav>
+  </div>
 
   <main class="app-layout">
     <!-- Study tasks panel: the active view page -->

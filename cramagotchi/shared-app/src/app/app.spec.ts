@@ -962,7 +962,7 @@ describe('App (view pages)', () => {
     expect(thumb.style.transform).toBe('translateX(0%)');
   });
 
-  it('keeps every page tab a real button above the thumb', () => {
+  it('keeps every page tab a real button above the thumb, inside the dock', () => {
     const compiled = render();
 
     const tabs = compiled.querySelectorAll('.page-tabs .page-tab');
@@ -970,6 +970,9 @@ describe('App (view pages)', () => {
     for (const tab of Array.from(tabs)) {
       expect((tab as HTMLButtonElement).tagName).toBe('BUTTON');
     }
+    // The nav rides in a docked bar on mobile, never floating bare.
+    const dock = compiled.querySelector('.page-nav-dock');
+    expect(dock?.contains(compiled.querySelector('[data-testid="page-tabs"]'))).toBe(true);
     // The thumb is decorative and never intercepts clicks.
     const thumb = compiled.querySelector('[data-testid="page-tab-thumb"]') as HTMLElement;
     expect(thumb.getAttribute('aria-hidden')).toBe('true');

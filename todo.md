@@ -439,3 +439,8 @@ Metric: **V** = done
 
   Verified: 93/93 `ng test` (2 new nav specs: thumb glide + real-button
   structure), `ng build` clean.
+- V **Nav dock bar on mobile (feat/sliding-nav):** the docked page nav no
+  longer floats: it rides in a fixed full-width bottom bar with the page
+  background, a subtle top border and a soft upward shadow; the pill
+  track sits centred inside it. On desktop the dock chrome disappears
+  and the nav returns to the page flow.
