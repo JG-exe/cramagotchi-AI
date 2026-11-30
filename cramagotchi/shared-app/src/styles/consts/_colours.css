@@ -62,3 +62,40 @@
     --monster-fill-graduated: color-mix(in srgb, var(--color-ochre-base) 18%, var(--color-surface-elevated));
     --monster-blush: color-mix(in srgb, var(--color-terracotta-base) 28%, transparent);
 }
+
+/* ─── Dark theme (dark-roast coffee — still zero blue) ───────────────
+   Only the four base neutrals and the accents flip; every derived
+   token (tags, monster fills, borders) recomputes from them. Shadows
+   and recessed depth are re-anchored to --color-roast-deep because a
+   light "ink" would otherwise glow instead of darken.
+   The attribute is set by ThemeService (system resolves via the OS
+   matchMedia, see index.html's pre-paint script for boot).            */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Base Neutrals (dark roast & steamed milk) */
+    --color-cream-base: #221A15;
+    --color-surface-elevated: #2C231C;
+    --color-espresso-dark: #F1E7DB;
+    --color-espresso-muted: #BCA99A;
+    /* Shadow anchor — the one true dark, light ink must never paint shadows */
+    --color-roast-deep: #120D0A;
+
+    /* Base Accents (lifted one step for contrast on dark roast) */
+    --color-sage-base: #8FBC9B;
+    --color-ochre-base: #E5AC66;
+    --color-terracotta-base: #E2876A;
+    --color-moss-sleep: #A6C3B0;
+    --color-rose-clay: #D99295;
+    --color-plum-taupe: #B395A8;
+
+    /* Semantic re-derivations that need a different mix in the dark */
+    --color-surface-recessed: color-mix(in srgb, var(--color-roast-deep) 26%, var(--color-cream-base));
+    --color-border-subtle: color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
+    --shadow-diffuse-sm: 0 4px 14px -2px color-mix(in srgb, var(--color-roast-deep) 55%, transparent);
+    --shadow-diffuse-md: 0 12px 32px -6px color-mix(in srgb, var(--color-roast-deep) 65%, transparent);
+    --shadow-inset-recessed:
+      inset 0 6px 16px color-mix(in srgb, var(--color-roast-deep) 45%, transparent),
+      inset 0 3px 8px color-mix(in srgb, var(--color-roast-deep) 30%, transparent),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-surface-elevated) 40%, transparent);
+}

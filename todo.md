@@ -493,3 +493,22 @@ Metric: **V** = done
 
   Verified: 110 engine tests (1 new), 103/103 `ng test` (4 new), `ng
   build` clean, bundleWebApp sync + desktop/android compiles clean.
+
+- V **Dark mode with system/dark/light toggle** — Dark-roast coffee
+  palette (no blue) implemented as a token override: the four base
+  neutrals flip and every derived token (tags, monster fills, borders)
+  recomputes via the existing `color-mix` chain; shadows and recessed
+  depth re-anchor to a new `--color-roast-deep` so the light "ink" never
+  paints glows. Quicksand thins out on dark backgrounds, so
+  `--weight-regular`/`--weight-medium` step up one weight in dark mode.
+  A `ThemeService` persists the three-state preference
+  (`cramagotchi.theme` in localStorage), resolves "system" live via a
+  matchMedia listener, and writes `<html data-theme>`, `color-scheme`
+  and the theme-color meta imperatively; an inline pre-paint script in
+  `index.html` (same storage key + rule) prevents a light flash on boot.
+  The header gains a three-segment `ThemeToggle` in the sliding-toggle
+  language (one gliding thumb, aria-pressed on each option).
+
+  Verified: 112/112 `ng test` (9 new: 6 service, 3 toggle), `ng build`
+  clean, `:shared-logic:desktopTest` green, desktop/android compiles +
+  resources clean.

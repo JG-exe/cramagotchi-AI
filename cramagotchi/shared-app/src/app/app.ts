@@ -4,6 +4,7 @@ import { ExamPortfolioComponent } from './components/exam-portfolio/exam-portfol
 import { TaskQueueComponent } from './components/task-queue/task-queue.component';
 import { MonsterSanctuaryComponent } from './components/monster-sanctuary/monster-sanctuary.component';
 import { CalendarViewComponent } from './components/calendar-view/calendar-view.component';
+import { ThemeToggleComponent } from './shared/theme-toggle.component';
 
 /** The three view pages the header tabs switch between. */
 export type ViewPage = 'list' | 'add' | 'calendar';
@@ -11,7 +12,7 @@ export type ViewPage = 'list' | 'add' | 'calendar';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent],
+  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, ThemeToggleComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
