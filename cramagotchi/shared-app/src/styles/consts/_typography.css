@@ -23,3 +23,12 @@
     --leading-tight: 1.25;
     --leading-normal: 1.5;
 }
+
+/* ─── Dark mode readability ──────────────────────────────────────────
+   Quicksand's thin strokes wash out against dark roast backgrounds:
+   nudge the two lighter weights up one step when the resolved theme
+   is dark (semibold/bold already carry enough weight).                */
+[data-theme="dark"] {
+    --weight-regular: 500;
+    --weight-medium: 600;
+}

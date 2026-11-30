@@ -6,6 +6,21 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FAF6F0">
+  <!-- Pre-paint theme resolution: must stay in sync with ThemeService
+       (same storage key + resolution rule) — sets data-theme and the
+       browser-chrome tint before first paint to avoid a flash. -->
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('cramagotchi.theme') || 'system';
+        var dark = pref === 'dark' || (pref !== 'light' &&
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#221A15' : '#FAF6F0');
+      } catch (e) { /* private mode: fall through, ThemeService handles boot */ }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
   <!-- Quicksand — loaded here (preconnect + stylesheet) rather than @import -->

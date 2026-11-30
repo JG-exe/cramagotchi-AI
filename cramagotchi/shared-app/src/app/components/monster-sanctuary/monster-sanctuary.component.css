@@ -108,6 +108,45 @@
   padding: var(--space-md) var(--space-md) var(--space-sm);
 }
 
+/* Dark mode: the monster keeps its daylight colours, so the stage
+   becomes a little night scene — a warm lamp glow falling from the top
+   edge. Layered gradients (core + wash + faint ochre rim) read as one
+   lamp, not a sci-fi beam; z-index -1 + isolation keeps the glow
+   behind the art but above the stage's own background. The floor stays
+   untouched: no shadow or highlight pool under the creature. */
+:host-context([data-theme="dark"]) .monster-stage-display {
+  isolation: isolate;
+  background: var(--color-surface-recessed);
+}
+
+:host-context([data-theme="dark"]) .monster-stage-display::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    /* lamp core — brightest right above the creature */
+    radial-gradient(
+      ellipse 46% 34% at 50% 0%,
+      color-mix(in srgb, #FFF8EC 15%, transparent),
+      transparent 70%
+    ),
+    /* broad warm wash falling from the top edge */
+    radial-gradient(
+      ellipse 82% 62% at 50% -6%,
+      color-mix(in srgb, #FFEFD6 9%, transparent),
+      transparent 72%
+    ),
+    /* faint ochre rim ties the lamp into the accent family */
+    radial-gradient(
+      ellipse 100% 80% at 50% -12%,
+      color-mix(in srgb, var(--color-ochre-base) 6%, transparent),
+      transparent 76%
+    );
+}
+
 .monster-svg {
   width: 200px;
   height: 200px;

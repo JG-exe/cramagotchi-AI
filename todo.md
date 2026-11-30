@@ -493,3 +493,46 @@ Metric: **V** = done
 
   Verified: 110 engine tests (1 new), 103/103 `ng test` (4 new), `ng
   build` clean, bundleWebApp sync + desktop/android compiles clean.
+
+- V **Dark mode with system/dark/light toggle** — Dark-roast coffee
+  palette (no blue) implemented as a token override: the four base
+  neutrals flip and every derived token (tags, monster fills, borders)
+  recomputes via the existing `color-mix` chain; shadows and recessed
+  depth re-anchor to a new `--color-roast-deep` so the light "ink" never
+  paints glows. Quicksand thins out on dark backgrounds, so
+  `--weight-regular`/`--weight-medium` step up one weight in dark mode.
+  A `ThemeService` persists the three-state preference
+  (`cramagotchi.theme` in localStorage), resolves "system" live via a
+  matchMedia listener, and writes `<html data-theme>`, `color-scheme`
+  and the theme-color meta imperatively; an inline pre-paint script in
+  `index.html` (same storage key + rule) prevents a light flash on boot.
+  The header gains a three-segment `ThemeToggle` in the sliding-toggle
+  language (one gliding thumb, aria-pressed on each option).
+
+  Verified: 112/112 `ng test` (9 new: 6 service, 3 toggle), `ng build`
+  clean, `:shared-logic:desktopTest` green, desktop/android compiles +
+  resources clean.
+
+- V **Monsters keep their colours in dark mode + stage spotlight** —
+  Creature art now paints on a fixed cream canvas
+  (`--color-monster-canvas`) with its own espresso ink
+  (`--monster-ink` / `--monster-ink-soft`) that never flips with the
+  theme: the monster fills derive from the canvas token and every SVG
+  stroke/fill in the sanctuary and the header egg mark references the
+  ink tokens, so bodies, line art and grad caps stay daylight in dark
+  mode. In dark the stage gains a soft top-down radial spotlight (warm
+  lamp glow, café-at-night) so the daylight creature reads as lit
+  rather than pasted on.
+
+  Verified: 112/112 `ng test`, `ng build` clean.
+
+- V **Spotlight restyled to match the monster art** — The dark-mode
+  stage light is now a layered lamp scene: a bright core above the
+  creature, a broad warm wash from the top edge, and a faint ochre rim
+  tying it into the accent family. A blurred, irregular light pool
+  (organic border radii) collects under the creature, and the SVG's own
+  ground-shadow ellipse flips from dark espresso to a warm ochre glow
+  in dark mode so it stays part of the scene. Glow layers sit behind
+  the art via z-index -1 with `isolation: isolate` on the stage.
+
+  Verified: 112/112 `ng test`, `ng build` clean.
