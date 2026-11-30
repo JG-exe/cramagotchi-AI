@@ -557,3 +557,17 @@ Metric: **V** = done
 
   Verified: 127/127 `ng test` (15 new: 6 colour math, 6 service, 3
   picker), `ng build` clean, desktop/android compiles + resources clean.
+
+- V **Highlight picker: full-palette derivation + presets/custom split** —
+  The derived palette now covers EVERY token explicitly (neutrals,
+  accents, semantic aliases, recessed surfaces, borders, shadows, tag
+  pills, monster fills) in both theme rules — nothing relies on the
+  browser re-resolving color-mix() chains, which is why only the XP bar
+  (direct saturated var) had visibly moved before. Neutrals take the
+  base hue with stock lightness/saturation structure; dark mode keeps
+  fixed low lightness (l ≤ 0.11 bg) regardless of base — pinned by a
+  spec. The picker separates the six preset dots from the custom
+  control: a divider, then a labelled "Custom" chip (line-art pencil)
+  filled with the currently picked colour.
+
+  Verified: 131/131 `ng test` (4 new), `ng build` clean.

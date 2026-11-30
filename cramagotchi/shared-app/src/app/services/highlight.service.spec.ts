@@ -35,6 +35,8 @@ describe('HighlightService', () => {
     expect(style?.textContent).toContain(':root');
     expect(style?.textContent).toContain('[data-theme="dark"]');
     expect(style?.textContent).toContain('--color-sage-base');
+    expect(style?.textContent).toContain('--color-cream-base');
+    expect(style?.textContent).toContain('--tag-sage-bg');
     expect(localStorage.getItem(HIGHLIGHT_STORAGE_KEY)).toBe('#d97757');
   });
 

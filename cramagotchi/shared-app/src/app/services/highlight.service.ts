@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { deriveAccentPalette, isHexColour } from '../shared/colour';
+import { deriveFullPalette, isHexColour } from '../shared/colour';
 
 /**
  * One highlight colour, from which the entire accent family is derived
@@ -39,14 +39,12 @@ export class HighlightService {
   }
 
   private writeOverrides(baseHex: string): void {
-    const { light, dark } = deriveAccentPalette(baseHex);
-    const rootRule = Object.entries(light)
-      .map(([token, hex]) => `${token}: ${hex};`)
-      .join(' ');
-    const darkRule = Object.entries(dark)
-      .map(([token, hex]) => `${token}: ${hex};`)
-      .join(' ');
-    const css = `:root { ${rootRule} }\n[data-theme="dark"] { ${darkRule} }`;
+    const { light, dark } = deriveFullPalette(baseHex);
+    const serialize = (tokens: Record<string, string>) =>
+      Object.entries(tokens)
+        .map(([token, value]) => `${token}: ${value};`)
+        .join(' ');
+    const css = `:root { ${serialize(light)} }\n[data-theme="dark"] { ${serialize(dark)} }`;
 
     let style = document.getElementById(ACCENT_STYLE_ELEMENT_ID) as HTMLStyleElement | null;
     if (!style) {

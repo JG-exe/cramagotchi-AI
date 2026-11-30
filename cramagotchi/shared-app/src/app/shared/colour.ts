@@ -11,9 +11,9 @@
  * any other pick produces a family with the same role character (muted
  * stays muted, hot stays hot).
  *
- * Everything downstream (tag pills, monster fills, XP bar, status
- * colours, focus rings) already color-mix()es from these six accent
- * tokens in CSS, so overriding the six tokens is enough.
+ * The full palette (neutrals included) is computed explicitly — every
+ * token the app uses is overridden in both theme rules, so nothing
+ * depends on the browser re-resolving color-mix() chains.
  */
 
 export interface AccentRole {
@@ -122,6 +122,151 @@ function toHexByte(byte: number): string {
 export interface DerivedPalette {
   light: Record<string, string>;
   dark: Record<string, string>;
+}
+
+/**
+ * Full palette from one base colour: neutrals take the base hue (with
+ * the stock structure — lightness/saturation per token stay near their
+ * stock values), accents replay the role relationships, and every
+ * derived token (recessed surfaces, borders, shadows, tag pills, monster
+ * fills, semantic aliases) is computed explicitly so the injected sheet
+ * overrides ALL tokens — nothing depends on cascade recomputation.
+ */
+export function deriveFullPalette(baseHex: string): DerivedPalette {
+  const base = hexToHsl(baseHex);
+
+  /* ── Neutrals: base hue, stock lightness/saturation structure ── */
+  const neutralHue = base.h;
+  const bgSat = clamp(base.s * 0.6, 0.08, 0.45);
+  const surfaceSat = clamp(base.s * 0.55, 0.08, 0.4);
+
+  const lightCream = { h: neutralHue, s: bgSat, l: 0.96 };
+  const lightSurface = { h: neutralHue, s: surfaceSat, l: 0.985 };
+  const lightInk = { h: neutralHue, s: 0.2, l: 0.15 };
+  const lightMuted = { h: neutralHue, s: 0.14, l: 0.38 };
+
+  // Dark keeps its darkness: fixed low lightness, base hue only.
+  const darkBg = { h: neutralHue, s: 0.17, l: 0.11 };
+  const darkSurface = { h: neutralHue, s: 0.2, l: 0.14 };
+  const darkRoast = { h: neutralHue, s: 0.2, l: 0.06 };
+  const darkInk = { h: neutralHue, s: 0.35, l: 0.9 };
+  const darkMuted = { h: neutralHue, s: 0.22, l: 0.67 };
+
+  /* ── Accents: role replay from the base (light) + stock dark lift ── */
+  const accents = deriveAccentPalette(baseHex);
+  const lightAccent = (token: string) => hexToHsl(accents.light[token]);
+  const darkAccent = (token: string) => hexToHsl(accents.dark[token]);
+
+  /* ── Explicit mixes (mirror the color-mix() chain in _colours.css) ── */
+  const light = {
+    '--color-cream-base': hslToHex(lightCream),
+    '--color-surface-elevated': hslToHex(lightSurface),
+    '--color-espresso-dark': hslToHex(lightInk),
+    '--color-espresso-muted': hslToHex(lightMuted),
+    '--color-monster-canvas': hslToHex(lightSurface),
+    '--monster-ink': hslToHex(lightInk),
+    '--monster-ink-soft': hslToHex(lightMuted),
+    ...accents.light,
+
+    '--color-bg-primary': hslToHex(lightCream),
+    '--color-surface': hslToHex(lightSurface),
+    '--color-surface-recessed': mixSrgb(hslToHex(lightInk), hslToHex(lightCream), 0.04),
+    '--color-text-primary': hslToHex(lightInk),
+    '--color-text-muted': hslToHex(lightMuted),
+    '--color-accent-meal': accents.light['--color-sage-base'],
+    '--color-accent-snack': accents.light['--color-ochre-base'],
+    '--color-status-hungry': accents.light['--color-terracotta-base'],
+    '--color-status-sleep': accents.light['--color-moss-sleep'],
+    '--color-border-subtle': withAlpha(hslToHex(lightInk), 0.08),
+    '--shadow-diffuse-sm': `0 4px 14px -2px ${withAlpha(hslToHex(lightInk), 0.06)}`,
+    '--shadow-diffuse-md': `0 12px 32px -6px ${withAlpha(hslToHex(lightInk), 0.09)}`,
+    '--shadow-inset-recessed':
+      `inset 0 6px 16px ${withAlpha(hslToHex(lightInk), 0.08)}, ` +
+      `inset 0 3px 8px ${withAlpha(hslToHex(lightInk), 0.05)}, ` +
+      `inset 0 -2px 4px ${withAlpha(hslToHex(lightSurface), 0.65)}`,
+
+    '--tag-sage-bg': mixSrgb(accents.light['--color-sage-base'], hslToHex(lightSurface), 0.14),
+    '--tag-sage-fg': mixSrgb(accents.light['--color-sage-base'], hslToHex(lightInk), 0.7),
+    '--tag-ochre-bg': mixSrgb(accents.light['--color-ochre-base'], hslToHex(lightSurface), 0.14),
+    '--tag-ochre-fg': mixSrgb(accents.light['--color-ochre-base'], hslToHex(lightInk), 0.65),
+    '--tag-rose-bg': mixSrgb(accents.light['--color-rose-clay'], hslToHex(lightSurface), 0.14),
+    '--tag-rose-fg': mixSrgb(accents.light['--color-rose-clay'], hslToHex(lightInk), 0.7),
+    '--tag-plum-bg': mixSrgb(accents.light['--color-plum-taupe'], hslToHex(lightSurface), 0.14),
+    '--tag-plum-fg': mixSrgb(accents.light['--color-plum-taupe'], hslToHex(lightInk), 0.7),
+
+    '--monster-fill-egg': mixSrgb(accents.light['--color-ochre-base'], hslToHex(lightSurface), 0.12),
+    '--monster-fill-hatchling': mixSrgb(accents.light['--color-sage-base'], hslToHex(lightSurface), 0.14),
+    '--monster-fill-scholar': mixSrgb(accents.light['--color-sage-base'], hslToHex(lightSurface), 0.18),
+    '--monster-fill-graduated': mixSrgb(accents.light['--color-ochre-base'], hslToHex(lightSurface), 0.18),
+    '--monster-blush': withAlpha(accents.light['--color-terracotta-base'], 0.28),
+  };
+
+  const darkCanvas = '#FFFDF9'; // creature art keeps its daylight canvas
+  const dark = {
+    '--color-cream-base': hslToHex(darkBg),
+    '--color-surface-elevated': hslToHex(darkSurface),
+    '--color-espresso-dark': hslToHex(darkInk),
+    '--color-espresso-muted': hslToHex(darkMuted),
+    '--color-roast-deep': hslToHex(darkRoast),
+    '--color-monster-canvas': darkCanvas,
+    '--monster-ink': '#2C221E',
+    '--monster-ink-soft': '#6E5D55',
+    ...accents.dark,
+
+    '--color-bg-primary': hslToHex(darkBg),
+    '--color-surface': hslToHex(darkSurface),
+    '--color-surface-recessed': mixSrgb(hslToHex(darkRoast), hslToHex(darkBg), 0.26),
+    '--color-text-primary': hslToHex(darkInk),
+    '--color-text-muted': hslToHex(darkMuted),
+    '--color-accent-meal': accents.dark['--color-sage-base'],
+    '--color-accent-snack': accents.dark['--color-ochre-base'],
+    '--color-status-hungry': accents.dark['--color-terracotta-base'],
+    '--color-status-sleep': accents.dark['--color-moss-sleep'],
+    '--color-border-subtle': withAlpha(hslToHex(darkInk), 0.12),
+    '--shadow-diffuse-sm': `0 4px 14px -2px ${withAlpha(hslToHex(darkRoast), 0.55)}`,
+    '--shadow-diffuse-md': `0 12px 32px -6px ${withAlpha(hslToHex(darkRoast), 0.65)}`,
+    '--shadow-inset-recessed':
+      `inset 0 6px 16px ${withAlpha(hslToHex(darkRoast), 0.45)}, ` +
+      `inset 0 3px 8px ${withAlpha(hslToHex(darkRoast), 0.3)}, ` +
+      `inset 0 -2px 4px ${withAlpha(hslToHex(darkSurface), 0.4)}`,
+
+    '--tag-sage-bg': mixSrgb(accents.dark['--color-sage-base'], hslToHex(darkSurface), 0.14),
+    '--tag-sage-fg': mixSrgb(accents.dark['--color-sage-base'], hslToHex(darkInk), 0.7),
+    '--tag-ochre-bg': mixSrgb(accents.dark['--color-ochre-base'], hslToHex(darkSurface), 0.14),
+    '--tag-ochre-fg': mixSrgb(accents.dark['--color-ochre-base'], hslToHex(darkInk), 0.65),
+    '--tag-rose-bg': mixSrgb(accents.dark['--color-rose-clay'], hslToHex(darkSurface), 0.14),
+    '--tag-rose-fg': mixSrgb(accents.dark['--color-rose-clay'], hslToHex(darkInk), 0.7),
+    '--tag-plum-bg': mixSrgb(accents.dark['--color-plum-taupe'], hslToHex(darkSurface), 0.14),
+    '--tag-plum-fg': mixSrgb(accents.dark['--color-plum-taupe'], hslToHex(darkInk), 0.7),
+
+    '--monster-fill-egg': mixSrgb(accents.dark['--color-ochre-base'], darkCanvas, 0.12),
+    '--monster-fill-hatchling': mixSrgb(accents.dark['--color-sage-base'], darkCanvas, 0.14),
+    '--monster-fill-scholar': mixSrgb(accents.dark['--color-sage-base'], darkCanvas, 0.18),
+    '--monster-fill-graduated': mixSrgb(accents.dark['--color-ochre-base'], darkCanvas, 0.18),
+    '--monster-blush': withAlpha(accents.dark['--color-terracotta-base'], 0.28),
+  };
+
+  return { light, dark };
+}
+
+/** sRGB mix: `pct` of a into b (mirrors `color-mix(in srgb, a pct, b)`). */
+export function mixSrgb(aHex: string, bHex: string, pct: number): string {
+  const ar = parseInt(aHex.slice(1, 3), 16);
+  const ag = parseInt(aHex.slice(3, 5), 16);
+  const ab = parseInt(aHex.slice(5, 7), 16);
+  const br = parseInt(bHex.slice(1, 3), 16);
+  const bg = parseInt(bHex.slice(3, 5), 16);
+  const bb = parseInt(bHex.slice(5, 7), 16);
+  const to = (x: number, y: number) => Math.round(x * pct + y * (1 - pct));
+  return '#' + toHexByte(to(ar, br)) + toHexByte(to(ag, bg)) + toHexByte(to(ab, bb));
+}
+
+/** '#RRGGBB' + alpha → 'rgba(r, g, b, a)'. */
+export function withAlpha(hex: string, alpha: number): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 /**

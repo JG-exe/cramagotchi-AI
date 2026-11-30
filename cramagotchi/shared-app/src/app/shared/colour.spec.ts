@@ -1,4 +1,4 @@
-import { deriveAccentPalette, hexToHsl, hslToHex, ACCENT_ROLES, DEFAULT_HIGHLIGHT } from './colour';
+import { deriveAccentPalette, deriveFullPalette, hexToHsl, hslToHex, ACCENT_ROLES, DEFAULT_HIGHLIGHT } from './colour';
 
 /**
  * Pure colour math contract:
@@ -66,6 +66,51 @@ describe('colour math', () => {
     for (const role of ACCENT_ROLES) {
       expect(light[role.token]).toMatch(/^#[0-9a-f]{6}$/i);
     }
+  });
+
+  it('full palette covers neutrals, accents and every derived token in both themes', () => {
+    const { light, dark } = deriveFullPalette('#D69757');
+
+    for (const token of [
+      '--color-cream-base', '--color-surface-elevated', '--color-espresso-dark',
+      '--color-espresso-muted', '--color-bg-primary', '--color-surface',
+      '--color-surface-recessed', '--color-text-primary', '--color-text-muted',
+      '--color-accent-meal', '--color-accent-snack', '--color-status-hungry',
+      '--color-status-sleep', '--color-border-subtle', '--shadow-diffuse-sm',
+      '--shadow-diffuse-md', '--shadow-inset-recessed', '--tag-sage-bg',
+      '--tag-sage-fg', '--tag-ochre-bg', '--tag-rose-bg', '--tag-plum-fg',
+      '--monster-fill-egg', '--monster-fill-hatchling', '--monster-blush',
+      '--color-monster-canvas', '--monster-ink',
+    ]) {
+      expect(light[token]).toBeTruthy();
+      expect(dark[token]).toBeTruthy();
+    }
+    expect(dark['--color-roast-deep']).toBeTruthy();
+  });
+
+  it('neutrals carry the base hue in both themes', () => {
+    const { light, dark } = deriveFullPalette('#8A5A44'); // warm coffee brown
+    const baseHue = hexToHsl('#8A5A44').h;
+
+    // near-white surfaces quantize hue coarsely — allow a few degrees there
+    expect(Math.abs(hexToHsl(light['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(6);
+    expect(Math.abs(hexToHsl(dark['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(2);
+  });
+
+  it('dark mode keeps its darkness regardless of how light the base is', () => {
+    for (const base of ['#FFFFFF', '#F5E9D6', '#8A5A44', '#223322']) {
+      const { dark } = deriveFullPalette(base);
+      expect(hexToHsl(dark['--color-bg-primary']).l).toBeLessThan(0.15);
+      expect(hexToHsl(dark['--color-surface-elevated']).l).toBeLessThan(0.2);
+    }
+  });
+
+  it('monster canvas stays daylight while the world around it tints', () => {
+    const { light, dark } = deriveFullPalette('#D97757');
+
+    expect(light['--color-monster-canvas'].toUpperCase()).toBe(light['--color-surface-elevated'].toUpperCase());
+    expect(dark['--color-monster-canvas'].toUpperCase()).toBe('#FFFDF9');
+    expect(dark['--monster-ink'].toUpperCase()).toBe('#2C221E');
   });
 });
 
