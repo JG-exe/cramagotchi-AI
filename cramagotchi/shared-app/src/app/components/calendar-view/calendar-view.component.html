@@ -21,15 +21,16 @@
   </header>
 
   <div class="calendar-card">
-    <div class="calendar-grid" role="grid" aria-label="Deadlines and exams by day">
+    <!-- Display-only grid: no grid/columnheader/gridcell roles — ARIA grids
+         require row wrappers and focusable cells, which this never has. -->
+    <div class="calendar-grid" aria-label="Deadlines and exams by day">
       @for (wd of weekdays; track $index) {
-        <span class="calendar-wd" role="columnheader" data-testid="calendar-weekday">{{ wd }}</span>
+        <span class="calendar-wd" data-testid="calendar-weekday">{{ wd }}</span>
       }
 
       @for (cell of cells(); track $index) {
         <div
           class="calendar-day"
-          role="gridcell"
           [class.calendar-day-muted]="!cell.iso"
           [class.calendar-day-today]="cell.isToday"
           [attr.data-date]="cell.iso"

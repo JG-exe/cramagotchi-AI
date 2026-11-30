@@ -43,11 +43,14 @@ export class CalendarViewComponent {
     () => `${MONTH_NAMES[this.viewMonth()]} ${this.viewYear()}`,
   );
 
-  /** Today as a strict `YYYY-MM-DD` string, so cells can be highlighted. */
-  private readonly todayIso = (() => {
+  /** Today as a strict `YYYY-MM-DD` string, so cells can be highlighted.
+   *  Re-reads the per-second tick so the highlight rolls over at midnight
+   *  on a page left open overnight. */
+  private readonly todayIso = computed(() => {
+    this.store.dayTick();
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  })();
+  });
 
   /** Monday-first grid of the viewed month, padded to full weeks, with
    *  each day's deadlines/exams attached. */
@@ -71,7 +74,7 @@ export class CalendarViewComponent {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     for (let day = 1; day <= daysInMonth; day++) {
       const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      cells.push({ day, iso, isToday: iso === this.todayIso, items: byDate.get(iso) ?? [] });
+      cells.push({ day, iso, isToday: iso === this.todayIso(), items: byDate.get(iso) ?? [] });
     }
     const trailing = (7 - (cells.length % 7)) % 7;
     for (let day = 1; day <= trailing; day++) {

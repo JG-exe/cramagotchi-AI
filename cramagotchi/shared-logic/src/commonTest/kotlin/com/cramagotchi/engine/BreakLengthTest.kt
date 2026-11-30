@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 
 /**
  * TDD Test Suite for break-length semantics: a SNACK earns a short study
- * break (5 min), a MEAL keeps the long one (25 min), and a sleeping
+ * break (5 min), a MEAL keeps the long one (20 min), and a sleeping
  * monster's block is never shortened or lengthened by later snacking.
  * Written FIRST — must be reviewed before implementation.
  *

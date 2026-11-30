@@ -154,8 +154,9 @@
     return 'exam-' + (highest + 1 | 0);
   }
   function feedMonster($this, monster, newXp, newStage, now, feedCycleMs) {
+    var banking = monster.status.equals(MonsterStatus_SLEEPING_getInstance()) || monster.status.equals(MonsterStatus_EATING_getInstance());
     var tmp;
-    if (monster.status.equals(MonsterStatus_SLEEPING_getInstance())) {
+    if (banking) {
       tmp = monster.copy(VOID, newXp, newStage, VOID, now);
     } else {
       tmp = monster.copy(VOID, newXp, newStage, MonsterStatus_EATING_getInstance(), now, now + 3000.0, now + feedCycleMs, VOID, feedCycleMs);
@@ -194,7 +195,7 @@
       while (tmp0_iterator.f()) {
         var element = tmp0_iterator.g();
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.graduateIfNeeded.<anonymous>' call
-        if (element.speciesId === entry.speciesId && element.hue === retiredHue) {
+        if (element.speciesId === entry.speciesId && element.hue === entry.hue && element.collectedAt === entry.collectedAt) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -202,9 +203,13 @@
       tmp$ret$0 = false;
     }
     var alreadyRetired = tmp$ret$0;
-    var tmp1_collection = alreadyRetired ? state.collection : plus(state.collection, entry);
-    var tmp2_monster = state.monster.copy(VOID, 0, EvolutionStage_EGG_getInstance(), MonsterStatus_IDLE_getInstance(), now, null, null, hueFrom($this, (hueRng + 0.618034) % 1.0));
-    return state.copy(VOID, tmp2_monster, VOID, VOID, tmp1_collection);
+    var tmp5_collection = alreadyRetired ? state.collection : plus(state.collection, entry);
+    var tmp1_$this = state.monster;
+    var tmp2_stage = EvolutionStage_EGG_getInstance();
+    var tmp3_status = MonsterStatus_IDLE_getInstance();
+    var tmp4_hue = hueFrom($this, (hueRng + 0.618034) % 1.0);
+    var tmp6_monster = tmp1_$this.copy(VOID, 0, tmp2_stage, tmp3_status, now, null, null, tmp4_hue, null);
+    return state.copy(VOID, tmp6_monster, VOID, VOID, tmp5_collection);
   }
   function isoDaysFromCivil($this, iso) {
     var parts = split(iso, charArrayOf([_Char___init__impl__6a9atx(45)]));
@@ -275,16 +280,32 @@
     return this.pu(monsterName, now, seedHueRng);
   };
   protoOf(CramagotchiEngine).qu = function (state, title, weight, now, subjectTag, estimatedMinutes) {
-    var newTask = new StudyTask(nextId(this, state), title, subjectTag, weight, false, now, null, estimatedMinutes);
+    var tmp = nextId(this, state);
+    var tmp_0;
+    if (estimatedMinutes == null) {
+      tmp_0 = null;
+    } else {
+      // Inline function 'kotlin.takeIf' call
+      // Inline function 'kotlin.contracts.contract' call
+      var tmp_1;
+      // Inline function 'com.cramagotchi.engine.CramagotchiEngine.addTask.<anonymous>' call
+      if (estimatedMinutes > 0) {
+        tmp_1 = estimatedMinutes;
+      } else {
+        tmp_1 = null;
+      }
+      tmp_0 = tmp_1;
+    }
+    var newTask = new StudyTask(tmp, title, subjectTag, weight, false, now, null, tmp_0);
     // Inline function 'kotlin.collections.plus' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = state.tasks;
+    var tmp$ret$2 = state.tasks;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$3 = [newTask];
-    var tmp$ret$4 = tmp$ret$0.concat(tmp$ret$3);
-    return state.copy(tmp$ret$4);
+    var tmp$ret$5 = [newTask];
+    var tmp$ret$6 = tmp$ret$2.concat(tmp$ret$5);
+    return state.copy(tmp$ret$6);
   };
   protoOf(CramagotchiEngine).addTask = function (state, title, weight, now, subjectTag, estimatedMinutes, $super) {
     subjectTag = subjectTag === VOID ? null : subjectTag;
@@ -468,14 +489,14 @@
     var newSleepUntil = monster.sleepUntil;
     if (newStatus.equals(MonsterStatus_EATING_getInstance())) {
       var eatingEnd = monster.eatingUntil;
-      if (!(eatingEnd == null) && now > eatingEnd) {
+      if (eatingEnd == null || now > eatingEnd) {
         newStatus = MonsterStatus_SLEEPING_getInstance();
         newEatingUntil = null;
       }
     }
     if (newStatus.equals(MonsterStatus_SLEEPING_getInstance())) {
       var sleepEnd = monster.sleepUntil;
-      if (!(sleepEnd == null) && now > sleepEnd) {
+      if (sleepEnd == null || now > sleepEnd) {
         newStatus = MonsterStatus_IDLE_getInstance();
         newSleepUntil = null;
       }
@@ -485,7 +506,10 @@
         newStatus = MonsterStatus_HUNGRY_getInstance();
       }
     }
-    return state.copy(VOID, monster.copy(VOID, VOID, VOID, newStatus, VOID, newEatingUntil, newSleepUntil));
+    var liveEatingUntil = newStatus.equals(MonsterStatus_EATING_getInstance()) ? newEatingUntil : null;
+    var liveSleepUntil = newStatus.equals(MonsterStatus_SLEEPING_getInstance()) ? newSleepUntil : null;
+    var liveSleepBlockMs = newStatus.equals(MonsterStatus_SLEEPING_getInstance()) ? monster.sleepBlockMs : null;
+    return state.copy(VOID, monster.copy(VOID, VOID, VOID, newStatus, VOID, liveEatingUntil, liveSleepUntil, VOID, liveSleepBlockMs));
   };
   protoOf(CramagotchiEngine).calculateEvolution = function (xp) {
     return xp >= 300 ? EvolutionStage_GRADUATED_BEAST_getInstance() : xp >= 150 ? EvolutionStage_SCHOLAR_getInstance() : xp >= 50 ? EvolutionStage_HATCHLING_getInstance() : EvolutionStage_EGG_getInstance();

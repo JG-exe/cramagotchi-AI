@@ -5,6 +5,65 @@ All notable changes to Cramagotchi. The format loosely follows
 [Semantic Versioning](https://semver.org/). Releases reach `main` through
 review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 
+## [3.1.0] — Sliding nav, mobile dock & engine hardening
+
+### Added
+- **Sliding page nav** — the List/Add/Calendar tab bar adopts the
+  Deadline/Exam toggle's pattern: one recessed pill track, one thumb
+  gliding to the active column (shared `--duration-glide`, 220 ms).
+- **Mobile dock bar** — on mobile the nav is permanently visible: a fixed
+  full-width bottom bar in the page background with a subtle top edge and
+  safe-area insets; content keeps clear via `--nav-dock-clearance`. On
+  desktop (≥ 768px) the nav returns to the page flow.
+- **Icon generator** — `tools/generate-icons.cjs` regenerates the egg
+  `favicon.ico` and the Android launcher mipmaps (pure Node, no image
+  dependencies; verified byte-identical against the committed assets).
+
+### Fixed — engine (regression-tested first in `EngineRobustnessTest`)
+- Completing a task during the 3 s EATING window banks XP and preserves
+  the in-flight block — previously a snack could shorten an in-flight
+  meal break from 20 minutes to 5.
+- `evaluateTime` repairs corrupt/legacy states: an active status with a
+  null deadline resolves onward instead of sticking forever; stale
+  deadlines on an awake monster are cleared.
+- `sleepBlockMs` clears when a break ends and is never inherited by a
+  freshly-graduated egg.
+- The graduation roster dedupe keys on species + hue + collectedAt, so
+  two graduations rolling the same hue no longer drop a collectible.
+- `addTask` sanitizes 0/negative/NaN time estimates like `updateTask`.
+
+### Fixed — UI
+- Real APG tabs semantics: tab ids, `aria-controls`, `tabpanel`/
+  `aria-labelledby` panel wiring, roving tabindex, and Arrow/Home/End
+  navigation with focus following the selection.
+- `SlidingToggle` exposes its state via `aria-pressed`; its thumb is
+  `aria-hidden`.
+- The calendar drops its invalid `role="grid"` (no row wrappers) and
+  re-derives "today" per tick, so the highlight rolls over at midnight
+  on a page left open.
+- Break timer: `role="timer"` and `role="progressbar"` with live values,
+  and a degenerate-block guard (progress 100, never NaN).
+- The fallback date dialog closes on Escape and declares `aria-modal`;
+  deadline chips say "Remove deadline"; `--text-2xs` is a real token;
+  the celebration timer cleans up via effect `onCleanup`.
+
+### Changed
+- `xpProgressFor` is now the single XP-bar implementation, shared by the
+  store and the test mocks (progress measured within the current
+  evolution window) — mock/real drift is impossible.
+- The devoured-task retention sweep runs every 5 minutes instead of
+  every second.
+- The z-index ladder and the nav track width are tokenized
+  (`--z-dock/backdrop/popup`, `--nav-track-max-width`).
+
+### Technical
+- Android `versionCode` 5, `versionName` 3.1.0.
+
+### Verification
+- 110 engine tests (10 new since 3.0.0), 103/103 Angular tests (10
+  new), clean `ng build`, KMP JS bundle resynced, desktop resources and
+  Android compile clean.
+
 ## [3.0.0] — View pages, calendar & weight-sized breaks
 
 ### Added

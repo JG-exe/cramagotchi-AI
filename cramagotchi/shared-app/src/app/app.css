@@ -2,7 +2,8 @@
 .app-shell {
   max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md) var(--space-xl);
+  /* Mobile: the nav is docked to the viewport bottom — keep content clear. */
+  padding: var(--space-lg) var(--space-md) var(--nav-dock-clearance);
 }
 
 .app-header {
@@ -43,18 +44,53 @@
   gap: var(--space-lg);
 }
 
-/* ── View pages: List / Add / Calendar tab bar ─────────────────────── */
+/* ── View pages: List / Add / Calendar nav — one recessed track, one
+   thumb gliding between the pages, mirroring the Deadline/Exam toggle.
+   Mobile-first: the nav rides in a docked bottom bar — page background,
+   soft top edge — so it is permanently visible without floating. ── */
+.page-nav-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-dock);
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xs) var(--space-md) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-subtle);
+  box-shadow: 0 -4px 14px -6px color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
+}
+
 .page-tabs {
-  display: inline-flex;
-  gap: var(--space-2xs);
-  margin-bottom: var(--space-lg);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: var(--nav-track-max-width);
+  margin: 0;
   padding: var(--space-2xs);
   background: var(--color-surface-recessed);
   border-radius: var(--radius-pill);
-  align-self: flex-start;
+  box-shadow: var(--shadow-diffuse-sm);
+}
+
+.page-tab-thumb {
+  position: absolute;
+  top: var(--space-2xs);
+  bottom: var(--space-2xs);
+  left: var(--space-2xs);
+  width: calc((100% - var(--space-2xs) * 2) / 3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-diffuse-sm);
+  transition: transform var(--duration-glide) var(--ease-standard);
+  pointer-events: none;
 }
 
 .page-tab {
+  position: relative;
+  z-index: 1;
   appearance: none;
   border: none;
   background: transparent;
@@ -63,12 +99,10 @@
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   cursor: pointer;
-  padding: var(--space-2xs) var(--space-lg);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-pill);
-  transition:
-    background var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .page-tab:hover {
@@ -76,9 +110,10 @@
 }
 
 .page-tab-active {
-  background: var(--color-surface-elevated);
+  background: transparent;
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-diffuse-sm);
+  font-weight: var(--weight-bold);
+  box-shadow: none;
 }
 
 .page-view {
@@ -97,6 +132,27 @@
 /* ── Desktop: task-first split — Study Queue left (1.45fr) with the
    sanctuary as a calm, peripheral companion on the right (sticky) ── */
 @media (min-width: 768px) {
+  .app-shell {
+    /* The nav returns to the page flow on desktop — no dock clearance. */
+    padding-bottom: var(--space-xl);
+  }
+
+  .page-nav-dock {
+    /* The nav returns to the page flow on desktop — no dock chrome. */
+    position: static;
+    padding: 0;
+    background: none;
+    border-top: none;
+    box-shadow: none;
+  }
+
+  .page-tabs {
+    position: relative;
+    max-width: var(--nav-track-max-width);
+    margin: 0 0 var(--space-lg);
+    box-shadow: none;
+  }
+
   .app-layout {
     display: grid;
     grid-template-columns: var(--pane-ratio-tasks) var(--pane-ratio-sanctuary);

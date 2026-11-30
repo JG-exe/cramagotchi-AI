@@ -46,15 +46,16 @@ export class MonsterSanctuaryComponent {
 
   /** One-shot celebration jump when a deadline is finished in advance. */
   readonly celebrating = signal(false);
-  private celebrateTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       if (this.store.celebrateTick() > 0) {
-        // one-shot play; rapid consecutive finishes just extend the hop
         this.celebrating.set(true);
-        if (this.celebrateTimer) clearTimeout(this.celebrateTimer);
-        this.celebrateTimer = setTimeout(() => this.celebrating.set(false), 950);
+        // victoryJump runs 0.9 s; the +50 ms beat makes sure the class
+        // outlives the keyframe. The cleanup clears a pending timer if the
+        // component is destroyed (or the hop re-triggers) mid-play.
+        const timer = setTimeout(() => this.celebrating.set(false), 950);
+        onCleanup(() => clearTimeout(timer));
       }
     });
   }
@@ -123,11 +124,13 @@ export class MonsterSanctuaryComponent {
     return block / 1000 - 3;
   });
 
-  /** Break progress as 0–100, from elapsed time of the current block. */
+  /** Break progress as 0–100, from elapsed time of the current block.
+   *  A degenerate block (≤ the 3 s eating phase) reports 100 — never NaN. */
   readonly breakProgressPercent = computed(() => {
     const total = this.breakTotalSec();
     const remaining = this.sleepRemainingSec();
     if (remaining === null) return 0;
+    if (total <= 0) return 100;
     const elapsed = total - remaining;
     return Math.min(100, Math.max(0, (elapsed / total) * 100));
   });

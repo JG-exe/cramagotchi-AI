@@ -80,6 +80,7 @@ export function formatExamDateDisplay(iso: string): string {
   imports: [CommonModule, FormsModule, DateMaskDirective, SlidingToggleComponent, InvalidFlashDirective],
   templateUrl: './exam-portfolio.component.html',
   styleUrl: './exam-portfolio.component.css',
+  host: { '(document:keydown.escape)': 'closeFallbackCalendar()' },
 })
 export class ExamPortfolioComponent {
   readonly store = inject(MonsterStoreService);

@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
-import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster } from './services/monster-store.service';
+import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster, xpProgressFor } from './services/monster-store.service';
 import { subjectHue } from './components/task-queue/task-queue.component';
 
 /**
@@ -79,13 +79,9 @@ function createMockStore(overrides: Partial<MonsterState> = {}) {
     activeTasks: computed(() => tasks().filter(t => !t.completed)),
     devouredTasks: computed(() => tasks().filter(t => t.completed)),
     examCountdownDays: dayCountdown,
-    xpProgress: computed(() => {
-      const xp = monster().xp;
-      if (xp < 50) return { current: xp, next: 50, percent: (xp / 50) * 100 };
-      if (xp < 150) return { current: xp, next: 150, percent: (xp / 150) * 100 };
-      if (xp < 300) return { current: xp, next: 300, percent: (xp / 300) * 100 };
-      return { current: xp, next: xp, percent: 100 };
-    }),
+    // Real XP-bar math via the shared helper — the mock can never drift
+    // from the store's formula (see xpProgressFor in monster-store.service).
+    xpProgress: computed(() => xpProgressFor(monster().xp)),
     addTask: vi.fn(),
     updateTask: vi.fn(),
     completeTaskWithTime: vi.fn(),
@@ -939,6 +935,74 @@ describe('App (view pages)', () => {
     expect(compiled.querySelectorAll('.page-tab-active').length).toBe(1);
     expect(compiled.querySelector('.page-tab-active')?.getAttribute('data-testid')).toBe('page-tab-calendar');
   });
+
+  it('glides the nav thumb to the active page column', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const thumb = compiled.querySelector('[data-testid="page-tab-thumb"]') as HTMLElement;
+
+    // List is active on boot — thumb rests on the first column.
+    expect(thumb.style.transform).toBe('translateX(0%)');
+
+    (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(100%)');
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(200%)');
+
+    (compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(0%)');
+  });
+
+  it('wires each tab to its panel with ARIA and a roving tabindex', () => {
+    const compiled = render();
+
+    for (const page of PAGE_TABS) {
+      const tab = compiled.querySelector(`[data-testid="page-tab-${page}"]`) as HTMLElement;
+      // aria-controls names the panel; the panel itself is @switch-rendered,
+      // so only the ACTIVE page's panel exists in the DOM right now.
+      expect(tab.getAttribute('aria-controls')).toBe(`page-${page}`);
+      expect(tab.getAttribute('id')).toBe(`page-tab-${page}`);
+      // Roving tabindex: only the active tab is in the tab order.
+      expect(tab.getAttribute('tabindex')).toBe(page === 'list' ? '0' : '-1');
+    }
+
+    const activePanel = compiled.querySelector('#page-list');
+    expect(activePanel?.getAttribute('role')).toBe('tabpanel');
+    expect(activePanel?.getAttribute('aria-labelledby')).toBe('page-tab-list');
+  });
+
+  it('moves the selection and focus with the arrow keys', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const activeTab = compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement;
+    activeTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('[data-testid="page-add"]')).toBeTruthy();
+    expect(document.activeElement).toBe(compiled.querySelector('[data-testid="page-tab-add"]'));
+  });
+
+  it('keeps every page tab a real button above the thumb, inside the dock', () => {    const compiled = render();
+
+    const tabs = compiled.querySelectorAll('.page-tabs .page-tab');
+    expect(tabs.length).toBe(3);
+    for (const tab of Array.from(tabs)) {
+      expect((tab as HTMLButtonElement).tagName).toBe('BUTTON');
+    }
+    // The nav rides in a docked bar on mobile, never floating bare.
+    const dock = compiled.querySelector('.page-nav-dock');
+    expect(dock?.contains(compiled.querySelector('[data-testid="page-tabs"]'))).toBe(true);
+    // The thumb is decorative and never intercepts clicks.
+    const thumb = compiled.querySelector('[data-testid="page-tab-thumb"]') as HTMLElement;
+    expect(thumb.getAttribute('aria-hidden')).toBe('true');
+  });
 });
 
 // ── Break timer (SLEEPING presentation) ───────────────────
@@ -969,6 +1033,17 @@ describe('App (break timer)', () => {
     expect(countdown).toBeTruthy();
     expect(countdown?.textContent?.trim()).toMatch(/^\d{2}:\d{2}$/);
     expect(countdown?.textContent?.trim()).toBe('01:05');
+    expect(countdown?.getAttribute('role')).toBe('timer');
+  });
+
+  it('reports full progress instead of NaN for a degenerate block', () => {
+    // A block no longer than the eating phase leaves no sleeping span;
+    // the progress bar must read 100, never NaN.
+    const compiled = renderSleeping(Date.now() + 500, 2_000);
+    const track = compiled.querySelector('[data-testid="break-timer-track"]');
+    expect(track?.getAttribute('aria-valuenow')).toBe('100');
+    const fill = compiled.querySelector<HTMLElement>('[data-testid="break-timer-progress"]');
+    expect(parseFloat(fill!.style.width)).not.toBeNaN();
   });
 
   it('shows a progress bar near zero at the start of the break', () => {

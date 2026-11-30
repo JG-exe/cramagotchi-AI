@@ -4,6 +4,9 @@
     --duration-fast: 150ms;
     --duration-normal: 360ms;
     --duration-slow: 600ms;
+    /* Thumb glide shared by the page nav and the Deadline/Exam toggle —
+       brisker than normal so the track feels mechanical, not floaty. */
+    --duration-glide: 220ms;
     /* One invalid-form-feedback cycle: field/button shake + warning flash */
     --duration-shake: 420ms;
 

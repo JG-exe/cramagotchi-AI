@@ -427,3 +427,69 @@ Metric: **V** = done
   Verified: 88 engine tests incl. 7 new `BreakLengthTest` specs,
   91/91 `ng test` (3 new break-span specs), `ng build` clean, KMP JS
   bundle resynced, desktop resources + android debug compile clean.
+- V **Sliding page nav, docked on mobile (feat/sliding-nav):** the
+  List/Add/Calendar tab bar now uses the same sliding pattern as the
+  Deadline/Exam toggle: one recessed pill track, one thumb that glides
+  between the three columns (transform driven by the active page index,
+  360ms standard ease). On mobile the nav is permanently visible, docked
+  to the bottom of the viewport with safe-area support; content keeps
+  clear via `--nav-dock-clearance`. On desktop (>= 768px) it returns to
+  the page flow above the layout. Tabs stay real buttons; the thumb is
+  decorative (`aria-hidden`, `pointer-events: none`).
+
+  Verified: 93/93 `ng test` (2 new nav specs: thumb glide + real-button
+  structure), `ng build` clean.
+- V **Nav dock bar on mobile (feat/sliding-nav):** the docked page nav no
+  longer floats: it rides in a fixed full-width bottom bar with the page
+  background, a subtle top border and a soft upward shadow; the pill
+  track sits centred inside it. On desktop the dock chrome disappears
+  and the nav returns to the page flow.
+- V **Adversarial review pass — engine holes + a11y wiring (dev):**
+  two independent reviews (engine, UI) and a full verification sweep.
+  Engine fixes, all regression-tested first (new `EngineRobustnessTest`,
+  9 specs): completing a task during the 3 s EATING window no longer
+  restarts the cycle (it could shorten an in-flight meal break to 5
+  minutes — now it banks XP exactly like SLEEPING); `evaluateTime`
+  repairs corrupt/legacy states (EATING/SLEEPING with a null deadline
+  resolve onward instead of sticking forever; stale deadlines on an
+  awake monster are cleared); `sleepBlockMs` is cleared when a break
+  ends and never inherited by a graduated egg; the graduation roster
+  dedupe keys on species+hue+collectedAt, so a same-hue graduation no
+  longer silently drops a collectible; `addTask` sanitizes estimates
+  like `updateTask` (0/negative/NaN → null). UI: real APG tabs wiring
+  (tab ids, aria-controls, tabpanel/aria-labelledby panels, roving
+  tabindex, Arrow/Home/End navigation with focus following the
+  selection); SlidingToggle options expose aria-pressed and its thumb
+  is aria-hidden; calendar drops its invalid role=grid/columnheader/
+  gridcell (no row wrappers) and re-derives "today" per tick so the
+  highlight rolls over at midnight on an open page; break timer gains
+  role=timer/progressbar with live aria values and a degenerate-block
+  guard (progress 100, never NaN); the fallback date dialog closes on
+  Escape and declares aria-modal; deadline chips say "Remove deadline"
+  instead of "Remove exam"; --text-2xs tokenized; celebration timer
+  cleans up via effect onCleanup. Deliberately left: XP-bar tests
+  still exercise the mock's formula (mock/real drift documented), the
+  px-scale component dimensions, and the app-lifetime store interval.
+
+  Verified: 109 engine tests (9 new), 99/99 `ng test` (6 new UI
+  specs incl. a dedicated SlidingToggleComponent suite), `ng build`
+  clean, KMP JS bundle resynced, bundleWebApp sync + desktop/android
+  compiles clean.
+- V **Ledger follow-ups (dev):** from the leave/fix ledger — (1) XP-bar
+  math is now one shared pure helper (`xpProgressFor` in
+  monster-store.service.ts) used by the real store AND the test mocks,
+  so the suite exercises the real tiered formula and mock drift is
+  impossible; pinned by a dedicated 4-spec tier suite. (2) The
+  devoured-task retention sweep runs every 5 minutes (300 ticks)
+  instead of every second — a mid-session expiry can wait, so the
+  per-second tick is just one evaluate + one signal increment. (5)
+  Banking XP during a block refreshes `lastFedAt` — now documented in
+  the engine and pinned by a spec. (10) The nav thumb and the
+  Deadline/Exam toggle share one `--duration-glide` token (220 ms) —
+  same glide speed everywhere. (11) The z-index ladder is tokenized
+  (`--z-dock/backdrop/popup`) with the rule commented: nothing
+  hardcodes above the dock. (12) The nav track is one width everywhere
+  (`--nav-track-max-width: 420px`).
+
+  Verified: 110 engine tests (1 new), 103/103 `ng test` (4 new), `ng
+  build` clean, bundleWebApp sync + desktop/android compiles clean.
