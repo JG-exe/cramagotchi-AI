@@ -76,6 +76,37 @@ export interface AppState {
   collection?: CollectedMonster[];
 }
 
+/** One tier of the XP bar: progress within the current evolution window. */
+export interface XpProgress {
+  current: number;
+  /** XP total at which the next stage begins (300 once maxed). */
+  next: number;
+  percent: number;
+}
+
+/** Evolution windows: [stageMinXp, nextStageXp) per tier. */
+const XP_TIERS: ReadonlyArray<{ from: number; to: number }> = [
+  { from: 0, to: 50 },
+  { from: 50, to: 150 },
+  { from: 150, to: 300 },
+];
+
+/**
+ * XP-bar math, shared by the store and the test mocks — one implementation
+ * so the two can never drift. Progress is measured *within* the current
+ * tier (a 100-XP SCHOLAR is halfway to 150, not two-thirds to 300).
+ */
+export function xpProgressFor(xp: number): XpProgress {
+  for (const tier of XP_TIERS) {
+    if (xp < tier.to) {
+      const span = tier.to - tier.from;
+      const percent = Math.min(100, Math.max(0, ((xp - tier.from) / span) * 100));
+      return { current: xp, next: tier.to, percent };
+    }
+  }
+  return { current: xp, next: XP_TIERS[XP_TIERS.length - 1].to, percent: 100 };
+}
+
 /**
  * Thin UI store: all state transitions and business rules are delegated to
  * the compiled KMP engine (`shared-logic`). This service only owns Angular
@@ -130,28 +161,26 @@ export class MonsterStoreService {
   readonly devouredTasks = computed(() => this.tasks().filter(t => t.completed));
 
   /** Computed XP progress toward next evolution */
-  readonly xpProgress = computed(() => {
-    const xp = this.monster().xp;
-    if (xp < 50) return { current: xp, next: 50, percent: Math.min(100, (xp / 50) * 100) };
-    if (xp < 150) return { current: xp, next: 150, percent: Math.min(100, ((xp - 50) / 100) * 100) };
-    if (xp < 300) return { current: xp, next: 300, percent: Math.min(100, ((xp - 150) / 150) * 100) };
-    return { current: xp, next: 300, percent: 100 };
-  });
+  readonly xpProgress = computed(() => xpProgressFor(this.monster().xp));
 
   constructor() {
     this.restoreFromStorage();
 
     // Two-week retention: sweep out expired devoured tasks on boot so a save
-    // never carries more history than the window, then keep sweeping in the
-    // background while the app runs (tasks crossing the cutoff mid-session).
+    // never carries more history than the window. Mid-session expiries wait
+    // for the background sweep — a 5-minute-old corpse is harmless, so the
+    // per-second tick stays light (one evaluate + one signal increment).
     this.purgeExpiredDevouredTasks();
 
     // Evaluate time every second for active timers
+    const PURGE_EVERY_TICKS = 300; // 300 × 1 s sweeps
     if (typeof window !== 'undefined') {
       window.setInterval(() => {
         this.evaluateTime(Date.now());
-        this.purgeExpiredDevouredTasks();
         this.dayTick.update(t => t + 1);
+        if (this.dayTick() % PURGE_EVERY_TICKS === 0) {
+          this.purgeExpiredDevouredTasks();
+        }
       }, 1000);
     }
   }

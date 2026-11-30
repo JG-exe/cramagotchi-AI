@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
-import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster } from './services/monster-store.service';
+import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster, xpProgressFor } from './services/monster-store.service';
 import { subjectHue } from './components/task-queue/task-queue.component';
 
 /**
@@ -79,13 +79,9 @@ function createMockStore(overrides: Partial<MonsterState> = {}) {
     activeTasks: computed(() => tasks().filter(t => !t.completed)),
     devouredTasks: computed(() => tasks().filter(t => t.completed)),
     examCountdownDays: dayCountdown,
-    xpProgress: computed(() => {
-      const xp = monster().xp;
-      if (xp < 50) return { current: xp, next: 50, percent: (xp / 50) * 100 };
-      if (xp < 150) return { current: xp, next: 150, percent: (xp / 150) * 100 };
-      if (xp < 300) return { current: xp, next: 300, percent: (xp / 300) * 100 };
-      return { current: xp, next: xp, percent: 100 };
-    }),
+    // Real XP-bar math via the shared helper — the mock can never drift
+    // from the store's formula (see xpProgressFor in monster-store.service).
+    xpProgress: computed(() => xpProgressFor(monster().xp)),
     addTask: vi.fn(),
     updateTask: vi.fn(),
     completeTaskWithTime: vi.fn(),

@@ -475,3 +475,21 @@ Metric: **V** = done
   specs incl. a dedicated SlidingToggleComponent suite), `ng build`
   clean, KMP JS bundle resynced, bundleWebApp sync + desktop/android
   compiles clean.
+- V **Ledger follow-ups (dev):** from the leave/fix ledger — (1) XP-bar
+  math is now one shared pure helper (`xpProgressFor` in
+  monster-store.service.ts) used by the real store AND the test mocks,
+  so the suite exercises the real tiered formula and mock drift is
+  impossible; pinned by a dedicated 4-spec tier suite. (2) The
+  devoured-task retention sweep runs every 5 minutes (300 ticks)
+  instead of every second — a mid-session expiry can wait, so the
+  per-second tick is just one evaluate + one signal increment. (5)
+  Banking XP during a block refreshes `lastFedAt` — now documented in
+  the engine and pinned by a spec. (10) The nav thumb and the
+  Deadline/Exam toggle share one `--duration-glide` token (220 ms) —
+  same glide speed everywhere. (11) The z-index ladder is tokenized
+  (`--z-dock/backdrop/popup`) with the rule commented: nothing
+  hardcodes above the dock. (12) The nav track is one width everywhere
+  (`--nav-track-max-width: 420px`).
+
+  Verified: 110 engine tests (1 new), 103/103 `ng test` (4 new), `ng
+  build` clean, bundleWebApp sync + desktop/android compiles clean.

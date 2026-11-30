@@ -58,7 +58,7 @@ import { Component, computed, input, output } from '@angular/core';
         border-radius: var(--radius-pill, 9999px);
         background: var(--color-surface-elevated, #fffdf9);
         box-shadow: var(--shadow-diffuse-sm, 0 4px 14px -2px rgba(44, 34, 30, 0.08));
-        transition: transform 220ms var(--ease-standard, ease);
+        transition: transform var(--duration-glide, 220ms) var(--ease-standard, ease);
         pointer-events: none;
       }
 

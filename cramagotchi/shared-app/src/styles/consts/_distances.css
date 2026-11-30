@@ -22,4 +22,14 @@
     /* Bottom clearance under the mobile-docked page nav (nav height plus
        breathing room); grows with the device safe area. */
     --nav-dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+
+    /* Layering ladder: docked page nav < date-picker backdrop < popup.
+       Nothing else may hardcode a z-index above the dock. */
+    --z-dock: 50;
+    --z-backdrop: 60;
+    --z-popup: 70;
+
+    /* Page nav pill track width — one value for the docked mobile bar and
+       the in-flow desktop nav alike. */
+    --nav-track-max-width: 420px;
 }

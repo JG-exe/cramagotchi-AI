@@ -56,6 +56,26 @@ class EngineRobustnessTest {
     // ── EATING window honours the anti-distraction contract ──
 
     @Test
+    fun bankingDuringABlockRefreshesLastFedAt() {
+        val T = baseTime
+        val sleeping = freshState(T).copy(
+            monster = freshState(T).monster.copy(
+                status = MonsterStatus.SLEEPING,
+                sleepUntil = T + 1_203_000.0,
+                sleepBlockMs = 1_203_000.0,
+                lastFedAt = T - 100_000_000.0
+            )
+        )
+        val withSnack = withTask(sleeping, TaskWeight.SNACK, T)
+
+        val fed = CramagotchiEngine.completeTask(withSnack, withSnack.tasks[0].id, T + 1_000.0)
+
+        // The student did just study — banking XP counts as feeding for the
+        // 24-hour hunger clock, even though the break timer is untouched.
+        assertEquals(T + 1_000.0, fed.monster.lastFedAt)
+    }
+
+    @Test
     fun snackDuringEatingWindowBanksXpWithoutShorteningTheMealBreak() {
         val T = baseTime
         val eating = eatingAfterMeal(T)
