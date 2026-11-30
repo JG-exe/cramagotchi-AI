@@ -18,4 +18,8 @@
 
     --layout-max-width: 1080px;
     --stroke-monster: 2.75px;
+
+    /* Bottom clearance under the mobile-docked page nav (nav height plus
+       breathing room); grows with the device safe area. */
+    --nav-dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }

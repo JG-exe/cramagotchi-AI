@@ -939,6 +939,41 @@ describe('App (view pages)', () => {
     expect(compiled.querySelectorAll('.page-tab-active').length).toBe(1);
     expect(compiled.querySelector('.page-tab-active')?.getAttribute('data-testid')).toBe('page-tab-calendar');
   });
+
+  it('glides the nav thumb to the active page column', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const thumb = compiled.querySelector('[data-testid="page-tab-thumb"]') as HTMLElement;
+
+    // List is active on boot — thumb rests on the first column.
+    expect(thumb.style.transform).toBe('translateX(0%)');
+
+    (compiled.querySelector('[data-testid="page-tab-add"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(100%)');
+
+    (compiled.querySelector('[data-testid="page-tab-calendar"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(200%)');
+
+    (compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(0%)');
+  });
+
+  it('keeps every page tab a real button above the thumb', () => {
+    const compiled = render();
+
+    const tabs = compiled.querySelectorAll('.page-tabs .page-tab');
+    expect(tabs.length).toBe(3);
+    for (const tab of Array.from(tabs)) {
+      expect((tab as HTMLButtonElement).tagName).toBe('BUTTON');
+    }
+    // The thumb is decorative and never intercepts clicks.
+    const thumb = compiled.querySelector('[data-testid="page-tab-thumb"]') as HTMLElement;
+    expect(thumb.getAttribute('aria-hidden')).toBe('true');
+  });
 });
 
 // ── Break timer (SLEEPING presentation) ───────────────────
