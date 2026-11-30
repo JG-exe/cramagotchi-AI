@@ -512,3 +512,16 @@ Metric: **V** = done
   Verified: 112/112 `ng test` (9 new: 6 service, 3 toggle), `ng build`
   clean, `:shared-logic:desktopTest` green, desktop/android compiles +
   resources clean.
+
+- V **Monsters keep their colours in dark mode + stage spotlight** —
+  Creature art now paints on a fixed cream canvas
+  (`--color-monster-canvas`) with its own espresso ink
+  (`--monster-ink` / `--monster-ink-soft`) that never flips with the
+  theme: the monster fills derive from the canvas token and every SVG
+  stroke/fill in the sanctuary and the header egg mark references the
+  ink tokens, so bodies, line art and grad caps stay daylight in dark
+  mode. In dark the stage gains a soft top-down radial spotlight (warm
+  lamp glow, café-at-night) so the daylight creature reads as lit
+  rather than pasted on.
+
+  Verified: 112/112 `ng test`, `ng build` clean.

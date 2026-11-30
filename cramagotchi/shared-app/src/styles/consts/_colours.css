@@ -55,11 +55,17 @@
     --tag-plum-bg: color-mix(in srgb, var(--color-plum-taupe) 14%, var(--color-surface-elevated));
     --tag-plum-fg: color-mix(in srgb, var(--color-plum-taupe) 70%, var(--color-espresso-dark));
 
-    /* Monster SVG Computed Fills */
-    --monster-fill-egg: color-mix(in srgb, var(--color-ochre-base) 12%, var(--color-surface-elevated));
-    --monster-fill-hatchling: color-mix(in srgb, var(--color-sage-base) 14%, var(--color-surface-elevated));
-    --monster-fill-scholar: color-mix(in srgb, var(--color-sage-base) 18%, var(--color-surface-elevated));
-    --monster-fill-graduated: color-mix(in srgb, var(--color-ochre-base) 18%, var(--color-surface-elevated));
+    /* Monster SVG Computed Fills — painted on a FIXED creature canvas:
+       the monster keeps its light-mode colours in every theme (only the
+       world around it changes). --monster-ink/--monster-ink-soft keep the
+       line-art espresso for the same reason. See the dark block below. */
+    --color-monster-canvas: var(--color-surface-elevated);
+    --monster-ink: var(--color-espresso-dark);
+    --monster-ink-soft: var(--color-espresso-muted);
+    --monster-fill-egg: color-mix(in srgb, var(--color-ochre-base) 12%, var(--color-monster-canvas));
+    --monster-fill-hatchling: color-mix(in srgb, var(--color-sage-base) 14%, var(--color-monster-canvas));
+    --monster-fill-scholar: color-mix(in srgb, var(--color-sage-base) 18%, var(--color-monster-canvas));
+    --monster-fill-graduated: color-mix(in srgb, var(--color-ochre-base) 18%, var(--color-monster-canvas));
     --monster-blush: color-mix(in srgb, var(--color-terracotta-base) 28%, transparent);
 }
 
@@ -98,4 +104,11 @@
       inset 0 6px 16px color-mix(in srgb, var(--color-roast-deep) 45%, transparent),
       inset 0 3px 8px color-mix(in srgb, var(--color-roast-deep) 30%, transparent),
       inset 0 -2px 4px color-mix(in srgb, var(--color-surface-elevated) 40%, transparent);
+
+    /* Creature art stays in daylight: fixed cream canvas + espresso ink,
+       so monsters never change colours when the theme flips. The stage
+       paints a soft top-down spotlight behind them instead (component CSS). */
+    --color-monster-canvas: #FFFDF9;
+    --monster-ink: #2C221E;
+    --monster-ink-soft: #6E5D55;
 }

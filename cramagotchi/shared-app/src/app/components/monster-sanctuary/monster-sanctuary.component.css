@@ -108,6 +108,19 @@
   padding: var(--space-md) var(--space-md) var(--space-sm);
 }
 
+/* Dark mode: the monster keeps its daylight colours, so give the stage a
+   soft top-down spotlight — warm lamp glow pooling behind the creature
+   (café table at night, not a sci-fi beam). */
+:host-context([data-theme="dark"]) .monster-stage-display {
+  background:
+    radial-gradient(
+      ellipse 62% 48% at 50% 0%,
+      color-mix(in srgb, #FFF3DF 13%, transparent),
+      transparent 72%
+    ),
+    var(--color-surface-recessed);
+}
+
 .monster-svg {
   width: 200px;
   height: 200px;
