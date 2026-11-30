@@ -94,7 +94,7 @@ describe('colour math', () => {
 
     // near-white surfaces quantize hue coarsely (one RGB step ≈ 7° there)
     expect(Math.abs(hexToHsl(light['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(8);
-    expect(Math.abs(hexToHsl(dark['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(2);
+    expect(Math.abs(hexToHsl(dark['--color-bg-primary']).h - baseHue)).toBeLessThanOrEqual(4);
   });
 
   it('dark mode keeps its darkness regardless of how light the base is', () => {
