@@ -31,7 +31,7 @@ class FriendCodeTest {
     fun testNormalizeMapsAmbiguousLetters() {
         assertEquals("110", FriendCode.normalize("ilo"))
         assertEquals("110", FriendCode.normalize("ILO"))
-        assertEquals("1001", FriendCode.normalize("l0o1i"))
+        assertEquals("10011", FriendCode.normalize("l0o1i"))
     }
 
     @Test

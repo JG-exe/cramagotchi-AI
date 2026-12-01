@@ -16,5 +16,12 @@ object SnapshotBuilder {
      * and [now] stamps [PlayerSnapshot.updatedAt].
      */
     fun build(state: AppState, code: String, displayName: String, now: Double): PlayerSnapshot =
-        TODO("Phase 2 implementation (review-gated)")
+        PlayerSnapshot(
+            code = code,
+            displayName = displayName,
+            currentStage = state.monster.stage.name,
+            currentHue = state.monster.hue ?: 0,
+            collection = state.collection.toList(),
+            updatedAt = now
+        )
 }

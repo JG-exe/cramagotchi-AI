@@ -4,9 +4,13 @@ import { com } from '../../assets/kmp/cramagotchi-shared-logic.js';
 const Engine = com.cramagotchi.engine.CramagotchiEngine;
 const Model = com.cramagotchi.model;
 const Storage = com.cramagotchi.storage.StorageRepository;
+const SnapshotPushPolicy = com.cramagotchi.sync.SnapshotPushPolicy;
 
 /** How long a devoured task is kept before it is purged from storage. */
 export const DEVOURED_RETENTION_MS = 14 * 24 * 60 * 60 * 1000; // two weeks
+
+/** localStorage key for the acked snapshot-push baseline (phase 2). */
+export const SNAPSHOT_BASELINE_KEY = 'cramagotchi_snapshot_baseline';
 
 /** KMP-side types (structurally compatible with the public TS unions below). */
 type KmpAppState = import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.model.AppState;
@@ -159,13 +163,23 @@ export class MonsterStoreService {
    * set when a state mutation grows the gallery past everything already
    * pushed (and on boot when offline recovery grew it), cleared by
    * [markSnapshotPushed] once the server acknowledges the push.
-   * Stubbed for the TDD review gate; the wiring lands with implementation.
    */
   readonly snapshotPushPending = signal(false);
 
+  /** Gallery size covered by the last acknowledged snapshot push. */
+  private lastPushedCollectionSize = 0;
+
   /** Server acknowledged the last queued snapshot push. */
   markSnapshotPushed(): void {
-    throw new Error('Phase 2 implementation (review-gated): markSnapshotPushed');
+    this.lastPushedCollectionSize = this.kmpState().collection.asJsReadonlyArrayView().length;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(SNAPSHOT_BASELINE_KEY, String(this.lastPushedCollectionSize));
+      } catch {
+        // Ignore storage errors — a lost baseline only delays the next push.
+      }
+    }
+    this.snapshotPushPending.set(false);
   }
 
 
@@ -179,6 +193,7 @@ export class MonsterStoreService {
   readonly xpProgress = computed(() => xpProgressFor(this.monster().xp));
 
   constructor() {
+    this.loadPushBaseline();
     this.restoreFromStorage();
 
     // Two-week retention: sweep out expired devoured tasks on boot so a save
@@ -358,6 +373,22 @@ export class MonsterStoreService {
       localStorage.setItem(Storage.STORAGE_KEY, Storage.serialize(this.kmpState()));
     } catch {
       // Ignore localStorage errors (e.g., storage quota or security)
+    }
+    // Phase 2 push trigger: every mutation re-checks whether the gallery
+    // grew past the acked baseline (SnapshotPushPolicy). Runs after the
+    // boot save too, so offline-recovery graduations queue a push.
+    this.snapshotPushPending.set(
+      SnapshotPushPolicy.shouldPush(this.lastPushedCollectionSize, this.kmpState())
+    );
+  }
+
+  private loadPushBaseline(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      const raw = localStorage.getItem(SNAPSHOT_BASELINE_KEY);
+      this.lastPushedCollectionSize = raw === null ? 0 : parseInt(raw, 10) || 0;
+    } catch {
+      this.lastPushedCollectionSize = 0;
     }
   }
 

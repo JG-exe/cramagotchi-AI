@@ -49,8 +49,10 @@ class SnapshotPushPolicyTest {
         assertFalse(SnapshotPushPolicy.shouldPush(1, once))
 
         val twice = once.copy(monster = once.monster.copy(xp = 295, hue = 42))
-        val task = CramagotchiEngine.addTask(twice, "Second capstone", TaskWeight.MEAL, baseTime + 1_000.0)
-        val done = CramagotchiEngine.completeTask(task, "task-1", baseTime + 1_000.0, null, 0.5, 0.7)
+        val withTask = CramagotchiEngine.addTask(twice, "Second capstone", TaskWeight.MEAL, baseTime + 1_000.0)
+        // The new task gets the next free id (task-1 is already devoured).
+        val newTaskId = withTask.tasks.last().id
+        val done = CramagotchiEngine.completeTask(withTask, newTaskId, baseTime + 1_000.0, null, 0.5, 0.7)
 
         assertTrue(SnapshotPushPolicy.shouldPush(1, done)) // grew past the acked baseline
         assertFalse(SnapshotPushPolicy.shouldPush(done.collection.size, done)) // acked again

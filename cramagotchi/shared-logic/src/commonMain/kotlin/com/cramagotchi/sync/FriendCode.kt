@@ -24,8 +24,17 @@ object FriendCode {
      * mapped (I→1, L→1, O→0). Idempotent: normalizing a normalized code
      * returns it unchanged.
      */
-    fun normalize(raw: String): String = TODO("Phase 2 implementation (review-gated)")
+    fun normalize(raw: String): String = buildString {
+        for (c in raw.uppercase()) when (c) {
+            'I', 'L' -> append('1')
+            'O' -> append('0')
+            else -> if (c.isLetterOrDigit()) append(c)
+        }
+    }
 
     /** True when [raw] normalizes to MIN_LENGTH..MAX_LENGTH alphabet characters. */
-    fun isValid(raw: String): Boolean = TODO("Phase 2 implementation (review-gated)")
+    fun isValid(raw: String): Boolean {
+        val normalized = normalize(raw)
+        return normalized.length in MIN_LENGTH..MAX_LENGTH && normalized.all { it in ALPHABET }
+    }
 }

@@ -16,5 +16,5 @@ object SnapshotPushPolicy {
 
     /** True only when the gallery has grown past everything already pushed. */
     fun shouldPush(lastPushedCollectionSize: Int, state: AppState): Boolean =
-        TODO("Phase 2 implementation (review-gated)")
+        state.collection.size > lastPushedCollectionSize
 }
