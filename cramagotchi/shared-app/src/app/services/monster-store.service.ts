@@ -154,6 +154,21 @@ export class MonsterStoreService {
     this.kmpState().collection.asJsReadonlyArrayView().map(toCollectedMonster)
   );
 
+  /**
+   * Phase 2 (collection sharing): true while a snapshot push is queued —
+   * set when a state mutation grows the gallery past everything already
+   * pushed (and on boot when offline recovery grew it), cleared by
+   * [markSnapshotPushed] once the server acknowledges the push.
+   * Stubbed for the TDD review gate; the wiring lands with implementation.
+   */
+  readonly snapshotPushPending = signal(false);
+
+  /** Server acknowledged the last queued snapshot push. */
+  markSnapshotPushed(): void {
+    throw new Error('Phase 2 implementation (review-gated): markSnapshotPushed');
+  }
+
+
   /** Active (uncompleted) tasks */
   readonly activeTasks = computed(() => this.tasks().filter(t => !t.completed));
 
