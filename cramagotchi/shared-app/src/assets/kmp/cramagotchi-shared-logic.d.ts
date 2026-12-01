@@ -197,4 +197,40 @@ export declare namespace com.cramagotchi.storage {
         deserialize(jsonStr: string): Nullable<com.cramagotchi.model.AppState>;
     };
 }
+export declare namespace com.cramagotchi.sync {
+    const FriendCode: {
+        get ALPHABET(): string;
+        get MIN_LENGTH(): number;
+        get MAX_LENGTH(): number;
+        normalize(raw: string): string;
+        isValid(raw: string): boolean;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    class PlayerSnapshot {
+        constructor(code: string, displayName: string, currentStage: string, currentHue: number, collection: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>, updatedAt: number);
+        get code(): string;
+        get displayName(): string;
+        get currentStage(): string;
+        get currentHue(): number;
+        get collection(): kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>;
+        get updatedAt(): number;
+        copy(code?: string, displayName?: string, currentStage?: string, currentHue?: number, collection?: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>, updatedAt?: number): com.cramagotchi.sync.PlayerSnapshot;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+}
+export declare namespace com.cramagotchi.sync {
+    const SnapshotBuilder: {
+        build(state: com.cramagotchi.model.AppState, code: string, displayName: string, now: number): com.cramagotchi.sync.PlayerSnapshot;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    const SnapshotPushPolicy: {
+        shouldPush(lastPushedCollectionSize: number, state: com.cramagotchi.model.AppState): boolean;
+    };
+}
 export as namespace cramagotchi_shared_logic;
