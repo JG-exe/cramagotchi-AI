@@ -12,7 +12,9 @@ import io.ktor.client.request.get
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -76,6 +78,7 @@ class PlayersApiTest {
         snapshot: PlayerSnapshot = snapshot(code)
     ): HttpResponse = client.put("/players/$code") {
         header(DEVICE_TOKEN_HEADER, token)
+        contentType(ContentType.Application.Json)
         setBody(json.encodeToString(PlayerSnapshot.serializer(), snapshot))
     }
 
@@ -86,6 +89,7 @@ class PlayersApiTest {
         friendCode: String
     ): HttpResponse = client.put("/players/$ownerCode/friends") {
         header(DEVICE_TOKEN_HEADER, ownerToken)
+        contentType(ContentType.Application.Json)
         setBody("""{"code":"$friendCode"}""")
     }
 
@@ -196,7 +200,8 @@ class PlayersApiTest {
     @Test
     fun testAddFriendWithInvalidCodeIsBadRequest() = withApp { client ->
         val (codeA, tokenA) = register(client)
-        assertEquals(HttpStatusCode.BadRequest, addFriend(client, codeA, tokenA, "NOT-A-CODE!!").status)
+        // "AB-U-12" normalizes to "ABU12": U has no Crockford mapping → invalid.
+        assertEquals(HttpStatusCode.BadRequest, addFriend(client, codeA, tokenA, "AB-U-12").status)
     }
 
     @Test

@@ -21,6 +21,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.postgresql:postgresql:42.7.4")
     implementation("ch.qos.logback:logback-classic:1.5.12")
+    // Local-run fallback driver (JDBC_URL unset). Production always sets
+    // JDBC_URL to Postgres; the fallback is ephemeral by design and warns.
+    runtimeOnly("com.h2database:h2:2.3.232")
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")

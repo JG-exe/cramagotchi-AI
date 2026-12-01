@@ -1,16 +1,39 @@
 package com.cramagotchi.server
 
+import com.cramagotchi.model.CollectedMonster
+import com.cramagotchi.sync.FriendCode
+import com.cramagotchi.sync.PlayerSnapshot
+import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.request.header
+import io.ktor.server.request.receive
+import io.ktor.server.request.receiveText
+import io.ktor.server.response.respond
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 const val DEVICE_TOKEN_HEADER = "X-Device-Token"
+
+private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+
+/** Registration response: the public identity + the private write guard. */
+@Serializable
+data class RegisteredPlayer(val code: String, val deviceToken: String)
+
+/** Body of PUT /players/{code}/friends. */
+@Serializable
+data class AddFriendRequest(val code: String)
 
 /**
  * The dumb snapshot backend (docs/PHASE2-BACKEND.md): four endpoints, no
@@ -25,30 +48,86 @@ fun Application.module(
 ) {
     val db = Db(jdbcUrl, dbUser, dbPassword)
     db.init()
+    if (System.getenv("JDBC_URL") == null) {
+        println("WARNING: JDBC_URL not set — running on an EPHEMERAL in-memory DB. All data is lost on restart.")
+    }
 
     install(ContentNegotiation) {
-        json(Json { encodeDefaults = true; ignoreUnknownKeys = true })
+        json(json)
     }
 
     routing {
         /** Register: mints + returns a friend code and a private device token. */
         post("/players") {
-            TODO("Phase 2 implementation (review-gated)")
+            val (code, token) = db.createPlayer()
+            call.respond(HttpStatusCode.Created, RegisteredPlayer(code, token))
         }
 
         /** Upload a snapshot. Auth: the player's device token. */
         put("/players/{code}") {
-            TODO("Phase 2 implementation (review-gated)")
+            val code = call.parameters["code"] ?: return@put call.respond(HttpStatusCode.BadRequest)
+            if (!db.playerExists(code)) return@put call.respond(HttpStatusCode.NotFound)
+            val token = call.request.header(DEVICE_TOKEN_HEADER)
+                ?: return@put call.respond(HttpStatusCode.Unauthorized)
+            if (!db.tokenMatches(code, token)) return@put call.respond(HttpStatusCode.Unauthorized)
+
+            val snapshot = try {
+                call.receive<PlayerSnapshot>()
+            } catch (_: Exception) {
+                return@put call.respond(HttpStatusCode.BadRequest)
+            }
+            val row = PlayerSnapshotRow(
+                code = code,
+                displayName = snapshot.displayName,
+                currentStage = snapshot.currentStage,
+                currentHue = snapshot.currentHue,
+                collectionJson = json.encodeToString(
+                    ListSerializer(CollectedMonster.serializer()), snapshot.collection
+                ),
+                updatedAt = snapshot.updatedAt
+            )
+            if (db.putSnapshot(code, row)) call.respond(HttpStatusCode.NoContent)
+            else call.respond(HttpStatusCode.NotFound)
         }
 
         /** Read a snapshot. No auth: knowing the code is the grant. */
         get("/players/{code}") {
-            TODO("Phase 2 implementation (review-gated)")
+            val code = call.parameters["code"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+            val row = db.getSnapshot(code) ?: return@get call.respond(HttpStatusCode.NotFound)
+            call.respond(
+                PlayerSnapshot(
+                    code = row.code,
+                    displayName = row.displayName,
+                    currentStage = row.currentStage,
+                    currentHue = row.currentHue,
+                    collection = runCatching {
+                        json.decodeFromString(
+                            ListSerializer(CollectedMonster.serializer()), row.collectionJson
+                        )
+                    }.getOrDefault(emptyList()),
+                    updatedAt = row.updatedAt
+                )
+            )
         }
 
         /** Add a one-way friend link. Auth: the owner's device token. */
         put("/players/{code}/friends") {
-            TODO("Phase 2 implementation (review-gated)")
+            val owner = call.parameters["code"] ?: return@put call.respond(HttpStatusCode.BadRequest)
+            if (!db.playerExists(owner)) return@put call.respond(HttpStatusCode.NotFound)
+            val token = call.request.header(DEVICE_TOKEN_HEADER)
+                ?: return@put call.respond(HttpStatusCode.Unauthorized)
+            if (!db.tokenMatches(owner, token)) return@put call.respond(HttpStatusCode.Unauthorized)
+
+            val friend = try {
+                call.receive<AddFriendRequest>().code
+            } catch (_: Exception) {
+                return@put call.respond(HttpStatusCode.BadRequest)
+            }
+            if (!FriendCode.isValid(friend)) return@put call.respond(HttpStatusCode.BadRequest)
+            if (!db.playerExists(friend)) return@put call.respond(HttpStatusCode.NotFound)
+
+            if (db.addFriendLink(owner, friend)) call.respond(HttpStatusCode.OK)
+            else call.respond(HttpStatusCode.NotFound)
         }
     }
 }

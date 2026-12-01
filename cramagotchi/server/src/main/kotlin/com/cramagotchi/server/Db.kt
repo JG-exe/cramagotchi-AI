@@ -1,6 +1,9 @@
 package com.cramagotchi.server
 
+import com.cramagotchi.sync.FriendCode
+import java.security.SecureRandom
 import java.sql.DriverManager
+import java.sql.SQLIntegrityConstraintViolationException
 
 /**
  * Minimal JDBC store for the dumb snapshot backend (docs/PHASE2-BACKEND.md).
@@ -11,6 +14,8 @@ import java.sql.DriverManager
  * keeps the store trivially correct. Swap to a pool only if it ever matters.
  */
 class Db(private val url: String, private val user: String = "", private val password: String = "") {
+
+    private val rng = SecureRandom()
 
     private fun <T> withConnection(block: (java.sql.Connection) -> T): T =
         DriverManager.getConnection(url, user, password).use(block)
@@ -45,23 +50,131 @@ class Db(private val url: String, private val user: String = "", private val pas
         }
     }
 
-    /** Mint a fresh player: returns (code, deviceToken). Implementation phase. */
-    fun createPlayer(): Pair<String, String> = TODO("Phase 2 implementation (review-gated)")
+    /**
+     * Mint a fresh player: a 7-char Crockford friend code (unique — retried
+     * on the (astronomically unlikely) PK collision) and a private 256-bit
+     * device token (base64url). The row starts with empty defaults so
+     * `GET /players/{code}` works before the first push.
+     */
+    fun createPlayer(): Pair<String, String> = withConnection { conn ->
+        val token = newDeviceToken()
+        var code = newFriendCode()
+        var inserted = false
+        while (!inserted) {
+            try {
+                conn.prepareStatement(
+                    """
+                    INSERT INTO players (code, device_token, display_name, current_stage, current_hue, collection_json, updated_at)
+                    VALUES (?, ?, '', 'EGG', 0, '[]', 0.0)
+                    """.trimIndent()
+                ).use { ps ->
+                    ps.setString(1, code)
+                    ps.setString(2, token)
+                    inserted = ps.executeUpdate() == 1
+                }
+            } catch (_: SQLIntegrityConstraintViolationException) {
+                code = newFriendCode() // PK collision — roll again
+            }
+        }
+        code to token
+    }
 
     /** Store a snapshot for an existing player. Returns false if unknown code. */
-    fun putSnapshot(code: String, deviceToken: String, snapshot: PlayerSnapshotRow): Boolean =
-        TODO("Phase 2 implementation (review-gated)")
+    fun putSnapshot(code: String, row: PlayerSnapshotRow): Boolean = withConnection { conn ->
+        conn.prepareStatement(
+            """
+            UPDATE players
+            SET display_name = ?, current_stage = ?, current_hue = ?, collection_json = ?, updated_at = ?
+            WHERE code = ?
+            """.trimIndent()
+        ).use { ps ->
+            ps.setString(1, row.displayName.take(64))
+            ps.setString(2, row.currentStage.take(32))
+            ps.setInt(3, row.currentHue)
+            ps.setString(4, row.collectionJson)
+            ps.setDouble(5, row.updatedAt)
+            ps.setString(6, code)
+            ps.executeUpdate() == 1
+        }
+    }
 
     /** Read a snapshot; null when the code is unknown. */
-    fun getSnapshot(code: String): PlayerSnapshotRow? = TODO("Phase 2 implementation (review-gated)")
+    fun getSnapshot(code: String): PlayerSnapshotRow? = withConnection { conn ->
+        conn.prepareStatement(
+            "SELECT display_name, current_stage, current_hue, collection_json, updated_at FROM players WHERE code = ?"
+        ).use { ps ->
+            ps.setString(1, code)
+            ps.executeQuery().use { rs ->
+                if (!rs.next()) null else PlayerSnapshotRow(
+                    code = code,
+                    displayName = rs.getString("display_name"),
+                    currentStage = rs.getString("current_stage"),
+                    currentHue = rs.getInt("current_hue"),
+                    collectionJson = rs.getString("collection_json"),
+                    updatedAt = rs.getDouble("updated_at")
+                )
+            }
+        }
+    }
 
     /** Device-token check: true when [deviceToken] matches player [code]. */
-    fun tokenMatches(code: String, deviceToken: String): Boolean =
-        TODO("Phase 2 implementation (review-gated)")
+    fun tokenMatches(code: String, deviceToken: String): Boolean = withConnection { conn ->
+        conn.prepareStatement("SELECT device_token FROM players WHERE code = ?").use { ps ->
+            ps.setString(1, code)
+            ps.executeQuery().use { rs ->
+                if (!rs.next()) false
+                else java.security.MessageDigest.isEqual(
+                    rs.getString("device_token").toByteArray(),
+                    deviceToken.toByteArray()
+                )
+            }
+        }
+    }
 
-    /** Record a one-way link; idempotent. Returns false if either code is unknown. */
-    fun addFriendLink(ownerCode: String, friendCode: String): Boolean =
-        TODO("Phase 2 implementation (review-gated)")
+    /** True when a player is registered under [code]. */
+    fun playerExists(code: String): Boolean = withConnection { conn ->
+        conn.prepareStatement("SELECT 1 FROM players WHERE code = ?").use { ps ->
+            ps.setString(1, code)
+            ps.executeQuery().use { it.next() }
+        }
+    }
+
+    /**
+     * Record a one-way link (owner sees friend). Idempotent: an existing
+     * link is a no-op returning true. Returns false when either code is
+     * unknown (FK would reject).
+     */
+    fun addFriendLink(ownerCode: String, friendCode: String): Boolean = withConnection { conn ->
+        conn.prepareStatement(
+            "SELECT 1 FROM friend_links WHERE owner_code = ? AND friend_code = ?"
+        ).use { ps ->
+            ps.setString(1, ownerCode)
+            ps.setString(2, friendCode)
+            if (ps.executeQuery().use { it.next() }) return@withConnection true
+        }
+        try {
+            conn.prepareStatement(
+                "INSERT INTO friend_links (owner_code, friend_code) VALUES (?, ?)"
+            ).use { ps ->
+                ps.setString(1, ownerCode)
+                ps.setString(2, friendCode)
+                ps.executeUpdate() == 1
+            }
+        } catch (_: SQLIntegrityConstraintViolationException) {
+            // FK violation: owner or friend vanished mid-flight.
+            false
+        }
+    }
+
+    private fun newFriendCode(): String = buildString {
+        repeat(7) { append(FriendCode.ALPHABET[rng.nextInt(FriendCode.ALPHABET.length)]) }
+    }
+
+    private fun newDeviceToken(): String {
+        val bytes = ByteArray(32)
+        rng.nextBytes(bytes)
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
 }
 
 /** Row-shaped snapshot as persisted / served — decoupled from transport DTOs. */
