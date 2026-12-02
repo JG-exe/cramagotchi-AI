@@ -182,6 +182,14 @@ export class MonsterStoreService {
     this.snapshotPushPending.set(false);
   }
 
+  /**
+   * Phase 2: the shareable PlayerSnapshot for `code`, built from the live
+   * game state through the KMP SnapshotBuilder. Stubbed for the review gate.
+   */
+  buildSnapshot(code: string): import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.sync.PlayerSnapshot {
+    throw new Error('Phase 2 implementation (review-gated): buildSnapshot');
+  }
+
 
   /** Active (uncompleted) tasks */
   readonly activeTasks = computed(() => this.tasks().filter(t => !t.completed));

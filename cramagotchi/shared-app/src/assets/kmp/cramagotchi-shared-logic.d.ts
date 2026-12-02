@@ -9,6 +9,15 @@ export declare namespace kotlin.collections {
     const KtList: {
         fromJsArray<E>(array: ReadonlyArray<E>): kotlin.collections.KtList<E>;
     };
+    interface KtMap<K, V> {
+        asJsReadonlyMapView(): ReadonlyMap<K, V>;
+        readonly __doNotUseOrImplementIt: {
+            readonly "kotlin.collections.KtMap": unique symbol;
+        };
+    }
+    const KtMap: {
+        fromJsMap<K, V>(map: ReadonlyMap<K, V>): kotlin.collections.KtMap<K, V>;
+    };
 }
 export declare namespace com.cramagotchi.engine {
     const CramagotchiEngine: {
@@ -188,6 +197,116 @@ export declare namespace com.cramagotchi.model {
         equals(other: Nullable<any>): boolean;
         static get Companion(): {
         };
+    }
+}
+export declare namespace com.cramagotchi.network {
+    interface KvStore {
+        get(key: string): Nullable<string>;
+        set(key: string, value: string): void;
+        remove(key: string): void;
+        readonly __doNotUseOrImplementIt: {
+            readonly "com.cramagotchi.network.KvStore": unique symbol;
+        };
+    }
+    const FriendCache: {
+        key(code: string): string;
+        save(store: com.cramagotchi.network.KvStore, snapshot: com.cramagotchi.sync.PlayerSnapshot): void;
+        load(store: com.cramagotchi.network.KvStore, code: string): Nullable<com.cramagotchi.sync.PlayerSnapshot>;
+        remove(store: com.cramagotchi.network.KvStore, code: string): void;
+    };
+}
+export declare namespace com.cramagotchi.network {
+    const FriendsApiRequests: {
+        registerRequest(): com.cramagotchi.network.HttpRequestSpec;
+        pushSnapshotRequest(code: string, deviceToken: string, snapshot: com.cramagotchi.sync.PlayerSnapshot): com.cramagotchi.network.HttpRequestSpec;
+        fetchSnapshotRequest(code: string): com.cramagotchi.network.HttpRequestSpec;
+        addFriendRequest(ownerCode: string, deviceToken: string, friendCode: string): com.cramagotchi.network.HttpRequestSpec;
+        parseRegister(status: number, body: string): com.cramagotchi.network.RegisterOutcome;
+        parsePush(status: number): Nullable<com.cramagotchi.network.NetworkFailure>;
+        parseSnapshot(status: number, body: string): com.cramagotchi.network.SnapshotOutcome;
+        parseAddFriend(status: number): Nullable<com.cramagotchi.network.NetworkFailure>;
+    };
+}
+export declare namespace com.cramagotchi.network {
+    abstract class NetworkErrorKind {
+        private constructor();
+        static get BAD_REQUEST(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "BAD_REQUEST";
+            get ordinal(): 0;
+        };
+        static get UNAUTHORIZED(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "UNAUTHORIZED";
+            get ordinal(): 1;
+        };
+        static get NOT_FOUND(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "NOT_FOUND";
+            get ordinal(): 2;
+        };
+        static get SERVER_ERROR(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "SERVER_ERROR";
+            get ordinal(): 3;
+        };
+        static get UNREACHABLE(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "UNREACHABLE";
+            get ordinal(): 4;
+        };
+        static get MALFORMED(): com.cramagotchi.network.NetworkErrorKind & {
+            get name(): "MALFORMED";
+            get ordinal(): 5;
+        };
+        get name(): "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "SERVER_ERROR" | "UNREACHABLE" | "MALFORMED";
+        get ordinal(): 0 | 1 | 2 | 3 | 4 | 5;
+        static values(): Array<com.cramagotchi.network.NetworkErrorKind>;
+        static valueOf(value: string): com.cramagotchi.network.NetworkErrorKind;
+    }
+    class NetworkFailure {
+        constructor(kind: com.cramagotchi.network.NetworkErrorKind, status?: Nullable<number>);
+        get kind(): com.cramagotchi.network.NetworkErrorKind;
+        get status(): Nullable<number>;
+        copy(kind?: com.cramagotchi.network.NetworkErrorKind, status?: Nullable<number>): com.cramagotchi.network.NetworkFailure;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+    }
+    class Registration {
+        constructor(code: string, deviceToken: string);
+        get code(): string;
+        get deviceToken(): string;
+        copy(code?: string, deviceToken?: string): com.cramagotchi.network.Registration;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+    }
+    class HttpRequestSpec {
+        constructor(method: string, path: string, headers?: kotlin.collections.KtMap<string, string>, body?: Nullable<string>);
+        get method(): string;
+        get path(): string;
+        get headers(): kotlin.collections.KtMap<string, string>;
+        get body(): Nullable<string>;
+        copy(method?: string, path?: string, headers?: kotlin.collections.KtMap<string, string>, body?: Nullable<string>): com.cramagotchi.network.HttpRequestSpec;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+    class RegisterOutcome {
+        constructor(registration?: Nullable<com.cramagotchi.network.Registration>, failure?: Nullable<com.cramagotchi.network.NetworkFailure>);
+        get registration(): Nullable<com.cramagotchi.network.Registration>;
+        get failure(): Nullable<com.cramagotchi.network.NetworkFailure>;
+        copy(registration?: Nullable<com.cramagotchi.network.Registration>, failure?: Nullable<com.cramagotchi.network.NetworkFailure>): com.cramagotchi.network.RegisterOutcome;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+    }
+    class SnapshotOutcome {
+        constructor(snapshot?: Nullable<com.cramagotchi.sync.PlayerSnapshot>, failure?: Nullable<com.cramagotchi.network.NetworkFailure>);
+        get snapshot(): Nullable<com.cramagotchi.sync.PlayerSnapshot>;
+        get failure(): Nullable<com.cramagotchi.network.NetworkFailure>;
+        copy(snapshot?: Nullable<com.cramagotchi.sync.PlayerSnapshot>, failure?: Nullable<com.cramagotchi.network.NetworkFailure>): com.cramagotchi.network.SnapshotOutcome;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
     }
 }
 export declare namespace com.cramagotchi.storage {
