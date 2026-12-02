@@ -1,1 +1,72 @@
-<!-- Stubbed for the TDD review gate — the specs define the contract. -->
+<!-- Friends panel: identity card + add-friend form + compare gallery.
+     The sanctuary's SVG <symbol> library (#cram-body-…, #cram-face-…)
+     is rendered by the sanctuary component in the same document, so the
+     gallery's <use> references resolve there. -->
+@if (registration(); as reg) {
+  <section class="friends-card">
+    <h2 class="friends-title">Friends</h2>
+
+    <div class="my-code-card" data-testid="my-code">
+      <span class="my-code-label">My code</span>
+      <span class="my-code-value">{{ reg.code }}</span>
+    </div>
+
+    <form class="add-friend-form" (submit)="$event.preventDefault(); addFriend()">
+      <input
+        class="friend-code-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Friend code"
+        aria-label="Friend code"
+        [value]="draftCode()"
+        (input)="onDraftInput($any($event.target).value)"
+        data-testid="friend-code-input"
+      />
+      <button type="submit" class="add-friend-button" data-testid="add-friend-button">
+        Add friend
+      </button>
+    </form>
+
+    <p class="form-error" role="alert" data-testid="form-error">{{ formError() }}</p>
+
+    <div class="friends-gallery">
+      @for (friend of friends(); track friend.code) {
+        <div class="friend-card" data-testid="friend-card">
+          <span class="friend-name">{{ friend.displayName }}</span>
+          <div class="friend-collection">
+            @for (creature of friend.collection; track $index) {
+              <span
+                class="friend-collection-item"
+                [style.--stage-fill]="fill(creature.hue)"
+                [title]="'hue ' + creature.hue"
+                data-testid="friend-collection-item"
+              >
+                <svg viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                  <use [attr.href]="'#cram-body-' + speciesKey(creature.speciesId)" />
+                  <use [attr.href]="creature.sleeping ? '#cram-face-sleeping' : '#cram-face-idle'" />
+                </svg>
+              </span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="friends-empty">Add a friend's code to compare sanctuaries.</p>
+      }
+    </div>
+
+    <button type="button" class="refresh-friends" data-testid="refresh-friends" (click)="refreshFriends()">
+      Refresh
+    </button>
+  </section>
+} @else {
+  <section class="friends-card register-card" data-testid="register-prompt">
+    <h2 class="friends-title">Friends</h2>
+    <p class="register-copy">
+      Create your code to share your sanctuary with friends.
+    </p>
+    <button type="button" class="register-button" data-testid="register-button" (click)="register()">
+      Create my code
+    </button>
+  </section>
+}

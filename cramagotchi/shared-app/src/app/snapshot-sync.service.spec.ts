@@ -37,6 +37,8 @@ describe('SnapshotSyncService', () => {
     pushSnapshot: ReturnType<typeof vi.fn>;
   };
 
+  /** Creates the api mock and overrides the provider — call BEFORE any
+   *  TestBed.inject, or the override lands after instantiation. */
   function setup() {
     api = {
       loadRegistration: vi.fn(() => null),
@@ -46,7 +48,6 @@ describe('SnapshotSyncService', () => {
       pushSnapshot: vi.fn(async () => false),
     };
     TestBed.overrideProvider(FriendsApiService, { useValue: api });
-    return TestBed.inject(SnapshotSyncService);
   }
 
   beforeEach(() => {
@@ -57,11 +58,12 @@ describe('SnapshotSyncService', () => {
   it('pushes when a push is pending and the device is registered', async () => {
     localStorage.setItem(Storage.STORAGE_KEY, legacyStuckAtMax);
     localStorage.setItem(REGISTRATION_KEY, JSON.stringify({ code: 'MYCODE1', deviceToken: 'tok-me' }));
+    setup();
     api.loadRegistration.mockReturnValue({ code: 'MYCODE1', deviceToken: 'tok-me' });
     api.pushSnapshot.mockResolvedValue(true);
 
     const store = TestBed.inject(MonsterStoreService);
-    setup();
+    TestBed.inject(SnapshotSyncService);
 
     // Wait a microtask for the effect/queue.
     await new Promise(r => setTimeout(r));
@@ -73,8 +75,9 @@ describe('SnapshotSyncService', () => {
     localStorage.setItem(Storage.STORAGE_KEY, legacyStuckAtMax);
     // No REGISTRATION_KEY — the device has no identity.
 
-    const store = TestBed.inject(MonsterStoreService);
     setup();
+    const store = TestBed.inject(MonsterStoreService);
+    TestBed.inject(SnapshotSyncService);
 
     await new Promise(r => setTimeout(r));
     expect(api.pushSnapshot).not.toHaveBeenCalled();
@@ -84,11 +87,12 @@ describe('SnapshotSyncService', () => {
   it('keeps the pending flag after a failed push', async () => {
     localStorage.setItem(Storage.STORAGE_KEY, legacyStuckAtMax);
     localStorage.setItem(REGISTRATION_KEY, JSON.stringify({ code: 'MYCODE1', deviceToken: 'tok-me' }));
+    setup();
     api.loadRegistration.mockReturnValue({ code: 'MYCODE1', deviceToken: 'tok-me' });
     api.pushSnapshot.mockResolvedValue(false); // server rejected / offline
 
     const store = TestBed.inject(MonsterStoreService);
-    setup();
+    TestBed.inject(SnapshotSyncService);
 
     await new Promise(r => setTimeout(r));
     expect(api.pushSnapshot).toHaveBeenCalledTimes(1);
