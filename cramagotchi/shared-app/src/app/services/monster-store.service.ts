@@ -5,6 +5,7 @@ const Engine = com.cramagotchi.engine.CramagotchiEngine;
 const Model = com.cramagotchi.model;
 const Storage = com.cramagotchi.storage.StorageRepository;
 const SnapshotPushPolicy = com.cramagotchi.sync.SnapshotPushPolicy;
+const SnapshotBuilder = com.cramagotchi.sync.SnapshotBuilder;
 
 /** How long a devoured task is kept before it is purged from storage. */
 export const DEVOURED_RETENTION_MS = 14 * 24 * 60 * 60 * 1000; // two weeks
@@ -180,6 +181,16 @@ export class MonsterStoreService {
       }
     }
     this.snapshotPushPending.set(false);
+  }
+
+  /**
+   * Phase 2: the shareable PlayerSnapshot for `code`, built from the live
+   * game state through the KMP SnapshotBuilder. The display name is the
+   * monster's name — the only name the app holds.
+   */
+  buildSnapshot(code: string): import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.sync.PlayerSnapshot {
+    const state = this.kmpState();
+    return SnapshotBuilder.build(state, code, state.monster.name, Date.now());
   }
 
 
