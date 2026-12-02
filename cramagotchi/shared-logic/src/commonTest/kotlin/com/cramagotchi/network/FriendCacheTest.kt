@@ -40,7 +40,7 @@ class FriendCacheTest {
         // The user typed the code with separators/ambiguous letters.
         assertEquals(
             snapshot("ABCD123").displayName,
-            FriendCache.load(memory, "abc-123")?.displayName
+            FriendCache.load(memory, "ab-cd 123")?.displayName
         )
     }
 

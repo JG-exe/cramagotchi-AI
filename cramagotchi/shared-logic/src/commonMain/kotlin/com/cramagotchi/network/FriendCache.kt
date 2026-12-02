@@ -28,21 +28,27 @@ interface KvStore {
 @TsExport
 object FriendCache {
 
+    private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+
     /** Namespaced key for one friend snapshot; codes normalize first. */
     fun key(code: String): String = "cramagotchi_friend_" + FriendCode.normalize(code)
 
     /** Persist a freshly fetched friend snapshot. */
-    fun save(store: KvStore, snapshot: PlayerSnapshot): Unit =
-        TODO("Phase 2 implementation (review-gated)")
+    fun save(store: KvStore, snapshot: PlayerSnapshot) {
+        store.set(key(snapshot.code), json.encodeToString(PlayerSnapshot.serializer(), snapshot))
+    }
 
     /**
      * Load a cached snapshot; null when absent or corrupt (silent, so the
      * gallery just skips the entry offline).
      */
-    fun load(store: KvStore, code: String): PlayerSnapshot? =
-        TODO("Phase 2 implementation (review-gated)")
+    fun load(store: KvStore, code: String): PlayerSnapshot? {
+        val raw = store.get(key(code)) ?: return null
+        return runCatching { json.decodeFromString(PlayerSnapshot.serializer(), raw) }.getOrNull()
+    }
 
     /** Drop one cached friend (e.g. after a friend link is removed). */
-    fun remove(store: KvStore, code: String): Unit =
-        TODO("Phase 2 implementation (review-gated)")
+    fun remove(store: KvStore, code: String) {
+        store.remove(key(code))
+    }
 }

@@ -36,8 +36,16 @@ describe('FriendsApiService', () => {
   let store: MonsterStoreService;
 
   /** fetch mock resolving with the given status/body (or rejecting). */
-  const fetchMock = (status: number, body: string) =>
-    vi.spyOn(window, 'fetch').mockResolvedValue(new Response(body, { status }));
+  const fetchMock = (status: number, body: string) => {
+    const spy = vi.spyOn(window, 'fetch');
+    spy.mockReset();
+    // 204/205/304 forbid a body per the fetch spec.
+    const response = status === 204 || status === 205 || status === 304
+      ? new Response(null, { status })
+      : new Response(body, { status });
+    spy.mockResolvedValue(response);
+    return spy;
+  };
 
   const freshStores = () => {
     store = TestBed.inject(MonsterStoreService);
@@ -47,9 +55,6 @@ describe('FriendsApiService', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({});
-    freshStores();
-    // Default: never let a test hit the network.
-    vi.spyOn(window, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -57,6 +62,7 @@ describe('FriendsApiService', () => {
   // ── registration ─────────────────────────────────────────
 
   it('register persists and returns the minted identity', async () => {
+    freshStores();
     fetchMock(201, '{"code":"ABCD123","deviceToken":"tok-1"}');
 
     await expect(service.register()).resolves.toEqual({ code: 'ABCD123', deviceToken: 'tok-1' });
@@ -65,6 +71,7 @@ describe('FriendsApiService', () => {
   });
 
   it('register silently returns null on server failure and persists nothing', async () => {
+    freshStores();
     fetchMock(500, 'oops');
 
     await expect(service.register()).resolves.toBeNull();
@@ -72,6 +79,7 @@ describe('FriendsApiService', () => {
   });
 
   it('loadRegistration reads a persisted identity; none before registering', () => {
+    freshStores();
     expect(service.loadRegistration()).toBeNull();
 
     localStorage.setItem(REGISTRATION_KEY, '{"code":"ABCD123","deviceToken":"tok-1"}');
@@ -115,6 +123,7 @@ describe('FriendsApiService', () => {
   });
 
   it('fetchFriend parses a 200 response and caches it', async () => {
+    freshStores();
     fetchMock(200, samWire);
 
     await expect(service.fetchFriend('WXYZ789')).resolves.toEqual(
@@ -130,6 +139,7 @@ describe('FriendsApiService', () => {
   });
 
   it('fetchFriend falls back to the cache when the server is unreachable', async () => {
+    freshStores();
     fetchMock(200, samWire);
     await service.fetchFriend('WXYZ789');
 
@@ -140,6 +150,7 @@ describe('FriendsApiService', () => {
   });
 
   it('fetchFriend returns null silently when offline with an empty cache', async () => {
+    freshStores();
     vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
 
     await expect(service.fetchFriend('WXYZ789')).resolves.toBeNull();
@@ -148,6 +159,7 @@ describe('FriendsApiService', () => {
   // ── friend links ─────────────────────────────────────────
 
   it('addFriend returns true on 200 and false on 404', async () => {
+    freshStores();
     fetchMock(200, '');
     await expect(service.addFriend('ABCD123', 'tok-1', 'WXYZ789')).resolves.toBe(true);
 

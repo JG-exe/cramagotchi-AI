@@ -277,12 +277,24 @@ export declare namespace com.cramagotchi.network {
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
     }
+    class HttpHeader {
+        constructor(name: string, value: string);
+        get name(): string;
+        get value(): string;
+        copy(name?: string, value?: string): com.cramagotchi.network.HttpHeader;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
     class HttpRequestSpec {
         constructor(method: string, path: string, headers?: kotlin.collections.KtMap<string, string>, body?: Nullable<string>);
         get method(): string;
         get path(): string;
         get headers(): kotlin.collections.KtMap<string, string>;
         get body(): Nullable<string>;
+        headerEntries(): kotlin.collections.KtList<com.cramagotchi.network.HttpHeader>;
         copy(method?: string, path?: string, headers?: kotlin.collections.KtMap<string, string>, body?: Nullable<string>): com.cramagotchi.network.HttpRequestSpec;
         toString(): string;
         hashCode(): number;

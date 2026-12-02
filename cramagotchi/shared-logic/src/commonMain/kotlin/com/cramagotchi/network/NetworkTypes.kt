@@ -22,6 +22,10 @@ data class NetworkFailure(val kind: NetworkErrorKind, val status: Int? = null)
 @TsExport
 data class Registration(val code: String, val deviceToken: String)
 
+@TsExport
+@Serializable
+data class HttpHeader(val name: String, val value: String)
+
 /** Transport-neutral HTTP request description — each platform executes it. */
 @TsExport
 @Serializable
@@ -30,7 +34,13 @@ data class HttpRequestSpec(
     val path: String,
     val headers: Map<String, String> = emptyMap(),
     val body: String? = null
-)
+) {
+    /**
+     * Headers as a plain list — the web transport's view, because Kotlin
+     * Map iteration does not cross the JS boundary cleanly.
+     */
+    fun headerEntries(): List<HttpHeader> = headers.map { HttpHeader(it.key, it.value) }
+}
 
 @TsExport
 data class RegisterOutcome(val registration: Registration? = null, val failure: NetworkFailure? = null)
