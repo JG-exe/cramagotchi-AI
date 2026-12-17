@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
 import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster, xpProgressFor } from './services/monster-store.service';
-import { subjectHue } from './components/task-queue/task-queue.component';
+import { subjectHue } from './shared/subject-hue';
 
 /**
  * TDD Test Suite for the Angular App component.

@@ -5,14 +5,8 @@ import { MonsterStoreService, ExamKind } from '../../services/monster-store.serv
 import { DateMaskDirective } from '../../shared/date-mask.directive';
 import { SlidingToggleComponent } from '../../shared/sliding-toggle.component';
 import { InvalidFlashDirective } from '../../shared/invalid-flash.directive';
-
-export function subjectTagToHue(subjectTag: string): number {
-  let hash = 0;
-  for (let i = 0; i < subjectTag.length; i++) {
-    hash = (hash * 31 + subjectTag.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash) % 360;
-}
+import { addMonths, monthGrid, monthLabel, MonthDay, WEEKDAYS } from '../../shared/month-grid';
+import { subjectHue } from '../../shared/subject-hue';
 
 /** Strict `YYYY-MM-DD` + real-calendar-day check (no 2026-02-30 leaks). */
 export function isValidIsoDate(value: string): boolean {
@@ -43,12 +37,6 @@ export function maskIsoTime(value: string): string {
 export function formatExamTimeDisplay(timeIso: string | null | undefined): string {
   if (!timeIso || !isValidIsoTime(timeIso)) return '';
   return timeIso;
-}
-
-/** One day in the fallback calendar grid; `iso` is null for leading/trailing filler. */
-export interface CalendarCell {
-  day: number;
-  iso: string | null;
 }
 
 const MONTH_ABBREVIATIONS = [
@@ -186,40 +174,16 @@ export class ExamPortfolioComponent {
   /** 0-based month, matching `new Date(month)` semantics. */
   calendarViewMonth = signal(new Date().getMonth());
   /** Weekday header row, Monday-first. */
-  readonly calendarWeekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-  private static readonly MONTH_NAMES = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
+  readonly calendarWeekdays = WEEKDAYS;
 
   readonly calendarMonthLabel = computed(
-    () => `${ExamPortfolioComponent.MONTH_NAMES[this.calendarViewMonth()]} ${this.calendarViewYear()}`,
+    () => monthLabel(this.calendarViewYear(), this.calendarViewMonth()),
   );
 
   /** Monday-first grid of the viewed month, padded to full weeks. */
-  readonly calendarCells = computed<CalendarCell[]>(() => {
-    const year = this.calendarViewYear();
-    const month = this.calendarViewMonth();
-    const cells: CalendarCell[] = [];
-    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-    const prevMonthDays = new Date(year, month, 0).getDate();
-    for (let i = 0; i < offset; i++) {
-      cells.push({ day: prevMonthDays - offset + 1 + i, iso: null });
-    }
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    for (let day = 1; day <= daysInMonth; day++) {
-      cells.push({
-        day,
-        iso: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      });
-    }
-    const trailing = (7 - (cells.length % 7)) % 7;
-    for (let day = 1; day <= trailing; day++) {
-      cells.push({ day, iso: null });
-    }
-    return cells;
-  });
+  readonly calendarCells = computed(
+    () => monthGrid(this.calendarViewYear(), this.calendarViewMonth()),
+  );
 
   /** Seeds the fallback calendar view (picked month, else today) and opens it. */
   private openFallbackCalendar(current: string, target: 'add' | 'edit'): void {
@@ -240,14 +204,14 @@ export class ExamPortfolioComponent {
   }
 
   shiftCalendarMonth(delta: number): void {
-    const total = this.calendarViewYear() * 12 + this.calendarViewMonth() + delta;
-    this.calendarViewYear.set(Math.floor(total / 12));
-    this.calendarViewMonth.set(((total % 12) + 12) % 12);
+    const { year, month } = addMonths(this.calendarViewYear(), this.calendarViewMonth(), delta);
+    this.calendarViewYear.set(year);
+    this.calendarViewMonth.set(month);
   }
 
   selectFallbackDay(
     target: 'add' | 'edit',
-    cell: CalendarCell,
+    cell: MonthDay,
     input: HTMLInputElement | undefined,
   ): void {
     if (!cell.iso) return;
@@ -405,7 +369,5 @@ export class ExamPortfolioComponent {
     this.editTimeError.set(null);
   }
 
-  subjectHue(subjectTag: string): number {
-    return subjectTagToHue(subjectTag);
-  }
+  readonly subjectHue = subjectHue;
 }
