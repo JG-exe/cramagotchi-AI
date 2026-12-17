@@ -9,6 +9,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.websocket.WebSockets
 import io.ktor.server.request.header
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
@@ -55,8 +56,15 @@ fun Application.module(
     install(ContentNegotiation) {
         json(json)
     }
+    // Live sync fan-out (docs/PHASE3-ACCOUNTS-SYNC.md).
+    install(WebSockets)
+
+    val syncHub = SyncHub()
 
     routing {
+        authRoutes(db)
+        syncRoutes(db, syncHub)
+
         /** Register: mints + returns a friend code and a private device token. */
         post("/players") {
             val (code, token) = db.createPlayer()
