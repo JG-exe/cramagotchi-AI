@@ -67,9 +67,11 @@ export class SyncService {
       }
     });
 
-    // Local mutations while LIVE keep flowing through the outbox.
+    // Local mutations while LIVE keep flowing through the outbox. The
+    // optional call tolerates the App-level test mock, which stubs the
+    // store without an outbox.
     effect(() => {
-      const pending = this.store.pendingOutbox();
+      const pending = this.store.pendingOutbox?.() ?? [];
       if (pending.length > 0 && this.status() === 'LIVE' && !this.draining) {
         void this.drainOutbox();
       }
@@ -87,6 +89,32 @@ export class SyncService {
       // per-test injector destruction must not leak listeners into the
       // shared test window.
       inject(DestroyRef).onDestroy(() => window.removeEventListener('online', onOnline));
+    }
+  }
+
+  /**
+   * Plan item 14 (adopt-server-state): true when the account already owns
+   * server-side state — a checkpoint or any events — so the account card
+   * must ask before letting this device's local save be overwritten.
+   * Probed with the fresh token BEFORE the session is committed, so the
+   * boot loop (and with it the auto-adopt path) never runs unconfirmed.
+   */
+  async serverHasState(token: string): Promise<boolean> {
+    const remote = await this.api.getEvents(token, 0);
+    return remote !== null && (remote.checkpoint !== null || remote.events.length > 0);
+  }
+
+  /**
+   * Plan item 14: true when this device holds a persisted local save that
+   * an unchecked adoption would destroy. The store owns the key; SyncService
+   * already knows it through the shared StorageRepository.
+   */
+  hasLocalSave(): boolean {
+    if (typeof localStorage === 'undefined') return false;
+    try {
+      return localStorage.getItem(Storage.STORAGE_KEY) !== null;
+    } catch {
+      return false; // storage errors: nothing provably saved
     }
   }
 

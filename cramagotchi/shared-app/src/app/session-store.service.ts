@@ -10,6 +10,16 @@ export interface AccountSession {
 /** localStorage key holding the signed-in account session (milestone 4). */
 export const SESSION_KEY = 'cramagotchi_session';
 
+/** Which auth endpoint an [authenticate] call targets. */
+export type AuthMode = 'login' | 'register';
+
+/**
+ * Why the last auth attempt failed (milestone 5): the account card maps
+ * these to inline messages — never console noise. 'unreachable' covers
+ * both a dead server and any unexpected status.
+ */
+export type AuthFailure = 'unauthorized' | 'conflict' | 'bad-request' | 'unreachable';
+
 /**
  * Holds the account session (docs/PHASE3-ACCOUNTS-SYNC.md): register/login/
  * logout against the auth endpoints, persisted in localStorage so a reload
@@ -26,14 +36,90 @@ export class SessionStoreService {
 
   readonly session = signal<AccountSession | null>(this.loadPersisted());
 
+  /**
+   * Why the most recent auth attempt failed, or null after a success
+   * (milestone 5). Read by the account card right after a null result.
+   */
+  readonly lastAuthFailure = signal<AuthFailure | null>(null);
+
+  /**
+   * Milestone 5: authenticates WITHOUT committing — no persist, no signal
+   * set. The account card uses this so an adopt-server-state confirmation
+   * (plan item 14) can happen between the server minting a session and
+   * this device actually signing in. login/register below are the
+   * authenticate+commit convenience pair.
+   */
+  async authenticate(username: string, password: string, mode: AuthMode): Promise<AccountSession | null> {
+    const path = mode === 'register' ? '/auth/register' : '/auth/login';
+    const expectedStatus = mode === 'register' ? 201 : 200;
+
+    const response = await this.execute(fetch(this.baseUrl + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    }));
+    if (!response) {
+      this.lastAuthFailure.set('unreachable');
+      return null;
+    }
+    if (response.status !== expectedStatus) {
+      this.lastAuthFailure.set(this.classifyFailure(response.status));
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(response.body) as Partial<AccountSession>;
+      if (
+        typeof parsed.token !== 'string' ||
+        typeof parsed.userId !== 'string' ||
+        typeof parsed.username !== 'string'
+      ) {
+        this.lastAuthFailure.set('unreachable');
+        return null;
+      }
+      const session: AccountSession = {
+        token: parsed.token,
+        userId: parsed.userId,
+        username: parsed.username,
+      };
+      this.lastAuthFailure.set(null);
+      return session;
+    } catch {
+      this.lastAuthFailure.set('unreachable');
+      return null;
+    }
+  }
+
+  /** Commits a minted session: persists it and publishes the signal. */
+  commitSession(session: AccountSession): void {
+    this.persistSession(session);
+    this.session.set(session);
+  }
+
+  /**
+   * Milestone 5: best-effort invalidates a minted-but-uncommitted session
+   * (the user cancelled the adopt-server-state prompt). Nothing is stored,
+   * so there is nothing to clear — only the server token to burn.
+   */
+  discard(session: AccountSession): void {
+    void this.execute(fetch(this.baseUrl + '/auth/logout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.token}` },
+    }));
+  }
+
   /** POST /auth/register → 201 {token,userId,username}. Null on failure. */
   async register(username: string, password: string): Promise<AccountSession | null> {
-    return this.authenticate('/auth/register', username, password, 201);
+    const session = await this.authenticate(username, password, 'register');
+    if (session) this.commitSession(session);
+    return session;
   }
 
   /** POST /auth/login → 200 {token,userId,username}. Null on failure. */
   async login(username: string, password: string): Promise<AccountSession | null> {
-    return this.authenticate('/auth/login', username, password, 200);
+    const session = await this.authenticate(username, password, 'login');
+    if (session) this.commitSession(session);
+    return session;
   }
 
   /**
@@ -52,45 +138,15 @@ export class SessionStoreService {
       }
     }
     if (!current) return;
-    void this.execute(fetch(this.baseUrl + '/auth/logout', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${current.token}` },
-    })); // fire-and-forget; the local session is already gone
+    this.discard(current); // fire-and-forget; the local session is already gone
   }
 
-  private async authenticate(
-    path: string,
-    username: string,
-    password: string,
-    expectedStatus: number
-  ): Promise<AccountSession | null> {
-    const response = await this.execute(fetch(this.baseUrl + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    }));
-    if (!response || response.status !== expectedStatus) return null;
-
-    try {
-      const parsed = JSON.parse(response.body) as Partial<AccountSession>;
-      if (
-        typeof parsed.token !== 'string' ||
-        typeof parsed.userId !== 'string' ||
-        typeof parsed.username !== 'string'
-      ) {
-        return null;
-      }
-      const session: AccountSession = {
-        token: parsed.token,
-        userId: parsed.userId,
-        username: parsed.username,
-      };
-      this.persistSession(session);
-      this.session.set(session);
-      return session;
-    } catch {
-      return null;
-    }
+  /** Maps a rejecting auth status onto a UI-facing failure reason. */
+  private classifyFailure(status: number): AuthFailure {
+    if (status === 401) return 'unauthorized';
+    if (status === 409) return 'conflict';
+    if (status === 400) return 'bad-request';
+    return 'unreachable'; // 5xx and anything unexpected: retry-able
   }
 
   private loadPersisted(): AccountSession | null {
