@@ -6,13 +6,15 @@
         @if (store.nearestExamDays() !== null) {
           <strong>{{ store.nearestExamDays() }}</strong>&nbsp;{{ store.nearestExamDays() === 1 ? 'day' : 'days' }} → next {{ nearestIsExam() ? 'exam' : 'deadline' }}
         } @else {
-          <span class="countdown-prompt">No upcoming deadlines — add one below</span>
+          <span class="countdown-prompt">No upcoming deadlines</span>
         }
       </span>
     </header>
   }
 
-  <!-- Card body: existing chips up top, the add form beneath — one coherent card -->
+  <!-- Card body: existing chips up top, the add form beneath — one coherent
+       card. Left out when it would have nothing to show. -->
+  @if (view() !== 'list' || store.exams().length > 0) {
   <div class="exam-card">
     @if (view() !== 'add' && store.exams().length > 0) {
       <div class="exams-list" data-testid="exams-list">
@@ -375,4 +377,5 @@
     </form>
     }
   </div>
+  }
 </section>

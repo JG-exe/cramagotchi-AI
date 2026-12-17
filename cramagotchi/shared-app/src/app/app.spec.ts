@@ -1010,6 +1010,26 @@ describe('App (view pages)', () => {
     expect(document.activeElement).toBe(compiled.querySelector('[data-testid="page-tab-add"]'));
   });
 
+  it('draws no empty card on the List page when there are no deadlines', () => {
+    mockStore.exams.set([]);
+    const compiled = render();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-countdown"]')).toBeTruthy();
+    expect(compiled.querySelector('.exam-card')).toBeNull();
+
+    // The Add page still needs the card for its form.
+    expect(renderOn('add').querySelector('.exam-card [data-testid="exam-form"]')).toBeTruthy();
+  });
+
+  it('lays the nav out in exactly one column per tab, so no tab wraps', () => {
+    const compiled = render();
+    const nav = compiled.querySelector('[data-testid="page-tabs"]') as HTMLElement;
+
+    const tabs = nav.querySelectorAll('.page-tab').length;
+    expect(tabs).toBe(4);
+    expect(nav.style.getPropertyValue('--tab-count')).toBe(String(tabs));
+  });
+
   it('keeps every page tab a real button above the thumb, inside the dock', () => {    const compiled = render();
 
     const tabs = compiled.querySelectorAll('.page-tabs .page-tab');

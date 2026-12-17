@@ -21,11 +21,11 @@
     </div>
   </header>
 
-  <!-- View pages: List / Add / Calendar — one recessed track, one thumb
+  <!-- View pages: List / Add / Calendar / Friends — one recessed track, one thumb
        gliding between the pages (same pattern as the Deadline/Exam toggle).
        On mobile the nav sits in a docked bottom bar so it never floats. -->
   <div class="page-nav-dock">
-    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs" (keydown)="onNavKeydown($event)">
+    <nav class="page-tabs" role="tablist" [style.--tab-count]="pages.length" aria-label="Views" data-testid="page-tabs" (keydown)="onNavKeydown($event)">
     <span
       class="page-tab-thumb"
       aria-hidden="true"
