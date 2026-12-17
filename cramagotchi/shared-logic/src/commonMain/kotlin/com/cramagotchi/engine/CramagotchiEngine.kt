@@ -159,11 +159,35 @@ object CramagotchiEngine {
             ) 1.5 else 1.0
         val awardedXp = (task.weight.xpValue * variation * accuracyBonus).roundToInt()
 
+        return completeTaskWithXp(state, taskId, awardedXp, now, hueRng)
+    }
+
+    /**
+     * Apply a task completion whose XP was already decided — the sync path:
+     * the awarding device computed the XP once and every other device replays
+     * the [TaskCompleted] event with the same fixed amount, so all devices
+     * converge. Mirrors [completeTask] exactly (completion stamp, feed cycle
+     * by task weight, evolution, graduation) but without the randomness —
+     * [hueRng] defaults to a fixed value so replays are deterministic.
+     */
+    fun completeTaskWithXp(
+        state: AppState,
+        taskId: String,
+        awardedXp: Int,
+        completedAt: Double,
+        hueRng: Double = 0.5
+    ): AppState {
+        val taskIndex = state.tasks.indexOfFirst { it.id == taskId }
+        if (taskIndex == -1) return state
+
+        val task = state.tasks[taskIndex]
+        if (task.completed) return state
+
         // Mark the task as completed
         val updatedTasks = state.tasks.copyOf()
         updatedTasks[taskIndex] = task.copy(
             completed = true,
-            completedAt = now,
+            completedAt = completedAt,
             awardedXp = awardedXp
         )
 
@@ -171,18 +195,18 @@ object CramagotchiEngine {
         val newXp = state.monster.xp + awardedXp
         val newStage = calculateEvolution(newXp)
 
-        var next = state.copy(
+        val next = state.copy(
             tasks = updatedTasks,
             // The break the task earned: snacks buy a short one, meals a long one.
             monster = feedMonster(
                 state.monster,
                 newXp,
                 newStage,
-                now,
+                completedAt,
                 if (task.weight == TaskWeight.SNACK) SNACK_FEED_CYCLE_MS else MEAL_FEED_CYCLE_MS
             )
         )
-        return graduateIfNeeded(next, now, hueRng)
+        return graduateIfNeeded(next, completedAt, hueRng)
     }
 
     /**

@@ -6,6 +6,9 @@ const Model = com.cramagotchi.model;
 const Storage = com.cramagotchi.storage.StorageRepository;
 const SnapshotPushPolicy = com.cramagotchi.sync.SnapshotPushPolicy;
 const SnapshotBuilder = com.cramagotchi.sync.SnapshotBuilder;
+const Sync = com.cramagotchi.sync;
+const SyncReducer = com.cramagotchi.sync.SyncReducer;
+const SyncOutboxCodec = com.cramagotchi.sync.SyncOutboxCodec;
 
 /** How long a devoured task is kept before it is purged from storage. */
 export const DEVOURED_RETENTION_MS = 14 * 24 * 60 * 60 * 1000; // two weeks
@@ -13,8 +16,27 @@ export const DEVOURED_RETENTION_MS = 14 * 24 * 60 * 60 * 1000; // two weeks
 /** localStorage key for the acked snapshot-push baseline (phase 2). */
 export const SNAPSHOT_BASELINE_KEY = 'cramagotchi_snapshot_baseline';
 
+/** localStorage key for the persisted sync outbox (phase 3, milestone 4). */
+export const OUTBOX_KEY = 'cramagotchi_sync_outbox';
+
 /** KMP-side types (structurally compatible with the public TS unions below). */
 type KmpAppState = import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.model.AppState;
+type KmpSyncEvent = import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.sync.SyncEvent;
+type KmpOutboxEntry = import('../../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.sync.OutboxEntry;
+
+/** A drain ack: the pushed event's id and the server-assigned sequence. */
+export interface OutboxAck {
+  eventId: string;
+  seq: number;
+}
+
+/** Fresh UUID for an outbound event; falls back off the crypto-less path. */
+function newEventId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `evt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export type TaskWeight = 'SNACK' | 'MEAL';
 export type MonsterStatus = 'IDLE' | 'HUNGRY' | 'EATING' | 'SLEEPING';
@@ -167,6 +189,14 @@ export class MonsterStoreService {
    */
   readonly snapshotPushPending = signal(false);
 
+  /**
+   * Phase 3 (milestone 4): locally produced sync events not yet acked by
+   * the server. Every user-initiated mutation appends one; the drain acks
+   * remove them by eventId. Persisted through the KMP SyncOutboxCodec so
+   * the queue survives a restart.
+   */
+  readonly pendingOutbox = signal<KmpOutboxEntry[]>([]);
+
   /** Gallery size covered by the last acknowledged snapshot push. */
   private lastPushedCollectionSize = 0;
 
@@ -204,6 +234,11 @@ export class MonsterStoreService {
   readonly xpProgress = computed(() => xpProgressFor(this.monster().xp));
 
   constructor() {
+    // The outbox restores FIRST: every later mutation (including the boot
+    // purge of expired devoured tasks) must enqueue on top of the queue
+    // that survived the restart, never underneath it.
+    this.restoreOutbox();
+
     this.loadPushBaseline();
     this.restoreFromStorage();
 
@@ -236,9 +271,10 @@ export class MonsterStoreService {
     if (!trimmed) return;
 
     const kmpWeight = weight === 'SNACK' ? Model.TaskWeight.SNACK : Model.TaskWeight.MEAL;
+    const before = this.kmpState();
     this.kmpState.set(
       Engine.addTask(
-        this.kmpState(),
+        before,
         trimmed,
         kmpWeight,
         Date.now(),
@@ -247,6 +283,10 @@ export class MonsterStoreService {
       )
     );
     this.persistToStorage();
+    this.emitEventIf(() => {
+      const added = this.kmpState().tasks.find(t => !before.tasks.some(b => b.id === t.id));
+      return added ? new Sync.TaskAdded(newEventId(), Date.now(), added) : null;
+    });
   }
 
   /**
@@ -263,6 +303,9 @@ export class MonsterStoreService {
     const trimmed = title.trim();
     if (!trimmed) return; // never push an empty title into the engine
 
+    const beforeTask = this.kmpState().tasks.find(t => t.id === taskId);
+    if (!beforeTask || beforeTask.completed) return; // engine would no-op; no event
+
     const kmpWeight = weight === 'SNACK' ? Model.TaskWeight.SNACK : Model.TaskWeight.MEAL;
     this.kmpState.set(
       Engine.updateTask(
@@ -275,6 +318,10 @@ export class MonsterStoreService {
       )
     );
     this.persistToStorage();
+    this.emitEventIf(() => {
+      const edited = this.kmpState().tasks.find(t => t.id === taskId);
+      return edited ? new Sync.TaskEdited(newEventId(), Date.now(), edited) : null;
+    });
   }
 
   completeTask(taskId: string): void {
@@ -287,10 +334,23 @@ export class MonsterStoreService {
    * slightly variable and stays hidden inside the engine until completion.
    */
   completeTaskWithTime(taskId: string, actualMinutes: number | null): void {
+    const before = this.kmpState();
+    const beforeTask = before.tasks.find(t => t.id === taskId);
     this.kmpState.set(
-      Engine.completeTask(this.kmpState(), taskId, Date.now(), actualMinutes, Math.random(), Math.random())
+      Engine.completeTask(before, taskId, Date.now(), actualMinutes, Math.random(), Math.random())
     );
     this.persistToStorage();
+    this.emitEventIf(() => {
+      const completed = this.kmpState().tasks.find(t => t.id === taskId);
+      if (!completed || !completed.completed || (beforeTask && beforeTask.completed)) return null;
+      return new Sync.TaskCompleted(
+        newEventId(),
+        Date.now(),
+        taskId,
+        completed.awardedXp ?? 0,
+        completed.completedAt ?? Date.now()
+      );
+    });
   }
 
   /**
@@ -303,6 +363,7 @@ export class MonsterStoreService {
       Engine.finishExam(this.kmpState(), examId, Date.now(), Math.random())
     );
     this.persistToStorage();
+    this.emitEventIf(() => new Sync.ExamDeleted(newEventId(), Date.now(), examId));
     // celebrate: the monster jumps when a deadline is finished in advance
     this.celebrateTick.update(t => t + 1);
   }
@@ -313,8 +374,14 @@ export class MonsterStoreService {
   /** Add an exam or deadline (subject label optional); deadline is the default kind. */
   addExam(subjectTag: string | null, dateIso: string, kind: ExamKind = 'DEADLINE', timeIso?: string | null): void {
     const kmpKind = kind === 'EXAM' ? Model.ExamKind.EXAM : Model.ExamKind.DEADLINE;
-    this.kmpState.set(Engine.addExam(this.kmpState(), subjectTag, dateIso, Date.now(), kmpKind, timeIso ?? undefined));
+    const before = this.kmpState();
+    this.kmpState.set(Engine.addExam(before, subjectTag, dateIso, Date.now(), kmpKind, timeIso ?? undefined));
     this.persistToStorage();
+    this.emitEventIf(() => {
+      const beforeIds = new Set(before.exams.asJsReadonlyArrayView().map(b => b.id));
+      const added = this.kmpState().exams.asJsReadonlyArrayView().find(e => !beforeIds.has(e.id));
+      return added ? new Sync.ExamAdded(newEventId(), Date.now(), added) : null;
+    });
   }
 
   /** Edit an exam/deadline in place: subject, date, optional time and kind. */
@@ -323,17 +390,111 @@ export class MonsterStoreService {
     const kmpKind = kind === 'EXAM' ? Model.ExamKind.EXAM : Model.ExamKind.DEADLINE;
     this.kmpState.set(Engine.updateExam(this.kmpState(), examId, subjectTag, dateIso, kmpKind, timeIso ?? undefined));
     this.persistToStorage();
+    this.emitEventIf(() => {
+      const edited = this.kmpState().exams.asJsReadonlyArrayView().find(e => e.id === examId);
+      return edited ? new Sync.ExamEdited(newEventId(), Date.now(), edited) : null;
+    });
   }
 
   /** Remove an exam from the portfolio by id. */
   removeExam(examId: string): void {
     this.kmpState.set(Engine.removeExam(this.kmpState(), examId));
     this.persistToStorage();
+    this.emitEventIf(() => new Sync.ExamDeleted(newEventId(), Date.now(), examId));
   }
 
   deleteTask(taskId: string): void {
     this.kmpState.set(Engine.deleteTask(this.kmpState(), taskId));
     this.persistToStorage();
+    this.emitEventIf(() => new Sync.TaskDeleted(newEventId(), Date.now(), taskId));
+  }
+
+  /**
+   * Rename the active monster (phase 3 milestone 4). The engine has no
+   * rename transition, so the store applies the data-class copy itself and
+   * stamps the LWW clock (renamedAt) the SyncReducer compares against.
+   */
+  renameMonster(name: string): void {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const now = Date.now();
+    const monster = this.kmpState().monster.copy(
+      trimmed, undefined, undefined, undefined, undefined,
+      undefined, undefined, undefined, undefined, now
+    );
+    this.kmpState.set(this.kmpState().copy(undefined, undefined, monster));
+    this.persistToStorage();
+    this.emitEventIf(() => new Sync.MonsterRenamed(newEventId(), now, trimmed));
+  }
+
+  // ── sync outbox + remote application (phase 3, milestone 4) ──────────
+
+  /**
+   * Applies one REMOTE event through the KMP SyncReducer. Deliberately
+   * bypasses the mutation emitters: remote events are not local mutations
+   * and must never re-enter the outbox.
+   */
+  applyRemoteEvent(event: KmpSyncEvent): void {
+    this.kmpState.set(SyncReducer.apply(this.kmpState(), event));
+    this.persistToStorage();
+  }
+
+  /**
+   * Adopts a server checkpoint wholesale (fresh device / catch-up beyond
+   * the event log): the checkpoint state is canonical.
+   */
+  adoptRemoteState(state: KmpAppState): void {
+    this.kmpState.set(state);
+    this.persistToStorage();
+  }
+
+  /** Removes acked entries from the outbox by eventId, preserving order. */
+  applyOutboxAcks(acks: ReadonlyArray<OutboxAck>): void {
+    if (acks.length === 0) return;
+    const acked = new Set(acks.map(a => a.eventId));
+    this.pendingOutbox.update(entries =>
+      entries.filter(e => !acked.has(e.envelope.event.eventId))
+    );
+    this.persistOutbox();
+  }
+
+  /** The live state, serialised for a checkpoint upload. */
+  serializeState(): string {
+    return Storage.serialize(this.kmpState());
+  }
+
+  /** Runs the factory; a null result means "nothing to emit". */
+  private emitEventIf(factory: () => KmpSyncEvent | null): void {
+    const event = factory();
+    if (event) this.enqueue(event);
+  }
+
+  private enqueue(event: KmpSyncEvent): void {
+    this.pendingOutbox.update(entries => [
+      ...entries,
+      new Sync.OutboxEntry(undefined, new Sync.SyncEnvelope(undefined, event)),
+    ]);
+    this.persistOutbox();
+  }
+
+  private persistOutbox(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(OUTBOX_KEY, SyncOutboxCodec.serializeArray(this.pendingOutbox()));
+    } catch {
+      // Ignore storage errors — a lost queue entry only delays the sync.
+    }
+  }
+
+  private restoreOutbox(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      const raw = localStorage.getItem(OUTBOX_KEY);
+      if (!raw) return;
+      this.pendingOutbox.set(SyncOutboxCodec.deserializeArray(raw).slice());
+    } catch {
+      // A corrupted outbox never blocks the app from booting.
+    }
   }
 
   /**

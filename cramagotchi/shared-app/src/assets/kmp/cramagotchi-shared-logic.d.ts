@@ -25,6 +25,7 @@ export declare namespace com.cramagotchi.engine {
         addTask(state: com.cramagotchi.model.AppState, title: string, weight: com.cramagotchi.model.TaskWeight, now: number, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
         updateTask(state: com.cramagotchi.model.AppState, taskId: string, title: string, weight: com.cramagotchi.model.TaskWeight, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
         completeTask(state: com.cramagotchi.model.AppState, taskId: string, now: number, actualMinutes?: Nullable<number>, rng?: number, hueRng?: number): com.cramagotchi.model.AppState;
+        completeTaskWithXp(state: com.cramagotchi.model.AppState, taskId: string, awardedXp: number, completedAt: number, hueRng?: number): com.cramagotchi.model.AppState;
         static feedMonster$default($this: typeof com.cramagotchi.engine.CramagotchiEngine, monster: com.cramagotchi.model.MonsterState, newXp: number, newStage: com.cramagotchi.model.EvolutionStage, now: number, feedCycleMs?: number): com.cramagotchi.model.MonsterState;
         deleteTask(state: com.cramagotchi.model.AppState, taskId: string): com.cramagotchi.model.AppState;
         evaluateTime(state: com.cramagotchi.model.AppState, now: number): com.cramagotchi.model.AppState;
@@ -122,7 +123,7 @@ export declare namespace com.cramagotchi.model {
         static valueOf(value: string): com.cramagotchi.model.ExamKind;
     }
     class StudyTask {
-        constructor(id: string, title: string, subjectTag: Nullable<string> | undefined, weight: com.cramagotchi.model.TaskWeight, completed: boolean | undefined, createdAt: number, completedAt?: Nullable<number>, estimatedMinutes?: Nullable<number>, awardedXp?: Nullable<number>);
+        constructor(id: string, title: string, subjectTag: Nullable<string> | undefined, weight: com.cramagotchi.model.TaskWeight, completed: boolean | undefined, createdAt: number, completedAt?: Nullable<number>, estimatedMinutes?: Nullable<number>, awardedXp?: Nullable<number>, editedAt?: Nullable<number>);
         get id(): string;
         get title(): string;
         get subjectTag(): Nullable<string>;
@@ -132,7 +133,8 @@ export declare namespace com.cramagotchi.model {
         get completedAt(): Nullable<number>;
         get estimatedMinutes(): Nullable<number>;
         get awardedXp(): Nullable<number>;
-        copy(id?: string, title?: string, subjectTag?: Nullable<string>, weight?: com.cramagotchi.model.TaskWeight, completed?: boolean, createdAt?: number, completedAt?: Nullable<number>, estimatedMinutes?: Nullable<number>, awardedXp?: Nullable<number>): com.cramagotchi.model.StudyTask;
+        get editedAt(): Nullable<number>;
+        copy(id?: string, title?: string, subjectTag?: Nullable<string>, weight?: com.cramagotchi.model.TaskWeight, completed?: boolean, createdAt?: number, completedAt?: Nullable<number>, estimatedMinutes?: Nullable<number>, awardedXp?: Nullable<number>, editedAt?: Nullable<number>): com.cramagotchi.model.StudyTask;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
@@ -140,13 +142,14 @@ export declare namespace com.cramagotchi.model {
         };
     }
     class Exam {
-        constructor(id: string, subjectTag: Nullable<string> | undefined, dateIso: string, timeIso?: Nullable<string>, kind?: com.cramagotchi.model.ExamKind);
+        constructor(id: string, subjectTag: Nullable<string> | undefined, dateIso: string, timeIso?: Nullable<string>, kind?: com.cramagotchi.model.ExamKind, editedAt?: Nullable<number>);
         get id(): string;
         get subjectTag(): Nullable<string>;
         get dateIso(): string;
         get timeIso(): Nullable<string>;
         get kind(): com.cramagotchi.model.ExamKind;
-        copy(id?: string, subjectTag?: Nullable<string>, dateIso?: string, timeIso?: Nullable<string>, kind?: com.cramagotchi.model.ExamKind): com.cramagotchi.model.Exam;
+        get editedAt(): Nullable<number>;
+        copy(id?: string, subjectTag?: Nullable<string>, dateIso?: string, timeIso?: Nullable<string>, kind?: com.cramagotchi.model.ExamKind, editedAt?: Nullable<number>): com.cramagotchi.model.Exam;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
@@ -154,7 +157,7 @@ export declare namespace com.cramagotchi.model {
         };
     }
     class MonsterState {
-        constructor(name: string | undefined, xp: number | undefined, stage: com.cramagotchi.model.EvolutionStage | undefined, status: com.cramagotchi.model.MonsterStatus | undefined, lastFedAt: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>);
+        constructor(name: string | undefined, xp: number | undefined, stage: com.cramagotchi.model.EvolutionStage | undefined, status: com.cramagotchi.model.MonsterStatus | undefined, lastFedAt: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>, renamedAt?: Nullable<number>);
         get name(): string;
         get xp(): number;
         get stage(): com.cramagotchi.model.EvolutionStage;
@@ -164,7 +167,8 @@ export declare namespace com.cramagotchi.model {
         get sleepUntil(): Nullable<number>;
         get hue(): Nullable<number>;
         get sleepBlockMs(): Nullable<number>;
-        copy(name?: string, xp?: number, stage?: com.cramagotchi.model.EvolutionStage, status?: com.cramagotchi.model.MonsterStatus, lastFedAt?: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>): com.cramagotchi.model.MonsterState;
+        get renamedAt(): Nullable<number>;
+        copy(name?: string, xp?: number, stage?: com.cramagotchi.model.EvolutionStage, status?: com.cramagotchi.model.MonsterStatus, lastFedAt?: number, eatingUntil?: Nullable<number>, sleepUntil?: Nullable<number>, hue?: Nullable<number>, sleepBlockMs?: Nullable<number>, renamedAt?: Nullable<number>): com.cramagotchi.model.MonsterState;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
@@ -185,13 +189,14 @@ export declare namespace com.cramagotchi.model {
         };
     }
     class AppState {
-        constructor(tasks: Array<com.cramagotchi.model.StudyTask> | undefined, monster: com.cramagotchi.model.MonsterState, examDateIso?: Nullable<string>, exams?: kotlin.collections.KtList<com.cramagotchi.model.Exam>, collection?: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>);
+        constructor(schemaVersion: number | undefined, tasks: Array<com.cramagotchi.model.StudyTask> | undefined, monster: com.cramagotchi.model.MonsterState, examDateIso?: Nullable<string>, exams?: kotlin.collections.KtList<com.cramagotchi.model.Exam>, collection?: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>);
+        get schemaVersion(): number;
         get tasks(): Array<com.cramagotchi.model.StudyTask>;
         get monster(): com.cramagotchi.model.MonsterState;
         get examDateIso(): Nullable<string>;
         get exams(): kotlin.collections.KtList<com.cramagotchi.model.Exam>;
         get collection(): kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>;
-        copy(tasks?: Array<com.cramagotchi.model.StudyTask>, monster?: com.cramagotchi.model.MonsterState, examDateIso?: Nullable<string>, exams?: kotlin.collections.KtList<com.cramagotchi.model.Exam>, collection?: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>): com.cramagotchi.model.AppState;
+        copy(schemaVersion?: number, tasks?: Array<com.cramagotchi.model.StudyTask>, monster?: com.cramagotchi.model.MonsterState, examDateIso?: Nullable<string>, exams?: kotlin.collections.KtList<com.cramagotchi.model.Exam>, collection?: kotlin.collections.KtList<com.cramagotchi.model.CollectedMonster>): com.cramagotchi.model.AppState;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
@@ -362,6 +367,171 @@ export declare namespace com.cramagotchi.sync {
 export declare namespace com.cramagotchi.sync {
     const SnapshotPushPolicy: {
         shouldPush(lastPushedCollectionSize: number, state: com.cramagotchi.model.AppState): boolean;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    class SyncEnvelope {
+        constructor(seq: Nullable<any>/* Nullable<kotlin.Long> */ | undefined, event: com.cramagotchi.sync.SyncEvent);
+        get seq(): Nullable<any>/* Nullable<kotlin.Long> */;
+        get event(): com.cramagotchi.sync.SyncEvent;
+        copy(seq?: Nullable<any>/* Nullable<kotlin.Long> */, event?: com.cramagotchi.sync.SyncEvent): com.cramagotchi.sync.SyncEnvelope;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+    class SyncAck {
+        constructor(eventId: string, seq: any/* kotlin.Long */);
+        get eventId(): string;
+        get seq(): any/* kotlin.Long */;
+        copy(eventId?: string, seq?: any/* kotlin.Long */): com.cramagotchi.sync.SyncAck;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+}
+export declare namespace com.cramagotchi.sync {
+    interface SyncEvent {
+        readonly eventId: string;
+        readonly clientTs: number;
+        readonly __doNotUseOrImplementIt: {
+            readonly "com.cramagotchi.sync.SyncEvent": unique symbol;
+        };
+    }
+    const SyncEvent: {
+    } & any/* kotlinx.serialization.internal.SerializerFactory */;
+    class TaskAdded implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, task: com.cramagotchi.model.StudyTask);
+        get eventId(): string;
+        get clientTs(): number;
+        get task(): com.cramagotchi.model.StudyTask;
+        copy(eventId?: string, clientTs?: number, task?: com.cramagotchi.model.StudyTask): com.cramagotchi.sync.TaskAdded;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class TaskCompleted implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, taskId: string, awardedXp: number, completedAt: number);
+        get eventId(): string;
+        get clientTs(): number;
+        get taskId(): string;
+        get awardedXp(): number;
+        get completedAt(): number;
+        copy(eventId?: string, clientTs?: number, taskId?: string, awardedXp?: number, completedAt?: number): com.cramagotchi.sync.TaskCompleted;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class TaskEdited implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, task: com.cramagotchi.model.StudyTask);
+        get eventId(): string;
+        get clientTs(): number;
+        get task(): com.cramagotchi.model.StudyTask;
+        copy(eventId?: string, clientTs?: number, task?: com.cramagotchi.model.StudyTask): com.cramagotchi.sync.TaskEdited;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class TaskDeleted implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, taskId: string);
+        get eventId(): string;
+        get clientTs(): number;
+        get taskId(): string;
+        copy(eventId?: string, clientTs?: number, taskId?: string): com.cramagotchi.sync.TaskDeleted;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class ExamAdded implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, exam: com.cramagotchi.model.Exam);
+        get eventId(): string;
+        get clientTs(): number;
+        get exam(): com.cramagotchi.model.Exam;
+        copy(eventId?: string, clientTs?: number, exam?: com.cramagotchi.model.Exam): com.cramagotchi.sync.ExamAdded;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class ExamEdited implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, exam: com.cramagotchi.model.Exam);
+        get eventId(): string;
+        get clientTs(): number;
+        get exam(): com.cramagotchi.model.Exam;
+        copy(eventId?: string, clientTs?: number, exam?: com.cramagotchi.model.Exam): com.cramagotchi.sync.ExamEdited;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class ExamDeleted implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, examId: string);
+        get eventId(): string;
+        get clientTs(): number;
+        get examId(): string;
+        copy(eventId?: string, clientTs?: number, examId?: string): com.cramagotchi.sync.ExamDeleted;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+    class MonsterRenamed implements com.cramagotchi.sync.SyncEvent {
+        constructor(eventId: string, clientTs: number, name: string);
+        get eventId(): string;
+        get clientTs(): number;
+        get name(): string;
+        copy(eventId?: string, clientTs?: number, name?: string): com.cramagotchi.sync.MonsterRenamed;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        readonly __doNotUseOrImplementIt: com.cramagotchi.sync.SyncEvent["__doNotUseOrImplementIt"];
+        static get Companion(): {
+        };
+    }
+}
+export declare namespace com.cramagotchi.sync {
+    class OutboxEntry {
+        constructor(seq: Nullable<any>/* Nullable<kotlin.Long> */ | undefined, envelope: com.cramagotchi.sync.SyncEnvelope);
+        get seq(): Nullable<any>/* Nullable<kotlin.Long> */;
+        get envelope(): com.cramagotchi.sync.SyncEnvelope;
+        copy(seq?: Nullable<any>/* Nullable<kotlin.Long> */, envelope?: com.cramagotchi.sync.SyncEnvelope): com.cramagotchi.sync.OutboxEntry;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+    const SyncOutboxCodec: {
+        serialize(entries: kotlin.collections.KtList<com.cramagotchi.sync.OutboxEntry>): string;
+        deserialize(json: string): kotlin.collections.KtList<com.cramagotchi.sync.OutboxEntry>;
+        serializeArray(entries: Array<com.cramagotchi.sync.OutboxEntry>): string;
+        deserializeArray(json: string): Array<com.cramagotchi.sync.OutboxEntry>;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    const SyncReducer: {
+        apply(state: com.cramagotchi.model.AppState, event: com.cramagotchi.sync.SyncEvent): com.cramagotchi.model.AppState;
     };
 }
 export as namespace cramagotchi_shared_logic;
