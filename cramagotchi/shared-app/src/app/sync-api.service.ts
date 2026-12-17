@@ -1,0 +1,110 @@
+import { Injectable } from '@angular/core';
+import { toWireEnvelope } from './sync-protocol';
+
+/** KMP types from the generated declarations. */
+type KmpSyncEvent = import('../assets/kmp/cramagotchi-shared-logic.js').com.cramagotchi.sync.SyncEvent;
+
+/** One server ack, in order: the pushed event id and its assigned sequence. */
+export interface EventAck {
+  eventId: string;
+  seq: number;
+}
+
+/** One catch-up batch from the server, ascending by seq. */
+export interface CatchUp {
+  events: ReadonlyArray<{ seq: number; event: unknown }>;
+  checkpoint: { seq: number; stateJson: string } | null;
+}
+
+/**
+ * The web transport for the sync API (phase 3 milestone 4). Dumb on
+ * purpose: plain fetch against the server contract, every failure silent
+ * (null/false) so the sync loop can simply retry later — the same style as
+ * FriendsApiService.
+ */
+@Injectable({ providedIn: 'root' })
+export class SyncApiService {
+  /** Override in tests; points at the sync server in every environment. */
+  baseUrl = 'http://localhost:8080';
+
+  /**
+   * POST /sync/events — the pending outbox envelopes; 200 returns the acks
+   * in order. Repeated eventIds keep their original seq (idempotent).
+   * Null on any failure.
+   */
+  async postEvents(token: string, events: ReadonlyArray<KmpSyncEvent>): Promise<EventAck[] | null> {
+    const response = await this.execute(fetch(this.baseUrl + '/sync/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(events.map(toWireEnvelope)),
+    }));
+    if (!response || response.status !== 200) return null;
+
+    try {
+      const parsed = JSON.parse(response.body) as unknown;
+      if (!Array.isArray(parsed)) return null;
+      return parsed
+        .filter((a): a is { eventId: string; seq: number } =>
+          !!a && typeof a === 'object' &&
+          typeof (a as { eventId?: unknown }).eventId === 'string' &&
+          typeof (a as { seq?: unknown }).seq === 'number')
+        .map(a => ({ eventId: a.eventId, seq: a.seq }));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * GET /sync/events?since=<seq> — the catch-up batch (events ascending,
+   * optional checkpoint). Null on any failure.
+   */
+  async getEvents(token: string, since: number): Promise<CatchUp | null> {
+    const response = await this.execute(fetch(
+      `${this.baseUrl}/sync/events?since=${encodeURIComponent(String(since))}`,
+      { method: 'GET', headers: { Authorization: `Bearer ${token}` } }
+    ));
+    if (!response || response.status !== 200) return null;
+
+    try {
+      const parsed = JSON.parse(response.body) as {
+        events?: unknown; checkpoint?: unknown;
+      };
+      if (!parsed || !Array.isArray(parsed.events)) return null;
+
+      const events = parsed.events
+        .filter((e): e is { seq: number; event: unknown } =>
+          !!e && typeof e === 'object' && typeof (e as { seq?: unknown }).seq === 'number')
+        .map(e => ({ seq: e.seq, event: e.event }))
+        .sort((a, b) => a.seq - b.seq); // contract says ascending; belt and braces
+
+      const raw = parsed.checkpoint as { seq?: unknown; stateJson?: unknown } | null;
+      const checkpoint = raw && typeof raw.seq === 'number' && typeof raw.stateJson === 'string'
+        ? { seq: raw.seq, stateJson: raw.stateJson }
+        : null;
+
+      return { events, checkpoint };
+    } catch {
+      return null;
+    }
+  }
+
+  /** PUT /sync/checkpoint — {seq, stateJson}; true only on 204. */
+  async putCheckpoint(token: string, seq: number, stateJson: string): Promise<boolean> {
+    const response = await this.execute(fetch(this.baseUrl + '/sync/checkpoint', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ seq, stateJson }),
+    }));
+    return response !== null && response.status === 204;
+  }
+
+  /** Never throws: an unreachable server resolves to null. */
+  private async execute(request: Promise<Response>): Promise<{ status: number; body: string } | null> {
+    try {
+      const response = await request;
+      return { status: response.status, body: await response.text() };
+    } catch {
+      return null; // unreachable — every caller treats this as silent failure
+    }
+  }
+}
