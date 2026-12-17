@@ -44,6 +44,12 @@ npx ng serve        # terminal 1
 CRAMAGOTCHI_DEV_SERVER_URL=http://localhost:4200/ ./gradlew :desktopApp:run   # terminal 2
 ```
 
+Sync server (accounts, friends and live sync; optional, the app works without it):
+
+```bash
+./gradlew :server:run              # http://localhost:8080, data in server/cramagotchi.db
+```
+
 Kotlin engine changes need a re-sync before the web bundle picks them up:
 
 ```bash
@@ -62,6 +68,7 @@ Tests:
 ```bash
 ./gradlew :shared-logic:allTests   # Kotlin suites, all platform targets
 npx ng test --watch=false          # Angular vitest suites
+./gradlew :server:test :desktopApp:test
 ```
 
 ## Features
@@ -74,13 +81,15 @@ npx ng test --watch=false          # Angular vitest suites
 - Collectible monsters: completing an exam awards a collectible with a random hue, and graduating the max-level monster starts a fresh egg — endless progress.
 - Monster art & motion: single line-art SVG system (per-stage body symbols + status faces) with grounded, shared animations.
 - Feeding state machine: completing a task triggers EATING, then a 25-minute SLEEPING focus lock ("Digesting peacefully..."), then IDLE. XP never decays and hunger never kills anything.
+- Calendar page: every deadline and exam on a month grid.
+- Accounts and sync (on `dev`, not live yet): sign in to keep progress the same on every device, with offline changes sent on reconnect. Friends can share their collection with a friend code.
 - Evolution at 50/150/300 XP: EGG → HATCHLING → SCHOLAR → GRADUATED_BEAST.
 
 ## Architecture
 
 All business logic lives in a pure Kotlin Multiplatform state machine
 (`shared-logic`), compiled for js(IR), wasmJs, JVM and Android. The Angular
-(Material/Signals) UI in `shared-app` is a thin layer over the compiled KMP JS
+(Signals) UI in `shared-app` is a thin layer over the compiled KMP JS
 module and is consumed unmodified by three shells:
 
 | Directory | Role |
@@ -89,6 +98,8 @@ module and is consumed unmodified by three shells:
 | `cramagotchi/shared-app` | all Angular components, services, CSS token system |
 | `cramagotchi/web-app` | browser shell (tsconfigs) |
 | `cramagotchi/desktopApp` | JavaFX 23 WebView shell + embedded loopback HTTP server (persistent localStorage via userDataDirectory) |
+| `cramagotchi/server` | Ktor backend: accounts, event log, live sync, friend codes. Runs no game logic |
+| `cramagotchi/contract` | wire-format fixtures shared by the server and Angular tests |
 | `cramagotchi/androidApp` | Android WebView shell (WebViewAssetLoader), R8-minified release build |
 
 The compiled KMP bundle is vendored into `shared-app/src/assets/kmp` with its

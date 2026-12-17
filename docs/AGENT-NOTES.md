@@ -3,22 +3,24 @@
 Accumulated notes for any agent picking this project up. Read together with
 `docs/PHASE2-BACKEND.md` and `docs/PHASE3-ACCOUNTS-SYNC.md`.
 
-## Current state (end of phase 3)
+## Current state (December 2026)
 
-- Phase 3 is implemented on feature branches; NOTHING is merged into `dev` yet.
-  Merging is blocked until human review (see AGENTS.md gate).
-- Branch chain (each stacked on the previous):
-  - `feat/sync-domain` (off `dev`) — event types, SyncReducer, outbox codec
-  - `feat/sync-client` — session store, sync service, outbox emission, WS client
-  - `feat/account-ui` — account card, sync chip, adopt-state gate
-  - `feat/backend-accounts` (off `dev`) — users/sessions, argon2id, auth routes
-  - `feat/sync-server` — event log, sequencer, checkpoint store, WS hub
-  - Integration: `feat/sync-server` merged into `feat/account-ui` (commit `f63353f`)
-    — this branch contains everything.
-- Test totals on the integrated branch: server 42, Kotlin desktop 160, Angular 216 — all green.
-- Live smoke verified: register/login/logout, per-user sequencing, idempotent
-  redelivery, catch-up slices, checkpoint upsert + fresh-device fetch,
-  cross-user isolation, token revocation.
+- Phases 2 and 3 (friends, accounts, sync) are merged into `dev`, not into `main`.
+  The old phase branches are fully merged and need no further work.
+- So is `feat/sync-hardening`: sync QA fixes, the SQLite server, desktop layout
+  and font fixes, and a cleanup. `main` only changes through a human-merged PR.
+
+### How sync works, in short
+
+- `lastSyncedSeq` only moves past events the device has applied. A gap, seen in
+  the `{head}` greeting, a broadcast or an ack, is filled from the log first.
+- An event still in the outbox is already applied locally; meeting it in the log
+  acknowledges it and never applies it twice.
+- Any failure goes OFFLINE and retries with backoff (1 s up to 30 s) until sign-out.
+- A device is linked to one account (`cramagotchi_sync_owner`). Only an unlinked
+  device adopts server state, and an unreadable checkpoint never replaces a save.
+- `cramagotchi/contract/` holds wire-format fixtures read by both the server and
+  the Angular tests. Change the format there first.
 
 ## Caveats / follow-ups
 
@@ -26,23 +28,36 @@ Accumulated notes for any agent picking this project up. Read together with
   because browsers cannot set headers on the WS handshake. Acceptable behind
   TLS; revisit if the backend is ever fronted by a proxy that logs query strings
   (nginx `proxy_set_header Upgrade/Connection` lines are also required for WS).
-- **Real Postgres is unverified.** All server tests and the smoke test ran on
-  H2 in PostgreSQL mode. Before deploying, set `JDBC_URL`/`DB_USER`/`DB_PASSWORD`
-  and run the DDL against the real database once.
-- **UI verification is jsdom-level only.** Header card layout, dark theme and
-  mobile widths were never visually checked (Playwright/manual pass needed).
+- **The server stores everything in one SQLite file** (`DB_PATH`); tests run on
+  SQLite too. It replaced the Postgres planned in the phase 2/3 docs. Deployment
+  and backups: `docs/DEPLOY-SERVER.md`. Not yet tried on the real host or behind
+  Cloudflare.
+- **The desktop app renders in JavaFX's older WebKit**, not Chromium: no `env()`
+  (one unsupported value voids the whole declaration), no WOFF2, no
+  `showPicker()`. jsdom tests cannot see any of this, so check layout changes in
+  the desktop app too. The List page was compared at 320-1100 px; the Add,
+  Calendar and Friends pages were not, and neither was the Android app.
+- **The desktop port (41763) is part of the save's origin.** Changing it orphans
+  every desktop save. If it is taken, the app opens on a random port with an
+  empty-looking save.
+- Event ids fall back to `evt-...` where `crypto.randomUUID` is missing (plain
+  http on a non-localhost address). The server only accepts UUIDs, so those
+  events would never sync.
+- `renameMonster` (and its sync event) is implemented and tested, but no screen
+  uses it yet.
 - No session TTL/expiry: tokens live until revoked (`revoked_at`). Fine for this
   phase; a freshness check on `last_seen_at` is an easy later hardening.
 - The phase-2 friend-code identity (`players` + device token) is still
   independent of accounts; linking them (a `player.user_id` FK) was deliberately
   deferred.
-- `docs/PHASE3-ACCOUNTS-SYNC.md` is not committed to the repo (kept in the
-  owner's checkout); subagents worked from task briefs instead.
 
 ## Environment quirks (for agents)
 
 - Branch names cannot nest (`feat/sync-domain` blocks `feat/sync-domain/x`);
   sub-agent branches use flat names (`feat/sync-<task>-tests`).
+- Old worktrees may contain a `node_modules` junction to the main checkout.
+  Remove the junction (`cmd //c rmdir <path>`) before deleting the worktree, or
+  the delete can follow it into the real `node_modules`.
 - Each git worktree needs `gradle.properties` and `local.properties` copied in;
   Angular work also needs a `node_modules` junction to the main checkout
   (`cmd //c mklink /J ...`) and a fresh `:shared-logic:syncJsToSharedApp` after
