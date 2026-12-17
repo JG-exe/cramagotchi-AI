@@ -20,84 +20,87 @@
   //region block: imports
   var imul = Math.imul;
   var ArrayList_init_$Create$ = kotlin_kotlin.$_$.f;
-  var removePrefix = kotlin_kotlin.$_$.u7;
-  var toIntOrNull = kotlin_kotlin.$_$.e8;
-  var Unit_instance = kotlin_kotlin.$_$.e3;
-  var maxOrNull = kotlin_kotlin.$_$.r4;
+  var removePrefix = kotlin_kotlin.$_$.x7;
+  var toIntOrNull = kotlin_kotlin.$_$.h8;
+  var Unit_instance = kotlin_kotlin.$_$.f3;
+  var maxOrNull = kotlin_kotlin.$_$.t4;
   var VOID = kotlin_kotlin.$_$.c;
-  var coerceIn = kotlin_kotlin.$_$.g7;
-  var numberToInt = kotlin_kotlin.$_$.u6;
-  var Collection = kotlin_kotlin.$_$.g3;
-  var isInterface = kotlin_kotlin.$_$.o6;
-  var plus = kotlin_kotlin.$_$.v4;
-  var _Char___init__impl__6a9atx = kotlin_kotlin.$_$.x;
-  var charArrayOf = kotlin_kotlin.$_$.m5;
-  var split = kotlin_kotlin.$_$.x7;
-  var emptyList = kotlin_kotlin.$_$.c4;
-  var protoOf = kotlin_kotlin.$_$.x6;
-  var THROW_CCE = kotlin_kotlin.$_$.w8;
-  var isCharSequence = kotlin_kotlin.$_$.k6;
-  var trim = kotlin_kotlin.$_$.n8;
-  var toString = kotlin_kotlin.$_$.b7;
-  var charSequenceLength = kotlin_kotlin.$_$.p5;
-  var roundToInt = kotlin_kotlin.$_$.c7;
-  var copyToArray = kotlin_kotlin.$_$.b4;
-  var collectionSizeOrDefault = kotlin_kotlin.$_$.o3;
+  var coerceIn = kotlin_kotlin.$_$.j7;
+  var numberToInt = kotlin_kotlin.$_$.x6;
+  var Collection = kotlin_kotlin.$_$.h3;
+  var isInterface = kotlin_kotlin.$_$.r6;
+  var plus = kotlin_kotlin.$_$.x4;
+  var _Char___init__impl__6a9atx = kotlin_kotlin.$_$.y;
+  var charArrayOf = kotlin_kotlin.$_$.p5;
+  var split = kotlin_kotlin.$_$.a8;
+  var emptyList = kotlin_kotlin.$_$.d4;
+  var protoOf = kotlin_kotlin.$_$.a7;
+  var THROW_CCE = kotlin_kotlin.$_$.z8;
+  var isCharSequence = kotlin_kotlin.$_$.n6;
+  var trim = kotlin_kotlin.$_$.q8;
+  var toString = kotlin_kotlin.$_$.e7;
+  var charSequenceLength = kotlin_kotlin.$_$.s5;
+  var roundToInt = kotlin_kotlin.$_$.f7;
+  var copyToArray = kotlin_kotlin.$_$.c4;
+  var collectionSizeOrDefault = kotlin_kotlin.$_$.p3;
   var ArrayList_init_$Create$_0 = kotlin_kotlin.$_$.e;
-  var listOfNotNull = kotlin_kotlin.$_$.o4;
-  var plus_0 = kotlin_kotlin.$_$.u4;
-  var minOrNull = kotlin_kotlin.$_$.s4;
-  var to = kotlin_kotlin.$_$.s9;
-  var compareTo = kotlin_kotlin.$_$.r5;
-  var toMutableList = kotlin_kotlin.$_$.e5;
-  var initMetadataForObject = kotlin_kotlin.$_$.f6;
-  var defineProp = kotlin_kotlin.$_$.s5;
-  var THROW_IAE = kotlin_kotlin.$_$.x8;
-  var Enum = kotlin_kotlin.$_$.s8;
-  var initMetadataForClass = kotlin_kotlin.$_$.a6;
-  var createSimpleEnumSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.x1;
-  var initMetadataForCompanion = kotlin_kotlin.$_$.b6;
-  var PluginGeneratedSerialDescriptor = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.v1;
-  var StringSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.o;
-  var DoubleSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.m;
-  var IntSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.n;
-  var UnknownFieldException_init_$Create$ = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.c;
-  var get_nullable = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.r;
-  var BooleanSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.l;
-  var typeParametersSerializers = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.q1;
-  var GeneratedSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.r1;
-  var throwMissingFieldException = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.z1;
-  var objectCreate = kotlin_kotlin.$_$.w6;
-  var getStringHashCode = kotlin_kotlin.$_$.y5;
-  var getBooleanHashCode = kotlin_kotlin.$_$.v5;
-  var getNumberHashCode = kotlin_kotlin.$_$.w5;
-  var equals = kotlin_kotlin.$_$.t5;
+  var listOfNotNull = kotlin_kotlin.$_$.p4;
+  var plus_0 = kotlin_kotlin.$_$.w4;
+  var minOrNull = kotlin_kotlin.$_$.u4;
+  var to = kotlin_kotlin.$_$.v9;
+  var compareTo = kotlin_kotlin.$_$.u5;
+  var toMutableList = kotlin_kotlin.$_$.g5;
+  var initMetadataForObject = kotlin_kotlin.$_$.i6;
+  var defineProp = kotlin_kotlin.$_$.v5;
+  var THROW_IAE = kotlin_kotlin.$_$.a9;
+  var Enum = kotlin_kotlin.$_$.v8;
+  var initMetadataForClass = kotlin_kotlin.$_$.d6;
+  var createSimpleEnumSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.z1;
+  var initMetadataForCompanion = kotlin_kotlin.$_$.e6;
+  var PluginGeneratedSerialDescriptor = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.x1;
+  var StringSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.q;
+  var DoubleSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.n;
+  var IntSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.o;
+  var UnknownFieldException_init_$Create$ = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.d;
+  var get_nullable = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.t;
+  var BooleanSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.m;
+  var typeParametersSerializers = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.s1;
+  var GeneratedSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.t1;
+  var throwMissingFieldException = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.b2;
+  var objectCreate = kotlin_kotlin.$_$.z6;
+  var getStringHashCode = kotlin_kotlin.$_$.b6;
+  var getBooleanHashCode = kotlin_kotlin.$_$.y5;
+  var getNumberHashCode = kotlin_kotlin.$_$.z5;
+  var equals = kotlin_kotlin.$_$.w5;
   var getKClass = kotlin_kotlin.$_$.b;
-  var ReferenceArraySerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.w1;
-  var ArrayListSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.o1;
-  var hashCode = kotlin_kotlin.$_$.z5;
-  var initMetadataForInterface = kotlin_kotlin.$_$.d6;
+  var ReferenceArraySerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.y1;
+  var ArrayListSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.q1;
+  var hashCode = kotlin_kotlin.$_$.c6;
+  var initMetadataForInterface = kotlin_kotlin.$_$.g6;
   var Json = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_json.$_$.b;
-  var Companion_instance = kotlin_kotlin.$_$.z2;
-  var _Result___init__impl__xyqfz8 = kotlin_kotlin.$_$.b1;
-  var createFailure = kotlin_kotlin.$_$.i9;
-  var _Result___get_value__impl__bjfvqg = kotlin_kotlin.$_$.d1;
-  var _Result___get_isFailure__impl__jpiriv = kotlin_kotlin.$_$.c1;
-  var mapOf = kotlin_kotlin.$_$.q4;
+  var Companion_instance = kotlin_kotlin.$_$.a3;
+  var _Result___init__impl__xyqfz8 = kotlin_kotlin.$_$.c1;
+  var createFailure = kotlin_kotlin.$_$.l9;
+  var _Result___get_value__impl__bjfvqg = kotlin_kotlin.$_$.e1;
+  var _Result___get_isFailure__impl__jpiriv = kotlin_kotlin.$_$.d1;
+  var mapOf = kotlin_kotlin.$_$.s4;
   var Default_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_json.$_$.a;
   var get_jsonObject = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_json.$_$.c;
-  var getValue = kotlin_kotlin.$_$.f4;
+  var getValue = kotlin_kotlin.$_$.g4;
   var get_jsonPrimitive = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_json.$_$.d;
-  var Exception = kotlin_kotlin.$_$.t8;
-  var LinkedHashMapSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.t1;
-  var emptyMap = kotlin_kotlin.$_$.d4;
-  var toString_0 = kotlin_kotlin.$_$.r9;
-  var listOf = kotlin_kotlin.$_$.p4;
-  var StringBuilder_init_$Create$ = kotlin_kotlin.$_$.o;
-  var charSequenceGet = kotlin_kotlin.$_$.o5;
-  var isLetterOrDigit = kotlin_kotlin.$_$.r7;
-  var contains = kotlin_kotlin.$_$.n7;
-  var toList = kotlin_kotlin.$_$.b5;
+  var Exception = kotlin_kotlin.$_$.w8;
+  var LinkedHashMapSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.v1;
+  var emptyMap = kotlin_kotlin.$_$.e4;
+  var toString_0 = kotlin_kotlin.$_$.u9;
+  var listOf = kotlin_kotlin.$_$.q4;
+  var StringBuilder_init_$Create$ = kotlin_kotlin.$_$.p;
+  var charSequenceGet = kotlin_kotlin.$_$.r5;
+  var isLetterOrDigit = kotlin_kotlin.$_$.u7;
+  var contains = kotlin_kotlin.$_$.q7;
+  var toList = kotlin_kotlin.$_$.d5;
+  var SealedClassSerializer_init_$Create$ = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.a;
+  var LongSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.p;
+  var Long = kotlin_kotlin.$_$.y8;
   //endregion
   //region block: pre-declaration
   initMetadataForObject(CramagotchiEngine, 'CramagotchiEngine');
@@ -141,6 +144,38 @@
   initMetadataForClass(PlayerSnapshot, 'PlayerSnapshot', VOID, VOID, VOID, VOID, VOID, {0: $serializer_getInstance_6});
   initMetadataForObject(SnapshotBuilder, 'SnapshotBuilder');
   initMetadataForObject(SnapshotPushPolicy, 'SnapshotPushPolicy');
+  initMetadataForCompanion(Companion_7);
+  initMetadataForObject($serializer_7, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(SyncEnvelope, 'SyncEnvelope', VOID, VOID, VOID, VOID, VOID, {0: $serializer_getInstance_7});
+  initMetadataForCompanion(Companion_8);
+  initMetadataForObject($serializer_8, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(SyncAck, 'SyncAck', VOID, VOID, VOID, VOID, VOID, {0: $serializer_getInstance_8});
+  initMetadataForCompanion(Companion_9);
+  initMetadataForInterface(SyncEvent, 'SyncEvent', VOID, VOID, VOID, VOID, VOID, {0: Companion_getInstance_9});
+  initMetadataForCompanion(Companion_10);
+  initMetadataForObject($serializer_9, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(TaskAdded, 'TaskAdded', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_9});
+  initMetadataForCompanion(Companion_11);
+  initMetadataForObject($serializer_10, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(TaskCompleted, 'TaskCompleted', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_10});
+  initMetadataForCompanion(Companion_12);
+  initMetadataForObject($serializer_11, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(TaskEdited, 'TaskEdited', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_11});
+  initMetadataForCompanion(Companion_13);
+  initMetadataForObject($serializer_12, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(TaskDeleted, 'TaskDeleted', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_12});
+  initMetadataForCompanion(Companion_14);
+  initMetadataForObject($serializer_13, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(ExamAdded, 'ExamAdded', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_13});
+  initMetadataForCompanion(Companion_15);
+  initMetadataForObject($serializer_14, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(ExamEdited, 'ExamEdited', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_14});
+  initMetadataForCompanion(Companion_16);
+  initMetadataForObject($serializer_15, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(ExamDeleted, 'ExamDeleted', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_15});
+  initMetadataForCompanion(Companion_17);
+  initMetadataForObject($serializer_16, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(MonsterRenamed, 'MonsterRenamed', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_16});
   //endregion
   function nextId($this, state) {
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -174,9 +209,9 @@
     var this_0 = state.exams;
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator = this_0.f();
-    while (tmp0_iterator.g()) {
-      var element = tmp0_iterator.h();
+    var tmp0_iterator = this_0.i();
+    while (tmp0_iterator.j()) {
+      var element = tmp0_iterator.k();
       // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nextExamId.<anonymous>' call
       var tmp0_safe_receiver = toIntOrNull(removePrefix(element.id, 'exam-'));
@@ -230,9 +265,9 @@
         tmp$ret$0 = false;
         break $l$block_0;
       }
-      var tmp0_iterator = this_0.f();
-      while (tmp0_iterator.g()) {
-        var element = tmp0_iterator.h();
+      var tmp0_iterator = this_0.i();
+      while (tmp0_iterator.j()) {
+        var element = tmp0_iterator.k();
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.graduateIfNeeded.<anonymous>' call
         if (element.speciesId === entry.speciesId && element.hue === entry.hue && element.collectedAt === entry.collectedAt) {
           tmp$ret$0 = true;
@@ -248,11 +283,11 @@
     var tmp3_status = MonsterStatus_IDLE_getInstance();
     var tmp4_hue = hueFrom($this, (hueRng + 0.618034) % 1.0);
     var tmp6_monster = tmp1_$this.copy(VOID, 0, tmp2_stage, tmp3_status, now, null, null, tmp4_hue, null);
-    return state.copy(VOID, tmp6_monster, VOID, VOID, tmp5_collection);
+    return state.copy(VOID, VOID, tmp6_monster, VOID, VOID, tmp5_collection);
   }
   function isoDaysFromCivil($this, iso) {
     var parts = split(iso, charArrayOf([_Char___init__impl__6a9atx(45)]));
-    if (!(parts.i() === 3))
+    if (!(parts.l() === 3))
       return null;
     var tmp0_elvis_lhs = toIntOrNull(parts.n(0));
     var tmp;
@@ -299,26 +334,26 @@
     return era * 146097 + doe - 719468;
   }
   function CramagotchiEngine() {
-    this.g18_1 = 'task-';
-    this.h18_1 = 'exam-';
-    this.i18_1 = 0.618034;
-    this.j18_1 = 0.414213;
+    this.p18_1 = 'task-';
+    this.q18_1 = 'exam-';
+    this.r18_1 = 0.618034;
+    this.s18_1 = 0.414213;
     this.BASE_FINISH_XP = 25;
-    this.k18_1 = 8.64E7;
-    this.l18_1 = 3000.0;
-    this.m18_1 = 303000.0;
-    this.n18_1 = 1203000.0;
+    this.t18_1 = 8.64E7;
+    this.u18_1 = 3000.0;
+    this.v18_1 = 303000.0;
+    this.w18_1 = 1203000.0;
   }
-  protoOf(CramagotchiEngine).o18 = function (monsterName, now, seedHueRng) {
+  protoOf(CramagotchiEngine).x18 = function (monsterName, now, seedHueRng) {
     // Inline function 'kotlin.emptyArray' call
     var tmp$ret$0 = [];
-    return new AppState(tmp$ret$0, new MonsterState(monsterName, 0, EvolutionStage_EGG_getInstance(), MonsterStatus_IDLE_getInstance(), now, VOID, VOID, hueFrom(this, seedHueRng)), VOID, VOID, emptyList());
+    return new AppState(VOID, tmp$ret$0, new MonsterState(monsterName, 0, EvolutionStage_EGG_getInstance(), MonsterStatus_IDLE_getInstance(), now, VOID, VOID, hueFrom(this, seedHueRng)), VOID, VOID, emptyList());
   };
   protoOf(CramagotchiEngine).createInitialState = function (monsterName, now, seedHueRng, $super) {
     seedHueRng = seedHueRng === VOID ? 0.5 : seedHueRng;
-    return this.o18(monsterName, now, seedHueRng);
+    return this.x18(monsterName, now, seedHueRng);
   };
-  protoOf(CramagotchiEngine).p18 = function (state, title, weight, now, subjectTag, estimatedMinutes) {
+  protoOf(CramagotchiEngine).y18 = function (state, title, weight, now, subjectTag, estimatedMinutes) {
     var tmp = nextId(this, state);
     var tmp_0;
     if (estimatedMinutes == null) {
@@ -344,14 +379,14 @@
     // Inline function 'kotlin.js.asDynamic' call
     var tmp$ret$5 = [newTask];
     var tmp$ret$6 = tmp$ret$2.concat(tmp$ret$5);
-    return state.copy(tmp$ret$6);
+    return state.copy(VOID, tmp$ret$6);
   };
   protoOf(CramagotchiEngine).addTask = function (state, title, weight, now, subjectTag, estimatedMinutes, $super) {
     subjectTag = subjectTag === VOID ? null : subjectTag;
     estimatedMinutes = estimatedMinutes === VOID ? null : estimatedMinutes;
-    return this.p18(state, title, weight, now, subjectTag, estimatedMinutes);
+    return this.y18(state, title, weight, now, subjectTag, estimatedMinutes);
   };
-  protoOf(CramagotchiEngine).q18 = function (state, taskId, title, weight, subjectTag, estimatedMinutes) {
+  protoOf(CramagotchiEngine).z18 = function (state, taskId, title, weight, subjectTag, estimatedMinutes) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.indexOfFirst' call
@@ -436,14 +471,14 @@
     // Inline function 'kotlin.js.asDynamic' call
     var updatedTasks = state.tasks.slice();
     updatedTasks[taskIndex] = task.copy(VOID, trimmedTitle, cleanTag, weight, VOID, VOID, VOID, safeEstimate);
-    return state.copy(updatedTasks);
+    return state.copy(VOID, updatedTasks);
   };
   protoOf(CramagotchiEngine).updateTask = function (state, taskId, title, weight, subjectTag, estimatedMinutes, $super) {
     subjectTag = subjectTag === VOID ? null : subjectTag;
     estimatedMinutes = estimatedMinutes === VOID ? null : estimatedMinutes;
-    return this.q18(state, taskId, title, weight, subjectTag, estimatedMinutes);
+    return this.z18(state, taskId, title, weight, subjectTag, estimatedMinutes);
   };
-  protoOf(CramagotchiEngine).r18 = function (state, taskId, now, actualMinutes, rng, hueRng) {
+  protoOf(CramagotchiEngine).a19 = function (state, taskId, now, actualMinutes, rng, hueRng) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.indexOfFirst' call
@@ -487,20 +522,52 @@
     }
     var accuracyBonus = tmp;
     var awardedXp = roundToInt(task.weight.xpValue * variation * accuracyBonus);
-    // Inline function 'kotlin.collections.copyOf' call
-    // Inline function 'kotlin.js.asDynamic' call
-    var updatedTasks = state.tasks.slice();
-    updatedTasks[taskIndex] = task.copy(VOID, VOID, VOID, VOID, true, VOID, now, VOID, awardedXp);
-    var newXp = state.monster.xp + awardedXp | 0;
-    var newStage = this.calculateEvolution(newXp);
-    var next = state.copy(updatedTasks, feedMonster(this, state.monster, newXp, newStage, now, task.weight.equals(TaskWeight_SNACK_getInstance()) ? 303000.0 : 1203000.0));
-    return graduateIfNeeded(this, next, now, hueRng);
+    return this.completeTaskWithXp(state, taskId, awardedXp, now, hueRng);
   };
   protoOf(CramagotchiEngine).completeTask = function (state, taskId, now, actualMinutes, rng, hueRng, $super) {
     actualMinutes = actualMinutes === VOID ? null : actualMinutes;
     rng = rng === VOID ? 0.5 : rng;
     hueRng = hueRng === VOID ? 0.5 : hueRng;
-    return this.r18(state, taskId, now, actualMinutes, rng, hueRng);
+    return this.a19(state, taskId, now, actualMinutes, rng, hueRng);
+  };
+  protoOf(CramagotchiEngine).d19 = function (state, taskId, awardedXp, completedAt, hueRng) {
+    var tmp$ret$1;
+    $l$block: {
+      // Inline function 'kotlin.collections.indexOfFirst' call
+      var this_0 = state.tasks;
+      var inductionVariable = 0;
+      var last = this_0.length - 1 | 0;
+      if (inductionVariable <= last)
+        do {
+          var index = inductionVariable;
+          inductionVariable = inductionVariable + 1 | 0;
+          // Inline function 'com.cramagotchi.engine.CramagotchiEngine.completeTaskWithXp.<anonymous>' call
+          if (this_0[index].id === taskId) {
+            tmp$ret$1 = index;
+            break $l$block;
+          }
+        }
+         while (inductionVariable <= last);
+      tmp$ret$1 = -1;
+    }
+    var taskIndex = tmp$ret$1;
+    if (taskIndex === -1)
+      return state;
+    var task = state.tasks[taskIndex];
+    if (task.completed)
+      return state;
+    // Inline function 'kotlin.collections.copyOf' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var updatedTasks = state.tasks.slice();
+    updatedTasks[taskIndex] = task.copy(VOID, VOID, VOID, VOID, true, VOID, completedAt, VOID, awardedXp);
+    var newXp = state.monster.xp + awardedXp | 0;
+    var newStage = this.calculateEvolution(newXp);
+    var next = state.copy(VOID, updatedTasks, feedMonster(this, state.monster, newXp, newStage, completedAt, task.weight.equals(TaskWeight_SNACK_getInstance()) ? 303000.0 : 1203000.0));
+    return graduateIfNeeded(this, next, completedAt, hueRng);
+  };
+  protoOf(CramagotchiEngine).completeTaskWithXp = function (state, taskId, awardedXp, completedAt, hueRng, $super) {
+    hueRng = hueRng === VOID ? 0.5 : hueRng;
+    return this.d19(state, taskId, awardedXp, completedAt, hueRng);
   };
   protoOf(CramagotchiEngine).deleteTask = function (state, taskId) {
     // Inline function 'kotlin.collections.toTypedArray' call
@@ -519,7 +586,7 @@
       }
     }
     var tmp$ret$3 = copyToArray(destination);
-    return state.copy(tmp$ret$3);
+    return state.copy(VOID, tmp$ret$3);
   };
   protoOf(CramagotchiEngine).evaluateTime = function (state, now) {
     var monster = state.monster;
@@ -548,7 +615,7 @@
     var liveEatingUntil = newStatus.equals(MonsterStatus_EATING_getInstance()) ? newEatingUntil : null;
     var liveSleepUntil = newStatus.equals(MonsterStatus_SLEEPING_getInstance()) ? newSleepUntil : null;
     var liveSleepBlockMs = newStatus.equals(MonsterStatus_SLEEPING_getInstance()) ? monster.sleepBlockMs : null;
-    return state.copy(VOID, monster.copy(VOID, VOID, VOID, newStatus, VOID, liveEatingUntil, liveSleepUntil, VOID, liveSleepBlockMs));
+    return state.copy(VOID, VOID, monster.copy(VOID, VOID, VOID, newStatus, VOID, liveEatingUntil, liveSleepUntil, VOID, liveSleepBlockMs));
   };
   protoOf(CramagotchiEngine).calculateEvolution = function (xp) {
     return xp >= 300 ? EvolutionStage_GRADUATED_BEAST_getInstance() : xp >= 150 ? EvolutionStage_SCHOLAR_getInstance() : xp >= 50 ? EvolutionStage_HATCHLING_getInstance() : EvolutionStage_EGG_getInstance();
@@ -583,9 +650,9 @@
     var this_0 = state.exams;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
-    var tmp0_iterator = this_0.f();
-    while (tmp0_iterator.g()) {
-      var item = tmp0_iterator.h();
+    var tmp0_iterator = this_0.i();
+    while (tmp0_iterator.j()) {
+      var item = tmp0_iterator.k();
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nearestExamDays.<anonymous>' call
       var tmp$ret$1 = item.dateIso;
       destination.d(tmp$ret$1);
@@ -596,9 +663,9 @@
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_0 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator_0 = dates.f();
-    while (tmp0_iterator_0.g()) {
-      var element = tmp0_iterator_0.h();
+    var tmp0_iterator_0 = dates.i();
+    while (tmp0_iterator_0.j()) {
+      var element = tmp0_iterator_0.k();
       // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nearestExamDays.<anonymous>' call
       var tmp0_safe_receiver = isoDaysFromCivil(CramagotchiEngine_instance, element);
@@ -622,9 +689,9 @@
     }
     // Inline function 'kotlin.collections.filterTo' call
     var destination_1 = ArrayList_init_$Create$();
-    var tmp0_iterator_1 = destination_0.f();
-    while (tmp0_iterator_1.g()) {
-      var element_0 = tmp0_iterator_1.h();
+    var tmp0_iterator_1 = destination_0.i();
+    while (tmp0_iterator_1.j()) {
+      var element_0 = tmp0_iterator_1.k();
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nearestExamDays.<anonymous>' call
       if (element_0 >= 0) {
         destination_1.d(element_0);
@@ -644,9 +711,9 @@
       var this_0 = state.exams;
       var destination = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.forEach' call
-      var tmp0_iterator = this_0.f();
-      while (tmp0_iterator.g()) {
-        var element = tmp0_iterator.h();
+      var tmp0_iterator = this_0.i();
+      while (tmp0_iterator.j()) {
+        var element = tmp0_iterator.k();
         // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nearestUpcomingExam.<anonymous>' call
         var tmp0_safe_receiver = isoDaysFromCivil(CramagotchiEngine_instance, element.dateIso);
@@ -694,13 +761,13 @@
           destination.d(tmp0_safe_receiver_0);
         }
       }
-      var iterator = destination.f();
-      if (!iterator.g()) {
+      var iterator = destination.i();
+      if (!iterator.j()) {
         tmp$ret$11 = null;
         break $l$block_0;
       }
-      var minElem = iterator.h();
-      if (!iterator.g()) {
+      var minElem = iterator.k();
+      if (!iterator.j()) {
         tmp$ret$11 = minElem;
         break $l$block_0;
       }
@@ -708,7 +775,7 @@
       var days = minElem.zb();
       var minValue = days;
       do {
-        var e = iterator.h();
+        var e = iterator.k();
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.nearestUpcomingExam.<anonymous>' call
         var days_0 = e.zb();
         var v = days_0;
@@ -717,13 +784,13 @@
           minValue = v;
         }
       }
-       while (iterator.g());
+       while (iterator.j());
       tmp$ret$11 = minElem;
     }
     var tmp0_safe_receiver_1 = tmp$ret$11;
     return tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.wb_1;
   };
-  protoOf(CramagotchiEngine).u18 = function (state, subjectTag, dateIso, now, kind, timeIso) {
+  protoOf(CramagotchiEngine).e19 = function (state, subjectTag, dateIso, now, kind, timeIso) {
     var tmp = nextExamId(this, state);
     var tmp_0;
     if (subjectTag == null) {
@@ -775,36 +842,36 @@
       tmp_5 = tmp_6;
     }
     var exam = new Exam(tmp, tmp_3, dateIso, tmp_5, kind);
-    return state.copy(VOID, VOID, VOID, plus(state.exams, exam));
+    return state.copy(VOID, VOID, VOID, VOID, plus(state.exams, exam));
   };
   protoOf(CramagotchiEngine).addExam = function (state, subjectTag, dateIso, now, kind, timeIso, $super) {
     kind = kind === VOID ? ExamKind_DEADLINE_getInstance() : kind;
     timeIso = timeIso === VOID ? null : timeIso;
-    return this.u18(state, subjectTag, dateIso, now, kind, timeIso);
+    return this.e19(state, subjectTag, dateIso, now, kind, timeIso);
   };
   protoOf(CramagotchiEngine).removeExam = function (state, examId) {
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var this_0 = state.exams;
     var destination = ArrayList_init_$Create$();
-    var tmp0_iterator = this_0.f();
-    while (tmp0_iterator.g()) {
-      var element = tmp0_iterator.h();
+    var tmp0_iterator = this_0.i();
+    while (tmp0_iterator.j()) {
+      var element = tmp0_iterator.k();
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.removeExam.<anonymous>' call
       if (!(element.id === examId)) {
         destination.d(element);
       }
     }
-    return state.copy(VOID, VOID, VOID, destination);
+    return state.copy(VOID, VOID, VOID, VOID, destination);
   };
-  protoOf(CramagotchiEngine).v18 = function (state, examId, subjectTag, dateIso, kind, timeIso) {
+  protoOf(CramagotchiEngine).f19 = function (state, examId, subjectTag, dateIso, kind, timeIso) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.indexOfFirst' call
       var index = 0;
-      var tmp0_iterator = state.exams.f();
-      while (tmp0_iterator.g()) {
-        var item = tmp0_iterator.h();
+      var tmp0_iterator = state.exams.i();
+      while (tmp0_iterator.j()) {
+        var item = tmp0_iterator.k();
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.updateExam.<anonymous>' call
         if (item.id === examId) {
           tmp$ret$1 = index;
@@ -869,27 +936,27 @@
       tmp_5 = tmp_6;
     }
     updated.u4(index_0, tmp.copy(VOID, tmp_3, dateIso, tmp_5, kind));
-    return state.copy(VOID, VOID, VOID, updated);
+    return state.copy(VOID, VOID, VOID, VOID, updated);
   };
   protoOf(CramagotchiEngine).updateExam = function (state, examId, subjectTag, dateIso, kind, timeIso, $super) {
     kind = kind === VOID ? ExamKind_DEADLINE_getInstance() : kind;
     timeIso = timeIso === VOID ? null : timeIso;
-    return this.v18(state, examId, subjectTag, dateIso, kind, timeIso);
+    return this.f19(state, examId, subjectTag, dateIso, kind, timeIso);
   };
-  protoOf(CramagotchiEngine).w18 = function () {
+  protoOf(CramagotchiEngine).g19 = function () {
     return this.BASE_FINISH_XP;
   };
   protoOf(CramagotchiEngine).earlyFinishXp = function (daysRemaining) {
     var bonus = daysRemaining <= 0 ? 0 : daysRemaining <= 2 ? 10 : daysRemaining <= 6 ? 20 : 35;
     return 25 + bonus | 0;
   };
-  protoOf(CramagotchiEngine).x18 = function (state, examId, now, hueRng) {
+  protoOf(CramagotchiEngine).h19 = function (state, examId, now, hueRng) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = state.exams.f();
-      while (tmp0_iterator.g()) {
-        var element = tmp0_iterator.h();
+      var tmp0_iterator = state.exams.i();
+      while (tmp0_iterator.j()) {
+        var element = tmp0_iterator.k();
         // Inline function 'com.cramagotchi.engine.CramagotchiEngine.finishExam.<anonymous>' call
         if (element.id === examId) {
           tmp$ret$1 = element;
@@ -929,42 +996,42 @@
     // Inline function 'kotlin.collections.filterTo' call
     var this_0 = state.exams;
     var destination = ArrayList_init_$Create$();
-    var tmp0_iterator_0 = this_0.f();
-    while (tmp0_iterator_0.g()) {
-      var element_0 = tmp0_iterator_0.h();
+    var tmp0_iterator_0 = this_0.i();
+    while (tmp0_iterator_0.j()) {
+      var element_0 = tmp0_iterator_0.k();
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.finishExam.<anonymous>' call
       if (!(element_0.id === examId)) {
         destination.d(element_0);
       }
     }
     var tmp4_monster = feedMonster$default(this, state.monster, newXp, newStage, now);
-    var next = state.copy(VOID, tmp4_monster, VOID, destination);
+    var next = state.copy(VOID, VOID, tmp4_monster, VOID, destination);
     return graduateIfNeeded(this, next, now, hueRng);
   };
   protoOf(CramagotchiEngine).finishExam = function (state, examId, now, hueRng, $super) {
     hueRng = hueRng === VOID ? 0.5 : hueRng;
-    return this.x18(state, examId, now, hueRng);
+    return this.h19(state, examId, now, hueRng);
   };
-  protoOf(CramagotchiEngine).y18 = function (state, now, hueRng) {
+  protoOf(CramagotchiEngine).i19 = function (state, now, hueRng) {
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var this_0 = state.collection;
     var destination = ArrayList_init_$Create$();
-    var tmp0_iterator = this_0.f();
-    while (tmp0_iterator.g()) {
-      var element = tmp0_iterator.h();
+    var tmp0_iterator = this_0.i();
+    while (tmp0_iterator.j()) {
+      var element = tmp0_iterator.k();
       // Inline function 'com.cramagotchi.engine.CramagotchiEngine.reconcileCollection.<anonymous>' call
       if (element.speciesId === 'GRADUATED_BEAST') {
         destination.d(element);
       }
     }
-    var filtered = state.copy(VOID, VOID, VOID, VOID, destination);
-    var tinted = filtered.monster.hue == null ? filtered.copy(VOID, filtered.monster.copy(VOID, VOID, VOID, VOID, VOID, VOID, VOID, hueFrom(this, hueRng))) : filtered;
+    var filtered = state.copy(VOID, VOID, VOID, VOID, VOID, destination);
+    var tinted = filtered.monster.hue == null ? filtered.copy(VOID, VOID, filtered.monster.copy(VOID, VOID, VOID, VOID, VOID, VOID, VOID, hueFrom(this, hueRng))) : filtered;
     return graduateIfNeeded(this, tinted, now, hueRng);
   };
   protoOf(CramagotchiEngine).reconcileCollection = function (state, now, hueRng, $super) {
     hueRng = hueRng === VOID ? 0.5 : hueRng;
-    return this.y18(state, now, hueRng);
+    return this.i19(state, now, hueRng);
   };
   var CramagotchiEngine_instance;
   function CramagotchiEngine_getInstance() {
@@ -999,7 +1066,7 @@
     Enum.call(this, name, ordinal);
     this.xpValue = xpValue;
   }
-  protoOf(TaskWeight).z18 = function () {
+  protoOf(TaskWeight).j19 = function () {
     return this.xpValue;
   };
   var MonsterStatus_IDLE_instance;
@@ -1076,10 +1143,10 @@
     this.level = level;
     this.minXp = minXp;
   }
-  protoOf(EvolutionStage).e19 = function () {
+  protoOf(EvolutionStage).o19 = function () {
     return this.level;
   };
-  protoOf(EvolutionStage).f19 = function () {
+  protoOf(EvolutionStage).p19 = function () {
     return this.minXp;
   };
   var ExamKind_DEADLINE_instance;
@@ -1116,9 +1183,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.i19_1 = [null, null, null, createSimpleEnumSerializer('com.cramagotchi.model.TaskWeight', values()), null, null, null, null, null];
+    tmp.s19_1 = [null, null, null, createSimpleEnumSerializer('com.cramagotchi.model.TaskWeight', values()), null, null, null, null, null, null];
   }
-  protoOf(Companion).j19 = function () {
+  protoOf(Companion).t19 = function () {
     return $serializer_getInstance();
   };
   var Companion_instance_0;
@@ -1129,48 +1196,52 @@
   }
   function $serializer() {
     $serializer_instance = this;
-    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.StudyTask', this, 9);
-    tmp0_serialDesc.vo('id', false);
-    tmp0_serialDesc.vo('title', false);
-    tmp0_serialDesc.vo('subjectTag', true);
-    tmp0_serialDesc.vo('weight', false);
-    tmp0_serialDesc.vo('completed', true);
-    tmp0_serialDesc.vo('createdAt', false);
-    tmp0_serialDesc.vo('completedAt', true);
-    tmp0_serialDesc.vo('estimatedMinutes', true);
-    tmp0_serialDesc.vo('awardedXp', true);
-    this.k19_1 = tmp0_serialDesc;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.StudyTask', this, 10);
+    tmp0_serialDesc.fp('id', false);
+    tmp0_serialDesc.fp('title', false);
+    tmp0_serialDesc.fp('subjectTag', true);
+    tmp0_serialDesc.fp('weight', false);
+    tmp0_serialDesc.fp('completed', true);
+    tmp0_serialDesc.fp('createdAt', false);
+    tmp0_serialDesc.fp('completedAt', true);
+    tmp0_serialDesc.fp('estimatedMinutes', true);
+    tmp0_serialDesc.fp('awardedXp', true);
+    tmp0_serialDesc.fp('editedAt', true);
+    this.u19_1 = tmp0_serialDesc;
   }
-  protoOf($serializer).l19 = function (encoder, value) {
-    var tmp0_desc = this.k19_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance().i19_1;
-    tmp1_output.vj(tmp0_desc, 0, value.id);
-    tmp1_output.vj(tmp0_desc, 1, value.title);
-    if (tmp1_output.dk(tmp0_desc, 2) ? true : !(value.subjectTag == null)) {
-      tmp1_output.zj(tmp0_desc, 2, StringSerializer_getInstance(), value.subjectTag);
+  protoOf($serializer).v19 = function (encoder, value) {
+    var tmp0_desc = this.u19_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance().s19_1;
+    tmp1_output.fk(tmp0_desc, 0, value.id);
+    tmp1_output.fk(tmp0_desc, 1, value.title);
+    if (tmp1_output.nk(tmp0_desc, 2) ? true : !(value.subjectTag == null)) {
+      tmp1_output.jk(tmp0_desc, 2, StringSerializer_getInstance(), value.subjectTag);
     }
-    tmp1_output.xj(tmp0_desc, 3, tmp2_cached[3], value.weight);
-    if (tmp1_output.dk(tmp0_desc, 4) ? true : !(value.completed === false)) {
-      tmp1_output.nj(tmp0_desc, 4, value.completed);
+    tmp1_output.hk(tmp0_desc, 3, tmp2_cached[3], value.weight);
+    if (tmp1_output.nk(tmp0_desc, 4) ? true : !(value.completed === false)) {
+      tmp1_output.xj(tmp0_desc, 4, value.completed);
     }
-    tmp1_output.tj(tmp0_desc, 5, value.createdAt);
-    if (tmp1_output.dk(tmp0_desc, 6) ? true : !(value.completedAt == null)) {
-      tmp1_output.zj(tmp0_desc, 6, DoubleSerializer_getInstance(), value.completedAt);
+    tmp1_output.dk(tmp0_desc, 5, value.createdAt);
+    if (tmp1_output.nk(tmp0_desc, 6) ? true : !(value.completedAt == null)) {
+      tmp1_output.jk(tmp0_desc, 6, DoubleSerializer_getInstance(), value.completedAt);
     }
-    if (tmp1_output.dk(tmp0_desc, 7) ? true : !(value.estimatedMinutes == null)) {
-      tmp1_output.zj(tmp0_desc, 7, DoubleSerializer_getInstance(), value.estimatedMinutes);
+    if (tmp1_output.nk(tmp0_desc, 7) ? true : !(value.estimatedMinutes == null)) {
+      tmp1_output.jk(tmp0_desc, 7, DoubleSerializer_getInstance(), value.estimatedMinutes);
     }
-    if (tmp1_output.dk(tmp0_desc, 8) ? true : !(value.awardedXp == null)) {
-      tmp1_output.zj(tmp0_desc, 8, IntSerializer_getInstance(), value.awardedXp);
+    if (tmp1_output.nk(tmp0_desc, 8) ? true : !(value.awardedXp == null)) {
+      tmp1_output.jk(tmp0_desc, 8, IntSerializer_getInstance(), value.awardedXp);
     }
-    tmp1_output.hi(tmp0_desc);
+    if (tmp1_output.nk(tmp0_desc, 9) ? true : !(value.editedAt == null)) {
+      tmp1_output.jk(tmp0_desc, 9, DoubleSerializer_getInstance(), value.editedAt);
+    }
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer).rf = function (encoder, value) {
-    return this.l19(encoder, value instanceof StudyTask ? value : THROW_CCE());
+    return this.v19(encoder, value instanceof StudyTask ? value : THROW_CCE());
   };
   protoOf($serializer).sf = function (decoder) {
-    var tmp0_desc = this.k19_1;
+    var tmp0_desc = this.u19_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -1183,86 +1254,93 @@
     var tmp10_local6 = null;
     var tmp11_local7 = null;
     var tmp12_local8 = null;
-    var tmp13_input = decoder.gi(tmp0_desc);
-    var tmp14_cached = Companion_getInstance().i19_1;
-    if (tmp13_input.wi()) {
-      tmp4_local0 = tmp13_input.qi(tmp0_desc, 0);
+    var tmp13_local9 = null;
+    var tmp14_input = decoder.qi(tmp0_desc);
+    var tmp15_cached = Companion_getInstance().s19_1;
+    if (tmp14_input.gj()) {
+      tmp4_local0 = tmp14_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp13_input.qi(tmp0_desc, 1);
+      tmp5_local1 = tmp14_input.aj(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp13_input.ui(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
+      tmp6_local2 = tmp14_input.ej(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp13_input.si(tmp0_desc, 3, tmp14_cached[3], tmp7_local3);
+      tmp7_local3 = tmp14_input.cj(tmp0_desc, 3, tmp15_cached[3], tmp7_local3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
-      tmp8_local4 = tmp13_input.ii(tmp0_desc, 4);
+      tmp8_local4 = tmp14_input.si(tmp0_desc, 4);
       tmp3_bitMask0 = tmp3_bitMask0 | 16;
-      tmp9_local5 = tmp13_input.oi(tmp0_desc, 5);
+      tmp9_local5 = tmp14_input.yi(tmp0_desc, 5);
       tmp3_bitMask0 = tmp3_bitMask0 | 32;
-      tmp10_local6 = tmp13_input.ui(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
+      tmp10_local6 = tmp14_input.ej(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
       tmp3_bitMask0 = tmp3_bitMask0 | 64;
-      tmp11_local7 = tmp13_input.ui(tmp0_desc, 7, DoubleSerializer_getInstance(), tmp11_local7);
+      tmp11_local7 = tmp14_input.ej(tmp0_desc, 7, DoubleSerializer_getInstance(), tmp11_local7);
       tmp3_bitMask0 = tmp3_bitMask0 | 128;
-      tmp12_local8 = tmp13_input.ui(tmp0_desc, 8, IntSerializer_getInstance(), tmp12_local8);
+      tmp12_local8 = tmp14_input.ej(tmp0_desc, 8, IntSerializer_getInstance(), tmp12_local8);
       tmp3_bitMask0 = tmp3_bitMask0 | 256;
+      tmp13_local9 = tmp14_input.ej(tmp0_desc, 9, DoubleSerializer_getInstance(), tmp13_local9);
+      tmp3_bitMask0 = tmp3_bitMask0 | 512;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp13_input.xi(tmp0_desc);
+        tmp2_index = tmp14_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp13_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp14_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp13_input.qi(tmp0_desc, 1);
+            tmp5_local1 = tmp14_input.aj(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp13_input.ui(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
+            tmp6_local2 = tmp14_input.ej(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp13_input.si(tmp0_desc, 3, tmp14_cached[3], tmp7_local3);
+            tmp7_local3 = tmp14_input.cj(tmp0_desc, 3, tmp15_cached[3], tmp7_local3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           case 4:
-            tmp8_local4 = tmp13_input.ii(tmp0_desc, 4);
+            tmp8_local4 = tmp14_input.si(tmp0_desc, 4);
             tmp3_bitMask0 = tmp3_bitMask0 | 16;
             break;
           case 5:
-            tmp9_local5 = tmp13_input.oi(tmp0_desc, 5);
+            tmp9_local5 = tmp14_input.yi(tmp0_desc, 5);
             tmp3_bitMask0 = tmp3_bitMask0 | 32;
             break;
           case 6:
-            tmp10_local6 = tmp13_input.ui(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
+            tmp10_local6 = tmp14_input.ej(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
             tmp3_bitMask0 = tmp3_bitMask0 | 64;
             break;
           case 7:
-            tmp11_local7 = tmp13_input.ui(tmp0_desc, 7, DoubleSerializer_getInstance(), tmp11_local7);
+            tmp11_local7 = tmp14_input.ej(tmp0_desc, 7, DoubleSerializer_getInstance(), tmp11_local7);
             tmp3_bitMask0 = tmp3_bitMask0 | 128;
             break;
           case 8:
-            tmp12_local8 = tmp13_input.ui(tmp0_desc, 8, IntSerializer_getInstance(), tmp12_local8);
+            tmp12_local8 = tmp14_input.ej(tmp0_desc, 8, IntSerializer_getInstance(), tmp12_local8);
             tmp3_bitMask0 = tmp3_bitMask0 | 256;
+            break;
+          case 9:
+            tmp13_local9 = tmp14_input.ej(tmp0_desc, 9, DoubleSerializer_getInstance(), tmp13_local9);
+            tmp3_bitMask0 = tmp3_bitMask0 | 512;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp13_input.hi(tmp0_desc);
-    return StudyTask_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, null);
+    tmp14_input.ri(tmp0_desc);
+    return StudyTask_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, tmp13_local9, null);
   };
   protoOf($serializer).qf = function () {
-    return this.k19_1;
+    return this.u19_1;
   };
-  protoOf($serializer).kp = function () {
-    var tmp0_cached = Companion_getInstance().i19_1;
+  protoOf($serializer).up = function () {
+    var tmp0_cached = Companion_getInstance().s19_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    return [StringSerializer_getInstance(), StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), tmp0_cached[3], BooleanSerializer_getInstance(), DoubleSerializer_getInstance(), get_nullable(DoubleSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance()), get_nullable(IntSerializer_getInstance())];
+    return [StringSerializer_getInstance(), StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), tmp0_cached[3], BooleanSerializer_getInstance(), DoubleSerializer_getInstance(), get_nullable(DoubleSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance()), get_nullable(IntSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance())];
   };
   var $serializer_instance;
   function $serializer_getInstance() {
@@ -1270,9 +1348,9 @@
       new $serializer();
     return $serializer_instance;
   }
-  function StudyTask_init_$Init$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, serializationConstructorMarker, $this) {
+  function StudyTask_init_$Init$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt, serializationConstructorMarker, $this) {
     if (!(43 === (43 & seen0))) {
-      throwMissingFieldException(seen0, 43, $serializer_getInstance().k19_1);
+      throwMissingFieldException(seen0, 43, $serializer_getInstance().u19_1);
     }
     $this.id = id;
     $this.title = title;
@@ -1298,18 +1376,23 @@
       $this.awardedXp = null;
     else
       $this.awardedXp = awardedXp;
+    if (0 === (seen0 & 512))
+      $this.editedAt = null;
+    else
+      $this.editedAt = editedAt;
     return $this;
   }
-  function StudyTask_init_$Create$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, serializationConstructorMarker) {
-    return StudyTask_init_$Init$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, serializationConstructorMarker, objectCreate(protoOf(StudyTask)));
+  function StudyTask_init_$Create$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt, serializationConstructorMarker) {
+    return StudyTask_init_$Init$(seen0, id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt, serializationConstructorMarker, objectCreate(protoOf(StudyTask)));
   }
-  function StudyTask(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp) {
+  function StudyTask(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt) {
     Companion_getInstance();
     subjectTag = subjectTag === VOID ? null : subjectTag;
     completed = completed === VOID ? false : completed;
     completedAt = completedAt === VOID ? null : completedAt;
     estimatedMinutes = estimatedMinutes === VOID ? null : estimatedMinutes;
     awardedXp = awardedXp === VOID ? null : awardedXp;
+    editedAt = editedAt === VOID ? null : editedAt;
     this.id = id;
     this.title = title;
     this.subjectTag = subjectTag;
@@ -1319,33 +1402,37 @@
     this.completedAt = completedAt;
     this.estimatedMinutes = estimatedMinutes;
     this.awardedXp = awardedXp;
+    this.editedAt = editedAt;
   }
-  protoOf(StudyTask).m19 = function () {
+  protoOf(StudyTask).w19 = function () {
     return this.id;
   };
-  protoOf(StudyTask).n19 = function () {
+  protoOf(StudyTask).x19 = function () {
     return this.title;
   };
-  protoOf(StudyTask).o19 = function () {
+  protoOf(StudyTask).y19 = function () {
     return this.subjectTag;
   };
-  protoOf(StudyTask).p19 = function () {
+  protoOf(StudyTask).z19 = function () {
     return this.weight;
   };
-  protoOf(StudyTask).q19 = function () {
+  protoOf(StudyTask).a1a = function () {
     return this.completed;
   };
-  protoOf(StudyTask).r19 = function () {
+  protoOf(StudyTask).b1a = function () {
     return this.createdAt;
   };
-  protoOf(StudyTask).s19 = function () {
+  protoOf(StudyTask).c1a = function () {
     return this.completedAt;
   };
-  protoOf(StudyTask).t19 = function () {
+  protoOf(StudyTask).d1a = function () {
     return this.estimatedMinutes;
   };
-  protoOf(StudyTask).u19 = function () {
+  protoOf(StudyTask).e1a = function () {
     return this.awardedXp;
+  };
+  protoOf(StudyTask).f1a = function () {
+    return this.editedAt;
   };
   protoOf(StudyTask).yb = function () {
     return this.id;
@@ -1353,31 +1440,34 @@
   protoOf(StudyTask).zb = function () {
     return this.title;
   };
-  protoOf(StudyTask).v19 = function () {
+  protoOf(StudyTask).g1a = function () {
     return this.subjectTag;
   };
-  protoOf(StudyTask).w19 = function () {
+  protoOf(StudyTask).h1a = function () {
     return this.weight;
   };
-  protoOf(StudyTask).x19 = function () {
+  protoOf(StudyTask).i1a = function () {
     return this.completed;
   };
-  protoOf(StudyTask).y19 = function () {
+  protoOf(StudyTask).j1a = function () {
     return this.createdAt;
   };
-  protoOf(StudyTask).z19 = function () {
+  protoOf(StudyTask).k1a = function () {
     return this.completedAt;
   };
-  protoOf(StudyTask).a1a = function () {
+  protoOf(StudyTask).l1a = function () {
     return this.estimatedMinutes;
   };
-  protoOf(StudyTask).b1a = function () {
+  protoOf(StudyTask).m1a = function () {
     return this.awardedXp;
   };
-  protoOf(StudyTask).c1a = function (id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp) {
-    return new StudyTask(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp);
+  protoOf(StudyTask).n1a = function () {
+    return this.editedAt;
   };
-  protoOf(StudyTask).copy = function (id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, $super) {
+  protoOf(StudyTask).o1a = function (id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt) {
+    return new StudyTask(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt);
+  };
+  protoOf(StudyTask).copy = function (id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt, $super) {
     id = id === VOID ? this.id : id;
     title = title === VOID ? this.title : title;
     subjectTag = subjectTag === VOID ? this.subjectTag : subjectTag;
@@ -1387,10 +1477,11 @@
     completedAt = completedAt === VOID ? this.completedAt : completedAt;
     estimatedMinutes = estimatedMinutes === VOID ? this.estimatedMinutes : estimatedMinutes;
     awardedXp = awardedXp === VOID ? this.awardedXp : awardedXp;
-    return this.c1a(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp);
+    editedAt = editedAt === VOID ? this.editedAt : editedAt;
+    return this.o1a(id, title, subjectTag, weight, completed, createdAt, completedAt, estimatedMinutes, awardedXp, editedAt);
   };
   protoOf(StudyTask).toString = function () {
-    return 'StudyTask(id=' + this.id + ', title=' + this.title + ', subjectTag=' + this.subjectTag + ', weight=' + this.weight.toString() + ', completed=' + this.completed + ', createdAt=' + this.createdAt + ', completedAt=' + this.completedAt + ', estimatedMinutes=' + this.estimatedMinutes + ', awardedXp=' + this.awardedXp + ')';
+    return 'StudyTask(id=' + this.id + ', title=' + this.title + ', subjectTag=' + this.subjectTag + ', weight=' + this.weight.toString() + ', completed=' + this.completed + ', createdAt=' + this.createdAt + ', completedAt=' + this.completedAt + ', estimatedMinutes=' + this.estimatedMinutes + ', awardedXp=' + this.awardedXp + ', editedAt=' + this.editedAt + ')';
   };
   protoOf(StudyTask).hashCode = function () {
     var result = getStringHashCode(this.id);
@@ -1402,6 +1493,7 @@
     result = imul(result, 31) + (this.completedAt == null ? 0 : getNumberHashCode(this.completedAt)) | 0;
     result = imul(result, 31) + (this.estimatedMinutes == null ? 0 : getNumberHashCode(this.estimatedMinutes)) | 0;
     result = imul(result, 31) + (this.awardedXp == null ? 0 : this.awardedXp) | 0;
+    result = imul(result, 31) + (this.editedAt == null ? 0 : getNumberHashCode(this.editedAt)) | 0;
     return result;
   };
   protoOf(StudyTask).equals = function (other) {
@@ -1428,6 +1520,8 @@
       return false;
     if (!(this.awardedXp == tmp0_other_with_cast.awardedXp))
       return false;
+    if (!equals(this.editedAt, tmp0_other_with_cast.editedAt))
+      return false;
     return true;
   };
   function Companion_0() {
@@ -1436,9 +1530,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.d1a_1 = [null, null, null, null, createSimpleEnumSerializer('com.cramagotchi.model.ExamKind', values_2())];
+    tmp.p1a_1 = [null, null, null, null, createSimpleEnumSerializer('com.cramagotchi.model.ExamKind', values_2()), null];
   }
-  protoOf(Companion_0).j19 = function () {
+  protoOf(Companion_0).t19 = function () {
     return $serializer_getInstance_0();
   };
   var Companion_instance_1;
@@ -1449,36 +1543,40 @@
   }
   function $serializer_0() {
     $serializer_instance_0 = this;
-    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.Exam', this, 5);
-    tmp0_serialDesc.vo('id', false);
-    tmp0_serialDesc.vo('subjectTag', true);
-    tmp0_serialDesc.vo('dateIso', false);
-    tmp0_serialDesc.vo('timeIso', true);
-    tmp0_serialDesc.vo('kind', true);
-    this.e1a_1 = tmp0_serialDesc;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.Exam', this, 6);
+    tmp0_serialDesc.fp('id', false);
+    tmp0_serialDesc.fp('subjectTag', true);
+    tmp0_serialDesc.fp('dateIso', false);
+    tmp0_serialDesc.fp('timeIso', true);
+    tmp0_serialDesc.fp('kind', true);
+    tmp0_serialDesc.fp('editedAt', true);
+    this.q1a_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_0).f1a = function (encoder, value) {
-    var tmp0_desc = this.e1a_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance_0().d1a_1;
-    tmp1_output.vj(tmp0_desc, 0, value.id);
-    if (tmp1_output.dk(tmp0_desc, 1) ? true : !(value.subjectTag == null)) {
-      tmp1_output.zj(tmp0_desc, 1, StringSerializer_getInstance(), value.subjectTag);
+  protoOf($serializer_0).r1a = function (encoder, value) {
+    var tmp0_desc = this.q1a_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_0().p1a_1;
+    tmp1_output.fk(tmp0_desc, 0, value.id);
+    if (tmp1_output.nk(tmp0_desc, 1) ? true : !(value.subjectTag == null)) {
+      tmp1_output.jk(tmp0_desc, 1, StringSerializer_getInstance(), value.subjectTag);
     }
-    tmp1_output.vj(tmp0_desc, 2, value.dateIso);
-    if (tmp1_output.dk(tmp0_desc, 3) ? true : !(value.timeIso == null)) {
-      tmp1_output.zj(tmp0_desc, 3, StringSerializer_getInstance(), value.timeIso);
+    tmp1_output.fk(tmp0_desc, 2, value.dateIso);
+    if (tmp1_output.nk(tmp0_desc, 3) ? true : !(value.timeIso == null)) {
+      tmp1_output.jk(tmp0_desc, 3, StringSerializer_getInstance(), value.timeIso);
     }
-    if (tmp1_output.dk(tmp0_desc, 4) ? true : !value.kind.equals(ExamKind_DEADLINE_getInstance())) {
-      tmp1_output.xj(tmp0_desc, 4, tmp2_cached[4], value.kind);
+    if (tmp1_output.nk(tmp0_desc, 4) ? true : !value.kind.equals(ExamKind_DEADLINE_getInstance())) {
+      tmp1_output.hk(tmp0_desc, 4, tmp2_cached[4], value.kind);
     }
-    tmp1_output.hi(tmp0_desc);
+    if (tmp1_output.nk(tmp0_desc, 5) ? true : !(value.editedAt == null)) {
+      tmp1_output.jk(tmp0_desc, 5, DoubleSerializer_getInstance(), value.editedAt);
+    }
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_0).rf = function (encoder, value) {
-    return this.f1a(encoder, value instanceof Exam ? value : THROW_CCE());
+    return this.r1a(encoder, value instanceof Exam ? value : THROW_CCE());
   };
   protoOf($serializer_0).sf = function (decoder) {
-    var tmp0_desc = this.e1a_1;
+    var tmp0_desc = this.q1a_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -1487,62 +1585,69 @@
     var tmp6_local2 = null;
     var tmp7_local3 = null;
     var tmp8_local4 = null;
-    var tmp9_input = decoder.gi(tmp0_desc);
-    var tmp10_cached = Companion_getInstance_0().d1a_1;
-    if (tmp9_input.wi()) {
-      tmp4_local0 = tmp9_input.qi(tmp0_desc, 0);
+    var tmp9_local5 = null;
+    var tmp10_input = decoder.qi(tmp0_desc);
+    var tmp11_cached = Companion_getInstance_0().p1a_1;
+    if (tmp10_input.gj()) {
+      tmp4_local0 = tmp10_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp9_input.ui(tmp0_desc, 1, StringSerializer_getInstance(), tmp5_local1);
+      tmp5_local1 = tmp10_input.ej(tmp0_desc, 1, StringSerializer_getInstance(), tmp5_local1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp9_input.qi(tmp0_desc, 2);
+      tmp6_local2 = tmp10_input.aj(tmp0_desc, 2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp9_input.ui(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
+      tmp7_local3 = tmp10_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
-      tmp8_local4 = tmp9_input.si(tmp0_desc, 4, tmp10_cached[4], tmp8_local4);
+      tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
       tmp3_bitMask0 = tmp3_bitMask0 | 16;
+      tmp9_local5 = tmp10_input.ej(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
+      tmp3_bitMask0 = tmp3_bitMask0 | 32;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp9_input.xi(tmp0_desc);
+        tmp2_index = tmp10_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp9_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp10_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp9_input.ui(tmp0_desc, 1, StringSerializer_getInstance(), tmp5_local1);
+            tmp5_local1 = tmp10_input.ej(tmp0_desc, 1, StringSerializer_getInstance(), tmp5_local1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp9_input.qi(tmp0_desc, 2);
+            tmp6_local2 = tmp10_input.aj(tmp0_desc, 2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp9_input.ui(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
+            tmp7_local3 = tmp10_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           case 4:
-            tmp8_local4 = tmp9_input.si(tmp0_desc, 4, tmp10_cached[4], tmp8_local4);
+            tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
             tmp3_bitMask0 = tmp3_bitMask0 | 16;
+            break;
+          case 5:
+            tmp9_local5 = tmp10_input.ej(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
+            tmp3_bitMask0 = tmp3_bitMask0 | 32;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp9_input.hi(tmp0_desc);
-    return Exam_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, null);
+    tmp10_input.ri(tmp0_desc);
+    return Exam_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, null);
   };
   protoOf($serializer_0).qf = function () {
-    return this.e1a_1;
+    return this.q1a_1;
   };
-  protoOf($serializer_0).kp = function () {
-    var tmp0_cached = Companion_getInstance_0().d1a_1;
+  protoOf($serializer_0).up = function () {
+    var tmp0_cached = Companion_getInstance_0().p1a_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    return [StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), tmp0_cached[4]];
+    return [StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), StringSerializer_getInstance(), get_nullable(StringSerializer_getInstance()), tmp0_cached[4], get_nullable(DoubleSerializer_getInstance())];
   };
   var $serializer_instance_0;
   function $serializer_getInstance_0() {
@@ -1550,9 +1655,9 @@
       new $serializer_0();
     return $serializer_instance_0;
   }
-  function Exam_init_$Init$(seen0, id, subjectTag, dateIso, timeIso, kind, serializationConstructorMarker, $this) {
+  function Exam_init_$Init$(seen0, id, subjectTag, dateIso, timeIso, kind, editedAt, serializationConstructorMarker, $this) {
     if (!(5 === (5 & seen0))) {
-      throwMissingFieldException(seen0, 5, $serializer_getInstance_0().e1a_1);
+      throwMissingFieldException(seen0, 5, $serializer_getInstance_0().q1a_1);
     }
     $this.id = id;
     if (0 === (seen0 & 2))
@@ -1568,26 +1673,50 @@
       $this.kind = ExamKind_DEADLINE_getInstance();
     else
       $this.kind = kind;
+    if (0 === (seen0 & 32))
+      $this.editedAt = null;
+    else
+      $this.editedAt = editedAt;
     return $this;
   }
-  function Exam_init_$Create$(seen0, id, subjectTag, dateIso, timeIso, kind, serializationConstructorMarker) {
-    return Exam_init_$Init$(seen0, id, subjectTag, dateIso, timeIso, kind, serializationConstructorMarker, objectCreate(protoOf(Exam)));
+  function Exam_init_$Create$(seen0, id, subjectTag, dateIso, timeIso, kind, editedAt, serializationConstructorMarker) {
+    return Exam_init_$Init$(seen0, id, subjectTag, dateIso, timeIso, kind, editedAt, serializationConstructorMarker, objectCreate(protoOf(Exam)));
   }
-  function Exam(id, subjectTag, dateIso, timeIso, kind) {
+  function Exam(id, subjectTag, dateIso, timeIso, kind, editedAt) {
     Companion_getInstance_0();
     subjectTag = subjectTag === VOID ? null : subjectTag;
     timeIso = timeIso === VOID ? null : timeIso;
     kind = kind === VOID ? ExamKind_DEADLINE_getInstance() : kind;
+    editedAt = editedAt === VOID ? null : editedAt;
     this.id = id;
     this.subjectTag = subjectTag;
     this.dateIso = dateIso;
     this.timeIso = timeIso;
     this.kind = kind;
+    this.editedAt = editedAt;
   }
-  protoOf(Exam).m19 = function () {
+  protoOf(Exam).w19 = function () {
     return this.id;
   };
-  protoOf(Exam).o19 = function () {
+  protoOf(Exam).y19 = function () {
+    return this.subjectTag;
+  };
+  protoOf(Exam).s1a = function () {
+    return this.dateIso;
+  };
+  protoOf(Exam).t1a = function () {
+    return this.timeIso;
+  };
+  protoOf(Exam).xg = function () {
+    return this.kind;
+  };
+  protoOf(Exam).f1a = function () {
+    return this.editedAt;
+  };
+  protoOf(Exam).yb = function () {
+    return this.id;
+  };
+  protoOf(Exam).zb = function () {
     return this.subjectTag;
   };
   protoOf(Exam).g1a = function () {
@@ -1596,37 +1725,26 @@
   protoOf(Exam).h1a = function () {
     return this.timeIso;
   };
-  protoOf(Exam).eg = function () {
+  protoOf(Exam).i1a = function () {
     return this.kind;
   };
-  protoOf(Exam).yb = function () {
-    return this.id;
+  protoOf(Exam).j1a = function () {
+    return this.editedAt;
   };
-  protoOf(Exam).zb = function () {
-    return this.subjectTag;
+  protoOf(Exam).u1a = function (id, subjectTag, dateIso, timeIso, kind, editedAt) {
+    return new Exam(id, subjectTag, dateIso, timeIso, kind, editedAt);
   };
-  protoOf(Exam).v19 = function () {
-    return this.dateIso;
-  };
-  protoOf(Exam).w19 = function () {
-    return this.timeIso;
-  };
-  protoOf(Exam).x19 = function () {
-    return this.kind;
-  };
-  protoOf(Exam).i1a = function (id, subjectTag, dateIso, timeIso, kind) {
-    return new Exam(id, subjectTag, dateIso, timeIso, kind);
-  };
-  protoOf(Exam).copy = function (id, subjectTag, dateIso, timeIso, kind, $super) {
+  protoOf(Exam).copy = function (id, subjectTag, dateIso, timeIso, kind, editedAt, $super) {
     id = id === VOID ? this.id : id;
     subjectTag = subjectTag === VOID ? this.subjectTag : subjectTag;
     dateIso = dateIso === VOID ? this.dateIso : dateIso;
     timeIso = timeIso === VOID ? this.timeIso : timeIso;
     kind = kind === VOID ? this.kind : kind;
-    return this.i1a(id, subjectTag, dateIso, timeIso, kind);
+    editedAt = editedAt === VOID ? this.editedAt : editedAt;
+    return this.u1a(id, subjectTag, dateIso, timeIso, kind, editedAt);
   };
   protoOf(Exam).toString = function () {
-    return 'Exam(id=' + this.id + ', subjectTag=' + this.subjectTag + ', dateIso=' + this.dateIso + ', timeIso=' + this.timeIso + ', kind=' + this.kind.toString() + ')';
+    return 'Exam(id=' + this.id + ', subjectTag=' + this.subjectTag + ', dateIso=' + this.dateIso + ', timeIso=' + this.timeIso + ', kind=' + this.kind.toString() + ', editedAt=' + this.editedAt + ')';
   };
   protoOf(Exam).hashCode = function () {
     var result = getStringHashCode(this.id);
@@ -1634,6 +1752,7 @@
     result = imul(result, 31) + getStringHashCode(this.dateIso) | 0;
     result = imul(result, 31) + (this.timeIso == null ? 0 : getStringHashCode(this.timeIso)) | 0;
     result = imul(result, 31) + this.kind.hashCode() | 0;
+    result = imul(result, 31) + (this.editedAt == null ? 0 : getNumberHashCode(this.editedAt)) | 0;
     return result;
   };
   protoOf(Exam).equals = function (other) {
@@ -1652,6 +1771,8 @@
       return false;
     if (!this.kind.equals(tmp0_other_with_cast.kind))
       return false;
+    if (!equals(this.editedAt, tmp0_other_with_cast.editedAt))
+      return false;
     return true;
   };
   function Companion_1() {
@@ -1660,9 +1781,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.j1a_1 = [null, null, createSimpleEnumSerializer('com.cramagotchi.model.EvolutionStage', values_1()), createSimpleEnumSerializer('com.cramagotchi.model.MonsterStatus', values_0()), null, null, null, null, null];
+    tmp.v1a_1 = [null, null, createSimpleEnumSerializer('com.cramagotchi.model.EvolutionStage', values_1()), createSimpleEnumSerializer('com.cramagotchi.model.MonsterStatus', values_0()), null, null, null, null, null, null];
   }
-  protoOf(Companion_1).j19 = function () {
+  protoOf(Companion_1).t19 = function () {
     return $serializer_getInstance_1();
   };
   var Companion_instance_2;
@@ -1673,54 +1794,58 @@
   }
   function $serializer_1() {
     $serializer_instance_1 = this;
-    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.MonsterState', this, 9);
-    tmp0_serialDesc.vo('name', true);
-    tmp0_serialDesc.vo('xp', true);
-    tmp0_serialDesc.vo('stage', true);
-    tmp0_serialDesc.vo('status', true);
-    tmp0_serialDesc.vo('lastFedAt', false);
-    tmp0_serialDesc.vo('eatingUntil', true);
-    tmp0_serialDesc.vo('sleepUntil', true);
-    tmp0_serialDesc.vo('hue', true);
-    tmp0_serialDesc.vo('sleepBlockMs', true);
-    this.k1a_1 = tmp0_serialDesc;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.MonsterState', this, 10);
+    tmp0_serialDesc.fp('name', true);
+    tmp0_serialDesc.fp('xp', true);
+    tmp0_serialDesc.fp('stage', true);
+    tmp0_serialDesc.fp('status', true);
+    tmp0_serialDesc.fp('lastFedAt', false);
+    tmp0_serialDesc.fp('eatingUntil', true);
+    tmp0_serialDesc.fp('sleepUntil', true);
+    tmp0_serialDesc.fp('hue', true);
+    tmp0_serialDesc.fp('sleepBlockMs', true);
+    tmp0_serialDesc.fp('renamedAt', true);
+    this.w1a_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_1).l1a = function (encoder, value) {
-    var tmp0_desc = this.k1a_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance_1().j1a_1;
-    if (tmp1_output.dk(tmp0_desc, 0) ? true : !(value.name === 'Munch')) {
-      tmp1_output.vj(tmp0_desc, 0, value.name);
+  protoOf($serializer_1).x1a = function (encoder, value) {
+    var tmp0_desc = this.w1a_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_1().v1a_1;
+    if (tmp1_output.nk(tmp0_desc, 0) ? true : !(value.name === 'Munch')) {
+      tmp1_output.fk(tmp0_desc, 0, value.name);
     }
-    if (tmp1_output.dk(tmp0_desc, 1) ? true : !(value.xp === 0)) {
-      tmp1_output.qj(tmp0_desc, 1, value.xp);
+    if (tmp1_output.nk(tmp0_desc, 1) ? true : !(value.xp === 0)) {
+      tmp1_output.ak(tmp0_desc, 1, value.xp);
     }
-    if (tmp1_output.dk(tmp0_desc, 2) ? true : !value.stage.equals(EvolutionStage_EGG_getInstance())) {
-      tmp1_output.xj(tmp0_desc, 2, tmp2_cached[2], value.stage);
+    if (tmp1_output.nk(tmp0_desc, 2) ? true : !value.stage.equals(EvolutionStage_EGG_getInstance())) {
+      tmp1_output.hk(tmp0_desc, 2, tmp2_cached[2], value.stage);
     }
-    if (tmp1_output.dk(tmp0_desc, 3) ? true : !value.status.equals(MonsterStatus_IDLE_getInstance())) {
-      tmp1_output.xj(tmp0_desc, 3, tmp2_cached[3], value.status);
+    if (tmp1_output.nk(tmp0_desc, 3) ? true : !value.status.equals(MonsterStatus_IDLE_getInstance())) {
+      tmp1_output.hk(tmp0_desc, 3, tmp2_cached[3], value.status);
     }
-    tmp1_output.tj(tmp0_desc, 4, value.lastFedAt);
-    if (tmp1_output.dk(tmp0_desc, 5) ? true : !(value.eatingUntil == null)) {
-      tmp1_output.zj(tmp0_desc, 5, DoubleSerializer_getInstance(), value.eatingUntil);
+    tmp1_output.dk(tmp0_desc, 4, value.lastFedAt);
+    if (tmp1_output.nk(tmp0_desc, 5) ? true : !(value.eatingUntil == null)) {
+      tmp1_output.jk(tmp0_desc, 5, DoubleSerializer_getInstance(), value.eatingUntil);
     }
-    if (tmp1_output.dk(tmp0_desc, 6) ? true : !(value.sleepUntil == null)) {
-      tmp1_output.zj(tmp0_desc, 6, DoubleSerializer_getInstance(), value.sleepUntil);
+    if (tmp1_output.nk(tmp0_desc, 6) ? true : !(value.sleepUntil == null)) {
+      tmp1_output.jk(tmp0_desc, 6, DoubleSerializer_getInstance(), value.sleepUntil);
     }
-    if (tmp1_output.dk(tmp0_desc, 7) ? true : !(value.hue == null)) {
-      tmp1_output.zj(tmp0_desc, 7, IntSerializer_getInstance(), value.hue);
+    if (tmp1_output.nk(tmp0_desc, 7) ? true : !(value.hue == null)) {
+      tmp1_output.jk(tmp0_desc, 7, IntSerializer_getInstance(), value.hue);
     }
-    if (tmp1_output.dk(tmp0_desc, 8) ? true : !(value.sleepBlockMs == null)) {
-      tmp1_output.zj(tmp0_desc, 8, DoubleSerializer_getInstance(), value.sleepBlockMs);
+    if (tmp1_output.nk(tmp0_desc, 8) ? true : !(value.sleepBlockMs == null)) {
+      tmp1_output.jk(tmp0_desc, 8, DoubleSerializer_getInstance(), value.sleepBlockMs);
     }
-    tmp1_output.hi(tmp0_desc);
+    if (tmp1_output.nk(tmp0_desc, 9) ? true : !(value.renamedAt == null)) {
+      tmp1_output.jk(tmp0_desc, 9, DoubleSerializer_getInstance(), value.renamedAt);
+    }
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_1).rf = function (encoder, value) {
-    return this.l1a(encoder, value instanceof MonsterState ? value : THROW_CCE());
+    return this.x1a(encoder, value instanceof MonsterState ? value : THROW_CCE());
   };
   protoOf($serializer_1).sf = function (decoder) {
-    var tmp0_desc = this.k1a_1;
+    var tmp0_desc = this.w1a_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -1733,86 +1858,93 @@
     var tmp10_local6 = null;
     var tmp11_local7 = null;
     var tmp12_local8 = null;
-    var tmp13_input = decoder.gi(tmp0_desc);
-    var tmp14_cached = Companion_getInstance_1().j1a_1;
-    if (tmp13_input.wi()) {
-      tmp4_local0 = tmp13_input.qi(tmp0_desc, 0);
+    var tmp13_local9 = null;
+    var tmp14_input = decoder.qi(tmp0_desc);
+    var tmp15_cached = Companion_getInstance_1().v1a_1;
+    if (tmp14_input.gj()) {
+      tmp4_local0 = tmp14_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp13_input.li(tmp0_desc, 1);
+      tmp5_local1 = tmp14_input.vi(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp13_input.si(tmp0_desc, 2, tmp14_cached[2], tmp6_local2);
+      tmp6_local2 = tmp14_input.cj(tmp0_desc, 2, tmp15_cached[2], tmp6_local2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp13_input.si(tmp0_desc, 3, tmp14_cached[3], tmp7_local3);
+      tmp7_local3 = tmp14_input.cj(tmp0_desc, 3, tmp15_cached[3], tmp7_local3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
-      tmp8_local4 = tmp13_input.oi(tmp0_desc, 4);
+      tmp8_local4 = tmp14_input.yi(tmp0_desc, 4);
       tmp3_bitMask0 = tmp3_bitMask0 | 16;
-      tmp9_local5 = tmp13_input.ui(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
+      tmp9_local5 = tmp14_input.ej(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
       tmp3_bitMask0 = tmp3_bitMask0 | 32;
-      tmp10_local6 = tmp13_input.ui(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
+      tmp10_local6 = tmp14_input.ej(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
       tmp3_bitMask0 = tmp3_bitMask0 | 64;
-      tmp11_local7 = tmp13_input.ui(tmp0_desc, 7, IntSerializer_getInstance(), tmp11_local7);
+      tmp11_local7 = tmp14_input.ej(tmp0_desc, 7, IntSerializer_getInstance(), tmp11_local7);
       tmp3_bitMask0 = tmp3_bitMask0 | 128;
-      tmp12_local8 = tmp13_input.ui(tmp0_desc, 8, DoubleSerializer_getInstance(), tmp12_local8);
+      tmp12_local8 = tmp14_input.ej(tmp0_desc, 8, DoubleSerializer_getInstance(), tmp12_local8);
       tmp3_bitMask0 = tmp3_bitMask0 | 256;
+      tmp13_local9 = tmp14_input.ej(tmp0_desc, 9, DoubleSerializer_getInstance(), tmp13_local9);
+      tmp3_bitMask0 = tmp3_bitMask0 | 512;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp13_input.xi(tmp0_desc);
+        tmp2_index = tmp14_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp13_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp14_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp13_input.li(tmp0_desc, 1);
+            tmp5_local1 = tmp14_input.vi(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp13_input.si(tmp0_desc, 2, tmp14_cached[2], tmp6_local2);
+            tmp6_local2 = tmp14_input.cj(tmp0_desc, 2, tmp15_cached[2], tmp6_local2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp13_input.si(tmp0_desc, 3, tmp14_cached[3], tmp7_local3);
+            tmp7_local3 = tmp14_input.cj(tmp0_desc, 3, tmp15_cached[3], tmp7_local3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           case 4:
-            tmp8_local4 = tmp13_input.oi(tmp0_desc, 4);
+            tmp8_local4 = tmp14_input.yi(tmp0_desc, 4);
             tmp3_bitMask0 = tmp3_bitMask0 | 16;
             break;
           case 5:
-            tmp9_local5 = tmp13_input.ui(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
+            tmp9_local5 = tmp14_input.ej(tmp0_desc, 5, DoubleSerializer_getInstance(), tmp9_local5);
             tmp3_bitMask0 = tmp3_bitMask0 | 32;
             break;
           case 6:
-            tmp10_local6 = tmp13_input.ui(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
+            tmp10_local6 = tmp14_input.ej(tmp0_desc, 6, DoubleSerializer_getInstance(), tmp10_local6);
             tmp3_bitMask0 = tmp3_bitMask0 | 64;
             break;
           case 7:
-            tmp11_local7 = tmp13_input.ui(tmp0_desc, 7, IntSerializer_getInstance(), tmp11_local7);
+            tmp11_local7 = tmp14_input.ej(tmp0_desc, 7, IntSerializer_getInstance(), tmp11_local7);
             tmp3_bitMask0 = tmp3_bitMask0 | 128;
             break;
           case 8:
-            tmp12_local8 = tmp13_input.ui(tmp0_desc, 8, DoubleSerializer_getInstance(), tmp12_local8);
+            tmp12_local8 = tmp14_input.ej(tmp0_desc, 8, DoubleSerializer_getInstance(), tmp12_local8);
             tmp3_bitMask0 = tmp3_bitMask0 | 256;
+            break;
+          case 9:
+            tmp13_local9 = tmp14_input.ej(tmp0_desc, 9, DoubleSerializer_getInstance(), tmp13_local9);
+            tmp3_bitMask0 = tmp3_bitMask0 | 512;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp13_input.hi(tmp0_desc);
-    return MonsterState_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, null);
+    tmp14_input.ri(tmp0_desc);
+    return MonsterState_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, tmp13_local9, null);
   };
   protoOf($serializer_1).qf = function () {
-    return this.k1a_1;
+    return this.w1a_1;
   };
-  protoOf($serializer_1).kp = function () {
-    var tmp0_cached = Companion_getInstance_1().j1a_1;
+  protoOf($serializer_1).up = function () {
+    var tmp0_cached = Companion_getInstance_1().v1a_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    return [StringSerializer_getInstance(), IntSerializer_getInstance(), tmp0_cached[2], tmp0_cached[3], DoubleSerializer_getInstance(), get_nullable(DoubleSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance()), get_nullable(IntSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance())];
+    return [StringSerializer_getInstance(), IntSerializer_getInstance(), tmp0_cached[2], tmp0_cached[3], DoubleSerializer_getInstance(), get_nullable(DoubleSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance()), get_nullable(IntSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance()), get_nullable(DoubleSerializer_getInstance())];
   };
   var $serializer_instance_1;
   function $serializer_getInstance_1() {
@@ -1820,9 +1952,9 @@
       new $serializer_1();
     return $serializer_instance_1;
   }
-  function MonsterState_init_$Init$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, serializationConstructorMarker, $this) {
+  function MonsterState_init_$Init$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt, serializationConstructorMarker, $this) {
     if (!(16 === (16 & seen0))) {
-      throwMissingFieldException(seen0, 16, $serializer_getInstance_1().k1a_1);
+      throwMissingFieldException(seen0, 16, $serializer_getInstance_1().w1a_1);
     }
     if (0 === (seen0 & 1))
       $this.name = 'Munch';
@@ -1857,12 +1989,16 @@
       $this.sleepBlockMs = null;
     else
       $this.sleepBlockMs = sleepBlockMs;
+    if (0 === (seen0 & 512))
+      $this.renamedAt = null;
+    else
+      $this.renamedAt = renamedAt;
     return $this;
   }
-  function MonsterState_init_$Create$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, serializationConstructorMarker) {
-    return MonsterState_init_$Init$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, serializationConstructorMarker, objectCreate(protoOf(MonsterState)));
+  function MonsterState_init_$Create$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt, serializationConstructorMarker) {
+    return MonsterState_init_$Init$(seen0, name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt, serializationConstructorMarker, objectCreate(protoOf(MonsterState)));
   }
-  function MonsterState(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs) {
+  function MonsterState(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt) {
     Companion_getInstance_1();
     name = name === VOID ? 'Munch' : name;
     xp = xp === VOID ? 0 : xp;
@@ -1872,6 +2008,7 @@
     sleepUntil = sleepUntil === VOID ? null : sleepUntil;
     hue = hue === VOID ? null : hue;
     sleepBlockMs = sleepBlockMs === VOID ? null : sleepBlockMs;
+    renamedAt = renamedAt === VOID ? null : renamedAt;
     this.name = name;
     this.xp = xp;
     this.stage = stage;
@@ -1881,33 +2018,37 @@
     this.sleepUntil = sleepUntil;
     this.hue = hue;
     this.sleepBlockMs = sleepBlockMs;
+    this.renamedAt = renamedAt;
   }
   protoOf(MonsterState).f2 = function () {
     return this.name;
   };
-  protoOf(MonsterState).m1a = function () {
+  protoOf(MonsterState).y1a = function () {
     return this.xp;
   };
-  protoOf(MonsterState).n1a = function () {
+  protoOf(MonsterState).z1a = function () {
     return this.stage;
   };
-  protoOf(MonsterState).o1a = function () {
+  protoOf(MonsterState).a1b = function () {
     return this.status;
   };
-  protoOf(MonsterState).p1a = function () {
+  protoOf(MonsterState).b1b = function () {
     return this.lastFedAt;
   };
-  protoOf(MonsterState).q1a = function () {
+  protoOf(MonsterState).c1b = function () {
     return this.eatingUntil;
   };
-  protoOf(MonsterState).r1a = function () {
+  protoOf(MonsterState).d1b = function () {
     return this.sleepUntil;
   };
-  protoOf(MonsterState).s1a = function () {
+  protoOf(MonsterState).e1b = function () {
     return this.hue;
   };
-  protoOf(MonsterState).t1a = function () {
+  protoOf(MonsterState).f1b = function () {
     return this.sleepBlockMs;
+  };
+  protoOf(MonsterState).g1b = function () {
+    return this.renamedAt;
   };
   protoOf(MonsterState).yb = function () {
     return this.name;
@@ -1915,31 +2056,34 @@
   protoOf(MonsterState).zb = function () {
     return this.xp;
   };
-  protoOf(MonsterState).v19 = function () {
+  protoOf(MonsterState).g1a = function () {
     return this.stage;
   };
-  protoOf(MonsterState).w19 = function () {
+  protoOf(MonsterState).h1a = function () {
     return this.status;
   };
-  protoOf(MonsterState).x19 = function () {
+  protoOf(MonsterState).i1a = function () {
     return this.lastFedAt;
   };
-  protoOf(MonsterState).y19 = function () {
+  protoOf(MonsterState).j1a = function () {
     return this.eatingUntil;
   };
-  protoOf(MonsterState).z19 = function () {
+  protoOf(MonsterState).k1a = function () {
     return this.sleepUntil;
   };
-  protoOf(MonsterState).a1a = function () {
+  protoOf(MonsterState).l1a = function () {
     return this.hue;
   };
-  protoOf(MonsterState).b1a = function () {
+  protoOf(MonsterState).m1a = function () {
     return this.sleepBlockMs;
   };
-  protoOf(MonsterState).u1a = function (name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs) {
-    return new MonsterState(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs);
+  protoOf(MonsterState).n1a = function () {
+    return this.renamedAt;
   };
-  protoOf(MonsterState).copy = function (name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, $super) {
+  protoOf(MonsterState).h1b = function (name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt) {
+    return new MonsterState(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt);
+  };
+  protoOf(MonsterState).copy = function (name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt, $super) {
     name = name === VOID ? this.name : name;
     xp = xp === VOID ? this.xp : xp;
     stage = stage === VOID ? this.stage : stage;
@@ -1949,10 +2093,11 @@
     sleepUntil = sleepUntil === VOID ? this.sleepUntil : sleepUntil;
     hue = hue === VOID ? this.hue : hue;
     sleepBlockMs = sleepBlockMs === VOID ? this.sleepBlockMs : sleepBlockMs;
-    return this.u1a(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs);
+    renamedAt = renamedAt === VOID ? this.renamedAt : renamedAt;
+    return this.h1b(name, xp, stage, status, lastFedAt, eatingUntil, sleepUntil, hue, sleepBlockMs, renamedAt);
   };
   protoOf(MonsterState).toString = function () {
-    return 'MonsterState(name=' + this.name + ', xp=' + this.xp + ', stage=' + this.stage.toString() + ', status=' + this.status.toString() + ', lastFedAt=' + this.lastFedAt + ', eatingUntil=' + this.eatingUntil + ', sleepUntil=' + this.sleepUntil + ', hue=' + this.hue + ', sleepBlockMs=' + this.sleepBlockMs + ')';
+    return 'MonsterState(name=' + this.name + ', xp=' + this.xp + ', stage=' + this.stage.toString() + ', status=' + this.status.toString() + ', lastFedAt=' + this.lastFedAt + ', eatingUntil=' + this.eatingUntil + ', sleepUntil=' + this.sleepUntil + ', hue=' + this.hue + ', sleepBlockMs=' + this.sleepBlockMs + ', renamedAt=' + this.renamedAt + ')';
   };
   protoOf(MonsterState).hashCode = function () {
     var result = getStringHashCode(this.name);
@@ -1964,6 +2109,7 @@
     result = imul(result, 31) + (this.sleepUntil == null ? 0 : getNumberHashCode(this.sleepUntil)) | 0;
     result = imul(result, 31) + (this.hue == null ? 0 : this.hue) | 0;
     result = imul(result, 31) + (this.sleepBlockMs == null ? 0 : getNumberHashCode(this.sleepBlockMs)) | 0;
+    result = imul(result, 31) + (this.renamedAt == null ? 0 : getNumberHashCode(this.renamedAt)) | 0;
     return result;
   };
   protoOf(MonsterState).equals = function (other) {
@@ -1990,11 +2136,13 @@
       return false;
     if (!equals(this.sleepBlockMs, tmp0_other_with_cast.sleepBlockMs))
       return false;
+    if (!equals(this.renamedAt, tmp0_other_with_cast.renamedAt))
+      return false;
     return true;
   };
   function Companion_2() {
   }
-  protoOf(Companion_2).j19 = function () {
+  protoOf(Companion_2).t19 = function () {
     return $serializer_getInstance_2();
   };
   var Companion_instance_3;
@@ -2004,28 +2152,28 @@
   function $serializer_2() {
     $serializer_instance_2 = this;
     var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.CollectedMonster', this, 4);
-    tmp0_serialDesc.vo('speciesId', false);
-    tmp0_serialDesc.vo('hue', false);
-    tmp0_serialDesc.vo('collectedAt', false);
-    tmp0_serialDesc.vo('sleeping', true);
-    this.v1a_1 = tmp0_serialDesc;
+    tmp0_serialDesc.fp('speciesId', false);
+    tmp0_serialDesc.fp('hue', false);
+    tmp0_serialDesc.fp('collectedAt', false);
+    tmp0_serialDesc.fp('sleeping', true);
+    this.i1b_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_2).w1a = function (encoder, value) {
-    var tmp0_desc = this.v1a_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    tmp1_output.vj(tmp0_desc, 0, value.speciesId);
-    tmp1_output.qj(tmp0_desc, 1, value.hue);
-    tmp1_output.tj(tmp0_desc, 2, value.collectedAt);
-    if (tmp1_output.dk(tmp0_desc, 3) ? true : !(value.sleeping === false)) {
-      tmp1_output.nj(tmp0_desc, 3, value.sleeping);
+  protoOf($serializer_2).j1b = function (encoder, value) {
+    var tmp0_desc = this.i1b_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.speciesId);
+    tmp1_output.ak(tmp0_desc, 1, value.hue);
+    tmp1_output.dk(tmp0_desc, 2, value.collectedAt);
+    if (tmp1_output.nk(tmp0_desc, 3) ? true : !(value.sleeping === false)) {
+      tmp1_output.xj(tmp0_desc, 3, value.sleeping);
     }
-    tmp1_output.hi(tmp0_desc);
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_2).rf = function (encoder, value) {
-    return this.w1a(encoder, value instanceof CollectedMonster ? value : THROW_CCE());
+    return this.j1b(encoder, value instanceof CollectedMonster ? value : THROW_CCE());
   };
   protoOf($serializer_2).sf = function (decoder) {
-    var tmp0_desc = this.v1a_1;
+    var tmp0_desc = this.i1b_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -2033,50 +2181,50 @@
     var tmp5_local1 = 0;
     var tmp6_local2 = 0.0;
     var tmp7_local3 = false;
-    var tmp8_input = decoder.gi(tmp0_desc);
-    if (tmp8_input.wi()) {
-      tmp4_local0 = tmp8_input.qi(tmp0_desc, 0);
+    var tmp8_input = decoder.qi(tmp0_desc);
+    if (tmp8_input.gj()) {
+      tmp4_local0 = tmp8_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp8_input.li(tmp0_desc, 1);
+      tmp5_local1 = tmp8_input.vi(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp8_input.oi(tmp0_desc, 2);
+      tmp6_local2 = tmp8_input.yi(tmp0_desc, 2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp8_input.ii(tmp0_desc, 3);
+      tmp7_local3 = tmp8_input.si(tmp0_desc, 3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp8_input.xi(tmp0_desc);
+        tmp2_index = tmp8_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp8_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp8_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp8_input.li(tmp0_desc, 1);
+            tmp5_local1 = tmp8_input.vi(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp8_input.oi(tmp0_desc, 2);
+            tmp6_local2 = tmp8_input.yi(tmp0_desc, 2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp8_input.ii(tmp0_desc, 3);
+            tmp7_local3 = tmp8_input.si(tmp0_desc, 3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp8_input.hi(tmp0_desc);
+    tmp8_input.ri(tmp0_desc);
     return CollectedMonster_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, null);
   };
   protoOf($serializer_2).qf = function () {
-    return this.v1a_1;
+    return this.i1b_1;
   };
-  protoOf($serializer_2).kp = function () {
+  protoOf($serializer_2).up = function () {
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
@@ -2090,7 +2238,7 @@
   }
   function CollectedMonster_init_$Init$(seen0, speciesId, hue, collectedAt, sleeping, serializationConstructorMarker, $this) {
     if (!(7 === (7 & seen0))) {
-      throwMissingFieldException(seen0, 7, $serializer_getInstance_2().v1a_1);
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_2().i1b_1);
     }
     $this.speciesId = speciesId;
     $this.hue = hue;
@@ -2111,16 +2259,16 @@
     this.collectedAt = collectedAt;
     this.sleeping = sleeping;
   }
-  protoOf(CollectedMonster).x1a = function () {
+  protoOf(CollectedMonster).k1b = function () {
     return this.speciesId;
   };
-  protoOf(CollectedMonster).s1a = function () {
+  protoOf(CollectedMonster).e1b = function () {
     return this.hue;
   };
-  protoOf(CollectedMonster).y1a = function () {
+  protoOf(CollectedMonster).l1b = function () {
     return this.collectedAt;
   };
-  protoOf(CollectedMonster).z1a = function () {
+  protoOf(CollectedMonster).m1b = function () {
     return this.sleeping;
   };
   protoOf(CollectedMonster).yb = function () {
@@ -2129,13 +2277,13 @@
   protoOf(CollectedMonster).zb = function () {
     return this.hue;
   };
-  protoOf(CollectedMonster).v19 = function () {
+  protoOf(CollectedMonster).g1a = function () {
     return this.collectedAt;
   };
-  protoOf(CollectedMonster).w19 = function () {
+  protoOf(CollectedMonster).h1a = function () {
     return this.sleeping;
   };
-  protoOf(CollectedMonster).a1b = function (speciesId, hue, collectedAt, sleeping) {
+  protoOf(CollectedMonster).n1b = function (speciesId, hue, collectedAt, sleeping) {
     return new CollectedMonster(speciesId, hue, collectedAt, sleeping);
   };
   protoOf(CollectedMonster).copy = function (speciesId, hue, collectedAt, sleeping, $super) {
@@ -2143,7 +2291,7 @@
     hue = hue === VOID ? this.hue : hue;
     collectedAt = collectedAt === VOID ? this.collectedAt : collectedAt;
     sleeping = sleeping === VOID ? this.sleeping : sleeping;
-    return this.a1b(speciesId, hue, collectedAt, sleeping);
+    return this.n1b(speciesId, hue, collectedAt, sleeping);
   };
   protoOf(CollectedMonster).toString = function () {
     return 'CollectedMonster(speciesId=' + this.speciesId + ', hue=' + this.hue + ', collectedAt=' + this.collectedAt + ', sleeping=' + this.sleeping + ')';
@@ -2177,9 +2325,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.b1b_1 = [new ReferenceArraySerializer(getKClass(StudyTask), $serializer_getInstance()), null, null, new ArrayListSerializer($serializer_getInstance_0()), new ArrayListSerializer($serializer_getInstance_2())];
+    tmp.o1b_1 = [null, new ReferenceArraySerializer(getKClass(StudyTask), $serializer_getInstance()), null, null, new ArrayListSerializer($serializer_getInstance_0()), new ArrayListSerializer($serializer_getInstance_2())];
   }
-  protoOf(Companion_3).j19 = function () {
+  protoOf(Companion_3).t19 = function () {
     return $serializer_getInstance_3();
   };
   var Companion_instance_4;
@@ -2190,20 +2338,24 @@
   }
   function $serializer_3() {
     $serializer_instance_3 = this;
-    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.AppState', this, 5);
-    tmp0_serialDesc.vo('tasks', true);
-    tmp0_serialDesc.vo('monster', false);
-    tmp0_serialDesc.vo('examDateIso', true);
-    tmp0_serialDesc.vo('exams', true);
-    tmp0_serialDesc.vo('collection', true);
-    this.c1b_1 = tmp0_serialDesc;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.model.AppState', this, 6);
+    tmp0_serialDesc.fp('schemaVersion', true);
+    tmp0_serialDesc.fp('tasks', true);
+    tmp0_serialDesc.fp('monster', false);
+    tmp0_serialDesc.fp('examDateIso', true);
+    tmp0_serialDesc.fp('exams', true);
+    tmp0_serialDesc.fp('collection', true);
+    this.p1b_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_3).d1b = function (encoder, value) {
-    var tmp0_desc = this.c1b_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance_3().b1b_1;
+  protoOf($serializer_3).q1b = function (encoder, value) {
+    var tmp0_desc = this.p1b_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_3().o1b_1;
+    if (tmp1_output.nk(tmp0_desc, 0) ? true : !(value.schemaVersion === 1)) {
+      tmp1_output.ak(tmp0_desc, 0, value.schemaVersion);
+    }
     var tmp;
-    if (tmp1_output.dk(tmp0_desc, 0)) {
+    if (tmp1_output.nk(tmp0_desc, 1)) {
       tmp = true;
     } else {
       // Inline function 'kotlin.emptyArray' call
@@ -2211,89 +2363,96 @@
       tmp = !equals(value.tasks, tmp$ret$0);
     }
     if (tmp) {
-      tmp1_output.xj(tmp0_desc, 0, tmp2_cached[0], value.tasks);
+      tmp1_output.hk(tmp0_desc, 1, tmp2_cached[1], value.tasks);
     }
-    tmp1_output.xj(tmp0_desc, 1, $serializer_getInstance_1(), value.monster);
-    if (tmp1_output.dk(tmp0_desc, 2) ? true : !(value.examDateIso == null)) {
-      tmp1_output.zj(tmp0_desc, 2, StringSerializer_getInstance(), value.examDateIso);
+    tmp1_output.hk(tmp0_desc, 2, $serializer_getInstance_1(), value.monster);
+    if (tmp1_output.nk(tmp0_desc, 3) ? true : !(value.examDateIso == null)) {
+      tmp1_output.jk(tmp0_desc, 3, StringSerializer_getInstance(), value.examDateIso);
     }
-    if (tmp1_output.dk(tmp0_desc, 3) ? true : !equals(value.exams, emptyList())) {
-      tmp1_output.xj(tmp0_desc, 3, tmp2_cached[3], value.exams);
+    if (tmp1_output.nk(tmp0_desc, 4) ? true : !equals(value.exams, emptyList())) {
+      tmp1_output.hk(tmp0_desc, 4, tmp2_cached[4], value.exams);
     }
-    if (tmp1_output.dk(tmp0_desc, 4) ? true : !equals(value.collection, emptyList())) {
-      tmp1_output.xj(tmp0_desc, 4, tmp2_cached[4], value.collection);
+    if (tmp1_output.nk(tmp0_desc, 5) ? true : !equals(value.collection, emptyList())) {
+      tmp1_output.hk(tmp0_desc, 5, tmp2_cached[5], value.collection);
     }
-    tmp1_output.hi(tmp0_desc);
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_3).rf = function (encoder, value) {
-    return this.d1b(encoder, value instanceof AppState ? value : THROW_CCE());
+    return this.q1b(encoder, value instanceof AppState ? value : THROW_CCE());
   };
   protoOf($serializer_3).sf = function (decoder) {
-    var tmp0_desc = this.c1b_1;
+    var tmp0_desc = this.p1b_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
-    var tmp4_local0 = null;
+    var tmp4_local0 = 0;
     var tmp5_local1 = null;
     var tmp6_local2 = null;
     var tmp7_local3 = null;
     var tmp8_local4 = null;
-    var tmp9_input = decoder.gi(tmp0_desc);
-    var tmp10_cached = Companion_getInstance_3().b1b_1;
-    if (tmp9_input.wi()) {
-      tmp4_local0 = tmp9_input.si(tmp0_desc, 0, tmp10_cached[0], tmp4_local0);
+    var tmp9_local5 = null;
+    var tmp10_input = decoder.qi(tmp0_desc);
+    var tmp11_cached = Companion_getInstance_3().o1b_1;
+    if (tmp10_input.gj()) {
+      tmp4_local0 = tmp10_input.vi(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp9_input.si(tmp0_desc, 1, $serializer_getInstance_1(), tmp5_local1);
+      tmp5_local1 = tmp10_input.cj(tmp0_desc, 1, tmp11_cached[1], tmp5_local1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp9_input.ui(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
+      tmp6_local2 = tmp10_input.cj(tmp0_desc, 2, $serializer_getInstance_1(), tmp6_local2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp9_input.si(tmp0_desc, 3, tmp10_cached[3], tmp7_local3);
+      tmp7_local3 = tmp10_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
-      tmp8_local4 = tmp9_input.si(tmp0_desc, 4, tmp10_cached[4], tmp8_local4);
+      tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
       tmp3_bitMask0 = tmp3_bitMask0 | 16;
+      tmp9_local5 = tmp10_input.cj(tmp0_desc, 5, tmp11_cached[5], tmp9_local5);
+      tmp3_bitMask0 = tmp3_bitMask0 | 32;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp9_input.xi(tmp0_desc);
+        tmp2_index = tmp10_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp9_input.si(tmp0_desc, 0, tmp10_cached[0], tmp4_local0);
+            tmp4_local0 = tmp10_input.vi(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp9_input.si(tmp0_desc, 1, $serializer_getInstance_1(), tmp5_local1);
+            tmp5_local1 = tmp10_input.cj(tmp0_desc, 1, tmp11_cached[1], tmp5_local1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp9_input.ui(tmp0_desc, 2, StringSerializer_getInstance(), tmp6_local2);
+            tmp6_local2 = tmp10_input.cj(tmp0_desc, 2, $serializer_getInstance_1(), tmp6_local2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp9_input.si(tmp0_desc, 3, tmp10_cached[3], tmp7_local3);
+            tmp7_local3 = tmp10_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           case 4:
-            tmp8_local4 = tmp9_input.si(tmp0_desc, 4, tmp10_cached[4], tmp8_local4);
+            tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
             tmp3_bitMask0 = tmp3_bitMask0 | 16;
+            break;
+          case 5:
+            tmp9_local5 = tmp10_input.cj(tmp0_desc, 5, tmp11_cached[5], tmp9_local5);
+            tmp3_bitMask0 = tmp3_bitMask0 | 32;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp9_input.hi(tmp0_desc);
-    return AppState_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, null);
+    tmp10_input.ri(tmp0_desc);
+    return AppState_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, null);
   };
   protoOf($serializer_3).qf = function () {
-    return this.c1b_1;
+    return this.p1b_1;
   };
-  protoOf($serializer_3).kp = function () {
-    var tmp0_cached = Companion_getInstance_3().b1b_1;
+  protoOf($serializer_3).up = function () {
+    var tmp0_cached = Companion_getInstance_3().o1b_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    return [tmp0_cached[0], $serializer_getInstance_1(), get_nullable(StringSerializer_getInstance()), tmp0_cached[3], tmp0_cached[4]];
+    return [IntSerializer_getInstance(), tmp0_cached[1], $serializer_getInstance_1(), get_nullable(StringSerializer_getInstance()), tmp0_cached[4], tmp0_cached[5]];
   };
   var $serializer_instance_3;
   function $serializer_getInstance_3() {
@@ -2301,36 +2460,41 @@
       new $serializer_3();
     return $serializer_instance_3;
   }
-  function AppState_init_$Init$(seen0, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker, $this) {
-    if (!(2 === (2 & seen0))) {
-      throwMissingFieldException(seen0, 2, $serializer_getInstance_3().c1b_1);
+  function AppState_init_$Init$(seen0, schemaVersion, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker, $this) {
+    if (!(4 === (4 & seen0))) {
+      throwMissingFieldException(seen0, 4, $serializer_getInstance_3().p1b_1);
     }
-    if (0 === (seen0 & 1)) {
+    if (0 === (seen0 & 1))
+      $this.schemaVersion = 1;
+    else
+      $this.schemaVersion = schemaVersion;
+    if (0 === (seen0 & 2)) {
       var tmp = $this;
       // Inline function 'kotlin.emptyArray' call
       tmp.tasks = [];
     } else
       $this.tasks = tasks;
     $this.monster = monster;
-    if (0 === (seen0 & 4))
+    if (0 === (seen0 & 8))
       $this.examDateIso = null;
     else
       $this.examDateIso = examDateIso;
-    if (0 === (seen0 & 8))
+    if (0 === (seen0 & 16))
       $this.exams = emptyList();
     else
       $this.exams = exams;
-    if (0 === (seen0 & 16))
+    if (0 === (seen0 & 32))
       $this.collection = emptyList();
     else
       $this.collection = collection;
     return $this;
   }
-  function AppState_init_$Create$(seen0, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker) {
-    return AppState_init_$Init$(seen0, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker, objectCreate(protoOf(AppState)));
+  function AppState_init_$Create$(seen0, schemaVersion, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker) {
+    return AppState_init_$Init$(seen0, schemaVersion, tasks, monster, examDateIso, exams, collection, serializationConstructorMarker, objectCreate(protoOf(AppState)));
   }
-  function AppState(tasks, monster, examDateIso, exams, collection) {
+  function AppState(schemaVersion, tasks, monster, examDateIso, exams, collection) {
     Companion_getInstance_3();
+    schemaVersion = schemaVersion === VOID ? 1 : schemaVersion;
     var tmp;
     if (tasks === VOID) {
       // Inline function 'kotlin.emptyArray' call
@@ -2342,58 +2506,67 @@
     examDateIso = examDateIso === VOID ? null : examDateIso;
     exams = exams === VOID ? emptyList() : exams;
     collection = collection === VOID ? emptyList() : collection;
+    this.schemaVersion = schemaVersion;
     this.tasks = tasks;
     this.monster = monster;
     this.examDateIso = examDateIso;
     this.exams = exams;
     this.collection = collection;
   }
-  protoOf(AppState).e1b = function () {
+  protoOf(AppState).r1b = function () {
+    return this.schemaVersion;
+  };
+  protoOf(AppState).s1b = function () {
     return this.tasks;
   };
-  protoOf(AppState).f1b = function () {
+  protoOf(AppState).t1b = function () {
     return this.monster;
   };
-  protoOf(AppState).g1b = function () {
+  protoOf(AppState).u1b = function () {
     return this.examDateIso;
   };
-  protoOf(AppState).h1b = function () {
+  protoOf(AppState).v1b = function () {
     return this.exams;
   };
-  protoOf(AppState).i1b = function () {
+  protoOf(AppState).w1b = function () {
     return this.collection;
   };
   protoOf(AppState).yb = function () {
-    return this.tasks;
+    return this.schemaVersion;
   };
   protoOf(AppState).zb = function () {
+    return this.tasks;
+  };
+  protoOf(AppState).g1a = function () {
     return this.monster;
   };
-  protoOf(AppState).v19 = function () {
+  protoOf(AppState).h1a = function () {
     return this.examDateIso;
   };
-  protoOf(AppState).w19 = function () {
+  protoOf(AppState).i1a = function () {
     return this.exams;
   };
-  protoOf(AppState).x19 = function () {
+  protoOf(AppState).j1a = function () {
     return this.collection;
   };
-  protoOf(AppState).j1b = function (tasks, monster, examDateIso, exams, collection) {
-    return new AppState(tasks, monster, examDateIso, exams, collection);
+  protoOf(AppState).x1b = function (schemaVersion, tasks, monster, examDateIso, exams, collection) {
+    return new AppState(schemaVersion, tasks, monster, examDateIso, exams, collection);
   };
-  protoOf(AppState).copy = function (tasks, monster, examDateIso, exams, collection, $super) {
+  protoOf(AppState).copy = function (schemaVersion, tasks, monster, examDateIso, exams, collection, $super) {
+    schemaVersion = schemaVersion === VOID ? this.schemaVersion : schemaVersion;
     tasks = tasks === VOID ? this.tasks : tasks;
     monster = monster === VOID ? this.monster : monster;
     examDateIso = examDateIso === VOID ? this.examDateIso : examDateIso;
     exams = exams === VOID ? this.exams : exams;
     collection = collection === VOID ? this.collection : collection;
-    return this.j1b(tasks, monster, examDateIso, exams, collection);
+    return this.x1b(schemaVersion, tasks, monster, examDateIso, exams, collection);
   };
   protoOf(AppState).toString = function () {
-    return 'AppState(tasks=' + toString(this.tasks) + ', monster=' + this.monster.toString() + ', examDateIso=' + this.examDateIso + ', exams=' + toString(this.exams) + ', collection=' + toString(this.collection) + ')';
+    return 'AppState(schemaVersion=' + this.schemaVersion + ', tasks=' + toString(this.tasks) + ', monster=' + this.monster.toString() + ', examDateIso=' + this.examDateIso + ', exams=' + toString(this.exams) + ', collection=' + toString(this.collection) + ')';
   };
   protoOf(AppState).hashCode = function () {
-    var result = hashCode(this.tasks);
+    var result = this.schemaVersion;
+    result = imul(result, 31) + hashCode(this.tasks) | 0;
     result = imul(result, 31) + this.monster.hashCode() | 0;
     result = imul(result, 31) + (this.examDateIso == null ? 0 : getStringHashCode(this.examDateIso)) | 0;
     result = imul(result, 31) + hashCode(this.exams) | 0;
@@ -2406,6 +2579,8 @@
     if (!(other instanceof AppState))
       return false;
     var tmp0_other_with_cast = other instanceof AppState ? other : THROW_CCE();
+    if (!(this.schemaVersion === tmp0_other_with_cast.schemaVersion))
+      return false;
     if (!equals(this.tasks, tmp0_other_with_cast.tasks))
       return false;
     if (!this.monster.equals(tmp0_other_with_cast.monster))
@@ -2469,20 +2644,20 @@
   function KvStore() {
   }
   function FriendCache$json$lambda($this$Json) {
-    $this$Json.ay_1 = true;
-    $this$Json.cy_1 = true;
+    $this$Json.jy_1 = true;
+    $this$Json.ly_1 = true;
     return Unit_instance;
   }
   function FriendCache() {
     FriendCache_instance = this;
     var tmp = this;
-    tmp.k1b_1 = Json(VOID, FriendCache$json$lambda);
+    tmp.y1b_1 = Json(VOID, FriendCache$json$lambda);
   }
   protoOf(FriendCache).key = function (code) {
     return 'cramagotchi_friend_' + FriendCode_instance.normalize(code);
   };
   protoOf(FriendCache).save = function (store, snapshot) {
-    store.set(this.key(snapshot.code), this.k1b_1.ix(Companion_getInstance_6().j19(), snapshot));
+    store.set(this.key(snapshot.code), this.y1b_1.rx(Companion_getInstance_6().t19(), snapshot));
   };
   protoOf(FriendCache).load = function (store, code) {
     var tmp0_elvis_lhs = store.get(this.key(code));
@@ -2499,7 +2674,7 @@
     try {
       // Inline function 'kotlin.Companion.success' call
       // Inline function 'com.cramagotchi.network.FriendCache.load.<anonymous>' call
-      var value = this.k1b_1.jx(Companion_getInstance_6().j19(), raw);
+      var value = this.y1b_1.sx(Companion_getInstance_6().t19(), raw);
       tmp_0 = _Result___init__impl__xyqfz8(value);
     } catch ($p) {
       var tmp_1;
@@ -2545,7 +2720,7 @@
     return new HttpRequestSpec('POST', '/players');
   };
   protoOf(FriendsApiRequests).pushSnapshotRequest = function (code, deviceToken, snapshot) {
-    return new HttpRequestSpec('PUT', '/players/' + code, mapOf([to('X-Device-Token', deviceToken), to('Content-Type', 'application/json')]), get_json().ix(Companion_getInstance_6().j19(), snapshot));
+    return new HttpRequestSpec('PUT', '/players/' + code, mapOf([to('X-Device-Token', deviceToken), to('Content-Type', 'application/json')]), get_json().rx(Companion_getInstance_6().t19(), snapshot));
   };
   protoOf(FriendsApiRequests).fetchSnapshotRequest = function (code) {
     return new HttpRequestSpec('GET', '/players/' + code);
@@ -2558,8 +2733,8 @@
       return new RegisterOutcome(VOID, failureFor(this, status));
     var tmp;
     try {
-      var obj = get_jsonObject(Default_getInstance().kx(body));
-      tmp = new RegisterOutcome(new Registration(get_jsonPrimitive(getValue(obj, 'code')).oz(), get_jsonPrimitive(getValue(obj, 'deviceToken')).oz()));
+      var obj = get_jsonObject(Default_getInstance().tx(body));
+      tmp = new RegisterOutcome(new Registration(get_jsonPrimitive(getValue(obj, 'code')).xz(), get_jsonPrimitive(getValue(obj, 'deviceToken')).xz()));
     } catch ($p) {
       var tmp_0;
       if ($p instanceof Exception) {
@@ -2580,7 +2755,7 @@
       return new SnapshotOutcome(VOID, failureFor(this, status));
     var tmp;
     try {
-      tmp = new SnapshotOutcome(get_json().jx(Companion_getInstance_6().j19(), body));
+      tmp = new SnapshotOutcome(get_json().sx(Companion_getInstance_6().t19(), body));
     } catch ($p) {
       var tmp_0;
       if ($p instanceof Exception) {
@@ -2602,8 +2777,8 @@
   }
   function json$lambda($this$Json) {
     _init_properties_FriendsApiRequests_kt__ixaix();
-    $this$Json.ay_1 = true;
-    $this$Json.cy_1 = true;
+    $this$Json.jy_1 = true;
+    $this$Json.ly_1 = true;
     return Unit_instance;
   }
   var properties_initialized_FriendsApiRequests_kt_pflf05;
@@ -2662,10 +2837,10 @@
     this.kind = kind;
     this.status = status;
   }
-  protoOf(NetworkFailure).eg = function () {
+  protoOf(NetworkFailure).xg = function () {
     return this.kind;
   };
-  protoOf(NetworkFailure).o1a = function () {
+  protoOf(NetworkFailure).a1b = function () {
     return this.status;
   };
   protoOf(NetworkFailure).yb = function () {
@@ -2674,13 +2849,13 @@
   protoOf(NetworkFailure).zb = function () {
     return this.status;
   };
-  protoOf(NetworkFailure).o1b = function (kind, status) {
+  protoOf(NetworkFailure).c1c = function (kind, status) {
     return new NetworkFailure(kind, status);
   };
   protoOf(NetworkFailure).copy = function (kind, status, $super) {
     kind = kind === VOID ? this.kind : kind;
     status = status === VOID ? this.status : status;
-    return this.o1b(kind, status);
+    return this.c1c(kind, status);
   };
   protoOf(NetworkFailure).toString = function () {
     return 'NetworkFailure(kind=' + this.kind.toString() + ', status=' + this.status + ')';
@@ -2706,10 +2881,10 @@
     this.code = code;
     this.deviceToken = deviceToken;
   }
-  protoOf(Registration).p1b = function () {
+  protoOf(Registration).d1c = function () {
     return this.code;
   };
-  protoOf(Registration).q1b = function () {
+  protoOf(Registration).e1c = function () {
     return this.deviceToken;
   };
   protoOf(Registration).yb = function () {
@@ -2718,13 +2893,13 @@
   protoOf(Registration).zb = function () {
     return this.deviceToken;
   };
-  protoOf(Registration).r1b = function (code, deviceToken) {
+  protoOf(Registration).f1c = function (code, deviceToken) {
     return new Registration(code, deviceToken);
   };
   protoOf(Registration).copy = function (code, deviceToken, $super) {
     code = code === VOID ? this.code : code;
     deviceToken = deviceToken === VOID ? this.deviceToken : deviceToken;
-    return this.r1b(code, deviceToken);
+    return this.f1c(code, deviceToken);
   };
   protoOf(Registration).toString = function () {
     return 'Registration(code=' + this.code + ', deviceToken=' + this.deviceToken + ')';
@@ -2748,7 +2923,7 @@
   };
   function Companion_4() {
   }
-  protoOf(Companion_4).j19 = function () {
+  protoOf(Companion_4).t19 = function () {
     return $serializer_getInstance_4();
   };
   var Companion_instance_5;
@@ -2758,59 +2933,59 @@
   function $serializer_4() {
     $serializer_instance_4 = this;
     var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.network.HttpHeader', this, 2);
-    tmp0_serialDesc.vo('name', false);
-    tmp0_serialDesc.vo('value', false);
-    this.s1b_1 = tmp0_serialDesc;
+    tmp0_serialDesc.fp('name', false);
+    tmp0_serialDesc.fp('value', false);
+    this.g1c_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_4).t1b = function (encoder, value) {
-    var tmp0_desc = this.s1b_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    tmp1_output.vj(tmp0_desc, 0, value.name);
-    tmp1_output.vj(tmp0_desc, 1, value.value);
-    tmp1_output.hi(tmp0_desc);
+  protoOf($serializer_4).h1c = function (encoder, value) {
+    var tmp0_desc = this.g1c_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.name);
+    tmp1_output.fk(tmp0_desc, 1, value.value);
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_4).rf = function (encoder, value) {
-    return this.t1b(encoder, value instanceof HttpHeader ? value : THROW_CCE());
+    return this.h1c(encoder, value instanceof HttpHeader ? value : THROW_CCE());
   };
   protoOf($serializer_4).sf = function (decoder) {
-    var tmp0_desc = this.s1b_1;
+    var tmp0_desc = this.g1c_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
     var tmp4_local0 = null;
     var tmp5_local1 = null;
-    var tmp6_input = decoder.gi(tmp0_desc);
-    if (tmp6_input.wi()) {
-      tmp4_local0 = tmp6_input.qi(tmp0_desc, 0);
+    var tmp6_input = decoder.qi(tmp0_desc);
+    if (tmp6_input.gj()) {
+      tmp4_local0 = tmp6_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp6_input.qi(tmp0_desc, 1);
+      tmp5_local1 = tmp6_input.aj(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp6_input.xi(tmp0_desc);
+        tmp2_index = tmp6_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp6_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp6_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp6_input.qi(tmp0_desc, 1);
+            tmp5_local1 = tmp6_input.aj(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp6_input.hi(tmp0_desc);
+    tmp6_input.ri(tmp0_desc);
     return HttpHeader_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, null);
   };
   protoOf($serializer_4).qf = function () {
-    return this.s1b_1;
+    return this.g1c_1;
   };
-  protoOf($serializer_4).kp = function () {
+  protoOf($serializer_4).up = function () {
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
@@ -2824,7 +2999,7 @@
   }
   function HttpHeader_init_$Init$(seen0, name, value, serializationConstructorMarker, $this) {
     if (!(3 === (3 & seen0))) {
-      throwMissingFieldException(seen0, 3, $serializer_getInstance_4().s1b_1);
+      throwMissingFieldException(seen0, 3, $serializer_getInstance_4().g1c_1);
     }
     $this.name = name;
     $this.value = value;
@@ -2849,13 +3024,13 @@
   protoOf(HttpHeader).zb = function () {
     return this.value;
   };
-  protoOf(HttpHeader).r1b = function (name, value) {
+  protoOf(HttpHeader).f1c = function (name, value) {
     return new HttpHeader(name, value);
   };
   protoOf(HttpHeader).copy = function (name, value, $super) {
     name = name === VOID ? this.name : name;
     value = value === VOID ? this.value : value;
-    return this.r1b(name, value);
+    return this.f1c(name, value);
   };
   protoOf(HttpHeader).toString = function () {
     return 'HttpHeader(name=' + this.name + ', value=' + this.value + ')';
@@ -2883,9 +3058,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.u1b_1 = [null, null, new LinkedHashMapSerializer(StringSerializer_getInstance(), StringSerializer_getInstance()), null];
+    tmp.i1c_1 = [null, null, new LinkedHashMapSerializer(StringSerializer_getInstance(), StringSerializer_getInstance()), null];
   }
-  protoOf(Companion_5).j19 = function () {
+  protoOf(Companion_5).t19 = function () {
     return $serializer_getInstance_5();
   };
   var Companion_instance_6;
@@ -2897,31 +3072,31 @@
   function $serializer_5() {
     $serializer_instance_5 = this;
     var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.network.HttpRequestSpec', this, 4);
-    tmp0_serialDesc.vo('method', false);
-    tmp0_serialDesc.vo('path', false);
-    tmp0_serialDesc.vo('headers', true);
-    tmp0_serialDesc.vo('body', true);
-    this.v1b_1 = tmp0_serialDesc;
+    tmp0_serialDesc.fp('method', false);
+    tmp0_serialDesc.fp('path', false);
+    tmp0_serialDesc.fp('headers', true);
+    tmp0_serialDesc.fp('body', true);
+    this.j1c_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_5).w1b = function (encoder, value) {
-    var tmp0_desc = this.v1b_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance_5().u1b_1;
-    tmp1_output.vj(tmp0_desc, 0, value.method);
-    tmp1_output.vj(tmp0_desc, 1, value.path);
-    if (tmp1_output.dk(tmp0_desc, 2) ? true : !equals(value.headers, emptyMap())) {
-      tmp1_output.xj(tmp0_desc, 2, tmp2_cached[2], value.headers);
+  protoOf($serializer_5).k1c = function (encoder, value) {
+    var tmp0_desc = this.j1c_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_5().i1c_1;
+    tmp1_output.fk(tmp0_desc, 0, value.method);
+    tmp1_output.fk(tmp0_desc, 1, value.path);
+    if (tmp1_output.nk(tmp0_desc, 2) ? true : !equals(value.headers, emptyMap())) {
+      tmp1_output.hk(tmp0_desc, 2, tmp2_cached[2], value.headers);
     }
-    if (tmp1_output.dk(tmp0_desc, 3) ? true : !(value.body == null)) {
-      tmp1_output.zj(tmp0_desc, 3, StringSerializer_getInstance(), value.body);
+    if (tmp1_output.nk(tmp0_desc, 3) ? true : !(value.body == null)) {
+      tmp1_output.jk(tmp0_desc, 3, StringSerializer_getInstance(), value.body);
     }
-    tmp1_output.hi(tmp0_desc);
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_5).rf = function (encoder, value) {
-    return this.w1b(encoder, value instanceof HttpRequestSpec ? value : THROW_CCE());
+    return this.k1c(encoder, value instanceof HttpRequestSpec ? value : THROW_CCE());
   };
   protoOf($serializer_5).sf = function (decoder) {
-    var tmp0_desc = this.v1b_1;
+    var tmp0_desc = this.j1c_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -2929,52 +3104,52 @@
     var tmp5_local1 = null;
     var tmp6_local2 = null;
     var tmp7_local3 = null;
-    var tmp8_input = decoder.gi(tmp0_desc);
-    var tmp9_cached = Companion_getInstance_5().u1b_1;
-    if (tmp8_input.wi()) {
-      tmp4_local0 = tmp8_input.qi(tmp0_desc, 0);
+    var tmp8_input = decoder.qi(tmp0_desc);
+    var tmp9_cached = Companion_getInstance_5().i1c_1;
+    if (tmp8_input.gj()) {
+      tmp4_local0 = tmp8_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp8_input.qi(tmp0_desc, 1);
+      tmp5_local1 = tmp8_input.aj(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp8_input.si(tmp0_desc, 2, tmp9_cached[2], tmp6_local2);
+      tmp6_local2 = tmp8_input.cj(tmp0_desc, 2, tmp9_cached[2], tmp6_local2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp8_input.ui(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
+      tmp7_local3 = tmp8_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp8_input.xi(tmp0_desc);
+        tmp2_index = tmp8_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp8_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp8_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp8_input.qi(tmp0_desc, 1);
+            tmp5_local1 = tmp8_input.aj(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp8_input.si(tmp0_desc, 2, tmp9_cached[2], tmp6_local2);
+            tmp6_local2 = tmp8_input.cj(tmp0_desc, 2, tmp9_cached[2], tmp6_local2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp8_input.ui(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
+            tmp7_local3 = tmp8_input.ej(tmp0_desc, 3, StringSerializer_getInstance(), tmp7_local3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp8_input.hi(tmp0_desc);
+    tmp8_input.ri(tmp0_desc);
     return HttpRequestSpec_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, null);
   };
   protoOf($serializer_5).qf = function () {
-    return this.v1b_1;
+    return this.j1c_1;
   };
-  protoOf($serializer_5).kp = function () {
-    var tmp0_cached = Companion_getInstance_5().u1b_1;
+  protoOf($serializer_5).up = function () {
+    var tmp0_cached = Companion_getInstance_5().i1c_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
@@ -2988,7 +3163,7 @@
   }
   function HttpRequestSpec_init_$Init$(seen0, method, path, headers, body, serializationConstructorMarker, $this) {
     if (!(3 === (3 & seen0))) {
-      throwMissingFieldException(seen0, 3, $serializer_getInstance_5().v1b_1);
+      throwMissingFieldException(seen0, 3, $serializer_getInstance_5().j1c_1);
     }
     $this.method = method;
     $this.path = path;
@@ -3014,27 +3189,27 @@
     this.headers = headers;
     this.body = body;
   }
-  protoOf(HttpRequestSpec).x1b = function () {
+  protoOf(HttpRequestSpec).l1c = function () {
     return this.method;
   };
-  protoOf(HttpRequestSpec).y1b = function () {
+  protoOf(HttpRequestSpec).m1c = function () {
     return this.path;
   };
-  protoOf(HttpRequestSpec).z1b = function () {
+  protoOf(HttpRequestSpec).n1c = function () {
     return this.headers;
   };
-  protoOf(HttpRequestSpec).a1c = function () {
+  protoOf(HttpRequestSpec).o1c = function () {
     return this.body;
   };
   protoOf(HttpRequestSpec).headerEntries = function () {
     // Inline function 'kotlin.collections.map' call
     var this_0 = this.headers;
     // Inline function 'kotlin.collections.mapTo' call
-    var destination = ArrayList_init_$Create$_0(this_0.i());
+    var destination = ArrayList_init_$Create$_0(this_0.l());
     // Inline function 'kotlin.collections.iterator' call
-    var tmp0_iterator = this_0.b2().f();
-    while (tmp0_iterator.g()) {
-      var item = tmp0_iterator.h();
+    var tmp0_iterator = this_0.b2().i();
+    while (tmp0_iterator.j()) {
+      var item = tmp0_iterator.k();
       // Inline function 'com.cramagotchi.network.HttpRequestSpec.headerEntries.<anonymous>' call
       var tmp$ret$1 = new HttpHeader(item.u1(), item.v1());
       destination.d(tmp$ret$1);
@@ -3047,13 +3222,13 @@
   protoOf(HttpRequestSpec).zb = function () {
     return this.path;
   };
-  protoOf(HttpRequestSpec).v19 = function () {
+  protoOf(HttpRequestSpec).g1a = function () {
     return this.headers;
   };
-  protoOf(HttpRequestSpec).w19 = function () {
+  protoOf(HttpRequestSpec).h1a = function () {
     return this.body;
   };
-  protoOf(HttpRequestSpec).b1c = function (method, path, headers, body) {
+  protoOf(HttpRequestSpec).p1c = function (method, path, headers, body) {
     return new HttpRequestSpec(method, path, headers, body);
   };
   protoOf(HttpRequestSpec).copy = function (method, path, headers, body, $super) {
@@ -3061,7 +3236,7 @@
     path = path === VOID ? this.path : path;
     headers = headers === VOID ? this.headers : headers;
     body = body === VOID ? this.body : body;
-    return this.b1c(method, path, headers, body);
+    return this.p1c(method, path, headers, body);
   };
   protoOf(HttpRequestSpec).toString = function () {
     return 'HttpRequestSpec(method=' + this.method + ', path=' + this.path + ', headers=' + toString(this.headers) + ', body=' + this.body + ')';
@@ -3095,10 +3270,10 @@
     this.registration = registration;
     this.failure = failure;
   }
-  protoOf(RegisterOutcome).c1c = function () {
+  protoOf(RegisterOutcome).q1c = function () {
     return this.registration;
   };
-  protoOf(RegisterOutcome).d1c = function () {
+  protoOf(RegisterOutcome).r1c = function () {
     return this.failure;
   };
   protoOf(RegisterOutcome).yb = function () {
@@ -3107,13 +3282,13 @@
   protoOf(RegisterOutcome).zb = function () {
     return this.failure;
   };
-  protoOf(RegisterOutcome).e1c = function (registration, failure) {
+  protoOf(RegisterOutcome).s1c = function (registration, failure) {
     return new RegisterOutcome(registration, failure);
   };
   protoOf(RegisterOutcome).copy = function (registration, failure, $super) {
     registration = registration === VOID ? this.registration : registration;
     failure = failure === VOID ? this.failure : failure;
-    return this.e1c(registration, failure);
+    return this.s1c(registration, failure);
   };
   protoOf(RegisterOutcome).toString = function () {
     return 'RegisterOutcome(registration=' + toString_0(this.registration) + ', failure=' + toString_0(this.failure) + ')';
@@ -3141,10 +3316,10 @@
     this.snapshot = snapshot;
     this.failure = failure;
   }
-  protoOf(SnapshotOutcome).f1c = function () {
+  protoOf(SnapshotOutcome).t1c = function () {
     return this.snapshot;
   };
-  protoOf(SnapshotOutcome).d1c = function () {
+  protoOf(SnapshotOutcome).r1c = function () {
     return this.failure;
   };
   protoOf(SnapshotOutcome).yb = function () {
@@ -3153,13 +3328,13 @@
   protoOf(SnapshotOutcome).zb = function () {
     return this.failure;
   };
-  protoOf(SnapshotOutcome).g1c = function (snapshot, failure) {
+  protoOf(SnapshotOutcome).u1c = function (snapshot, failure) {
     return new SnapshotOutcome(snapshot, failure);
   };
   protoOf(SnapshotOutcome).copy = function (snapshot, failure, $super) {
     snapshot = snapshot === VOID ? this.snapshot : snapshot;
     failure = failure === VOID ? this.failure : failure;
-    return this.g1c(snapshot, failure);
+    return this.u1c(snapshot, failure);
   };
   protoOf(SnapshotOutcome).toString = function () {
     return 'SnapshotOutcome(snapshot=' + toString_0(this.snapshot) + ', failure=' + toString_0(this.failure) + ')';
@@ -3206,26 +3381,26 @@
     return NetworkErrorKind_MALFORMED_instance;
   }
   function StorageRepository$json$lambda($this$Json) {
-    $this$Json.cy_1 = true;
-    $this$Json.ay_1 = true;
+    $this$Json.ly_1 = true;
+    $this$Json.jy_1 = true;
     return Unit_instance;
   }
   function StorageRepository() {
     StorageRepository_instance = this;
     this.STORAGE_KEY = 'cramagotchi_state';
     var tmp = this;
-    tmp.h1c_1 = Json(VOID, StorageRepository$json$lambda);
+    tmp.v1c_1 = Json(VOID, StorageRepository$json$lambda);
   }
-  protoOf(StorageRepository).i1c = function () {
+  protoOf(StorageRepository).w1c = function () {
     return this.STORAGE_KEY;
   };
   protoOf(StorageRepository).serialize = function (state) {
-    return this.h1c_1.ix(Companion_getInstance_3().j19(), state);
+    return this.v1c_1.rx(Companion_getInstance_3().t19(), state);
   };
   protoOf(StorageRepository).deserialize = function (jsonStr) {
     var tmp;
     try {
-      tmp = this.h1c_1.jx(Companion_getInstance_3().j19(), jsonStr);
+      tmp = this.v1c_1.sx(Companion_getInstance_3().t19(), jsonStr);
     } catch ($p) {
       var tmp_0;
       if ($p instanceof Exception) {
@@ -3237,7 +3412,7 @@
     }
     var decoded = tmp;
     if (decoded.exams.o() && !(decoded.examDateIso == null)) {
-      return decoded.copy(VOID, VOID, VOID, listOf(new Exam('exam-1', null, decoded.examDateIso)));
+      return decoded.copy(VOID, VOID, VOID, VOID, listOf(new Exam('exam-1', null, decoded.examDateIso)));
     }
     return decoded;
   };
@@ -3252,13 +3427,13 @@
     this.MIN_LENGTH = 6;
     this.MAX_LENGTH = 8;
   }
-  protoOf(FriendCode).j1c = function () {
+  protoOf(FriendCode).x1c = function () {
     return this.ALPHABET;
   };
-  protoOf(FriendCode).k1c = function () {
+  protoOf(FriendCode).y1c = function () {
     return this.MIN_LENGTH;
   };
-  protoOf(FriendCode).l1c = function () {
+  protoOf(FriendCode).z1c = function () {
     return this.MAX_LENGTH;
   };
   protoOf(FriendCode).normalize = function (raw) {
@@ -3322,9 +3497,9 @@
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.l1b_1 = [null, null, null, null, new ArrayListSerializer($serializer_getInstance_2()), null];
+    tmp.z1b_1 = [null, null, null, null, new ArrayListSerializer($serializer_getInstance_2()), null];
   }
-  protoOf(Companion_6).j19 = function () {
+  protoOf(Companion_6).t19 = function () {
     return $serializer_getInstance_6();
   };
   var Companion_instance_7;
@@ -3336,31 +3511,31 @@
   function $serializer_6() {
     $serializer_instance_6 = this;
     var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.PlayerSnapshot', this, 6);
-    tmp0_serialDesc.vo('code', false);
-    tmp0_serialDesc.vo('displayName', false);
-    tmp0_serialDesc.vo('currentStage', false);
-    tmp0_serialDesc.vo('currentHue', false);
-    tmp0_serialDesc.vo('collection', false);
-    tmp0_serialDesc.vo('updatedAt', false);
-    this.m1c_1 = tmp0_serialDesc;
+    tmp0_serialDesc.fp('code', false);
+    tmp0_serialDesc.fp('displayName', false);
+    tmp0_serialDesc.fp('currentStage', false);
+    tmp0_serialDesc.fp('currentHue', false);
+    tmp0_serialDesc.fp('collection', false);
+    tmp0_serialDesc.fp('updatedAt', false);
+    this.a1d_1 = tmp0_serialDesc;
   }
-  protoOf($serializer_6).n1c = function (encoder, value) {
-    var tmp0_desc = this.m1c_1;
-    var tmp1_output = encoder.gi(tmp0_desc);
-    var tmp2_cached = Companion_getInstance_6().l1b_1;
-    tmp1_output.vj(tmp0_desc, 0, value.code);
-    tmp1_output.vj(tmp0_desc, 1, value.displayName);
-    tmp1_output.vj(tmp0_desc, 2, value.currentStage);
-    tmp1_output.qj(tmp0_desc, 3, value.currentHue);
-    tmp1_output.xj(tmp0_desc, 4, tmp2_cached[4], value.collection);
-    tmp1_output.tj(tmp0_desc, 5, value.updatedAt);
-    tmp1_output.hi(tmp0_desc);
+  protoOf($serializer_6).b1d = function (encoder, value) {
+    var tmp0_desc = this.a1d_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_6().z1b_1;
+    tmp1_output.fk(tmp0_desc, 0, value.code);
+    tmp1_output.fk(tmp0_desc, 1, value.displayName);
+    tmp1_output.fk(tmp0_desc, 2, value.currentStage);
+    tmp1_output.ak(tmp0_desc, 3, value.currentHue);
+    tmp1_output.hk(tmp0_desc, 4, tmp2_cached[4], value.collection);
+    tmp1_output.dk(tmp0_desc, 5, value.updatedAt);
+    tmp1_output.ri(tmp0_desc);
   };
   protoOf($serializer_6).rf = function (encoder, value) {
-    return this.n1c(encoder, value instanceof PlayerSnapshot ? value : THROW_CCE());
+    return this.b1d(encoder, value instanceof PlayerSnapshot ? value : THROW_CCE());
   };
   protoOf($serializer_6).sf = function (decoder) {
-    var tmp0_desc = this.m1c_1;
+    var tmp0_desc = this.a1d_1;
     var tmp1_flag = true;
     var tmp2_index = 0;
     var tmp3_bitMask0 = 0;
@@ -3370,64 +3545,64 @@
     var tmp7_local3 = 0;
     var tmp8_local4 = null;
     var tmp9_local5 = 0.0;
-    var tmp10_input = decoder.gi(tmp0_desc);
-    var tmp11_cached = Companion_getInstance_6().l1b_1;
-    if (tmp10_input.wi()) {
-      tmp4_local0 = tmp10_input.qi(tmp0_desc, 0);
+    var tmp10_input = decoder.qi(tmp0_desc);
+    var tmp11_cached = Companion_getInstance_6().z1b_1;
+    if (tmp10_input.gj()) {
+      tmp4_local0 = tmp10_input.aj(tmp0_desc, 0);
       tmp3_bitMask0 = tmp3_bitMask0 | 1;
-      tmp5_local1 = tmp10_input.qi(tmp0_desc, 1);
+      tmp5_local1 = tmp10_input.aj(tmp0_desc, 1);
       tmp3_bitMask0 = tmp3_bitMask0 | 2;
-      tmp6_local2 = tmp10_input.qi(tmp0_desc, 2);
+      tmp6_local2 = tmp10_input.aj(tmp0_desc, 2);
       tmp3_bitMask0 = tmp3_bitMask0 | 4;
-      tmp7_local3 = tmp10_input.li(tmp0_desc, 3);
+      tmp7_local3 = tmp10_input.vi(tmp0_desc, 3);
       tmp3_bitMask0 = tmp3_bitMask0 | 8;
-      tmp8_local4 = tmp10_input.si(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
+      tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
       tmp3_bitMask0 = tmp3_bitMask0 | 16;
-      tmp9_local5 = tmp10_input.oi(tmp0_desc, 5);
+      tmp9_local5 = tmp10_input.yi(tmp0_desc, 5);
       tmp3_bitMask0 = tmp3_bitMask0 | 32;
     } else
       while (tmp1_flag) {
-        tmp2_index = tmp10_input.xi(tmp0_desc);
+        tmp2_index = tmp10_input.hj(tmp0_desc);
         switch (tmp2_index) {
           case -1:
             tmp1_flag = false;
             break;
           case 0:
-            tmp4_local0 = tmp10_input.qi(tmp0_desc, 0);
+            tmp4_local0 = tmp10_input.aj(tmp0_desc, 0);
             tmp3_bitMask0 = tmp3_bitMask0 | 1;
             break;
           case 1:
-            tmp5_local1 = tmp10_input.qi(tmp0_desc, 1);
+            tmp5_local1 = tmp10_input.aj(tmp0_desc, 1);
             tmp3_bitMask0 = tmp3_bitMask0 | 2;
             break;
           case 2:
-            tmp6_local2 = tmp10_input.qi(tmp0_desc, 2);
+            tmp6_local2 = tmp10_input.aj(tmp0_desc, 2);
             tmp3_bitMask0 = tmp3_bitMask0 | 4;
             break;
           case 3:
-            tmp7_local3 = tmp10_input.li(tmp0_desc, 3);
+            tmp7_local3 = tmp10_input.vi(tmp0_desc, 3);
             tmp3_bitMask0 = tmp3_bitMask0 | 8;
             break;
           case 4:
-            tmp8_local4 = tmp10_input.si(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
+            tmp8_local4 = tmp10_input.cj(tmp0_desc, 4, tmp11_cached[4], tmp8_local4);
             tmp3_bitMask0 = tmp3_bitMask0 | 16;
             break;
           case 5:
-            tmp9_local5 = tmp10_input.oi(tmp0_desc, 5);
+            tmp9_local5 = tmp10_input.yi(tmp0_desc, 5);
             tmp3_bitMask0 = tmp3_bitMask0 | 32;
             break;
           default:
             throw UnknownFieldException_init_$Create$(tmp2_index);
         }
       }
-    tmp10_input.hi(tmp0_desc);
+    tmp10_input.ri(tmp0_desc);
     return PlayerSnapshot_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, null);
   };
   protoOf($serializer_6).qf = function () {
-    return this.m1c_1;
+    return this.a1d_1;
   };
-  protoOf($serializer_6).kp = function () {
-    var tmp0_cached = Companion_getInstance_6().l1b_1;
+  protoOf($serializer_6).up = function () {
+    var tmp0_cached = Companion_getInstance_6().z1b_1;
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
@@ -3441,7 +3616,7 @@
   }
   function PlayerSnapshot_init_$Init$(seen0, code, displayName, currentStage, currentHue, collection, updatedAt, serializationConstructorMarker, $this) {
     if (!(63 === (63 & seen0))) {
-      throwMissingFieldException(seen0, 63, $serializer_getInstance_6().m1c_1);
+      throwMissingFieldException(seen0, 63, $serializer_getInstance_6().a1d_1);
     }
     $this.code = code;
     $this.displayName = displayName;
@@ -3463,22 +3638,22 @@
     this.collection = collection;
     this.updatedAt = updatedAt;
   }
-  protoOf(PlayerSnapshot).p1b = function () {
+  protoOf(PlayerSnapshot).d1c = function () {
     return this.code;
   };
-  protoOf(PlayerSnapshot).o1c = function () {
+  protoOf(PlayerSnapshot).c1d = function () {
     return this.displayName;
   };
-  protoOf(PlayerSnapshot).p1c = function () {
+  protoOf(PlayerSnapshot).d1d = function () {
     return this.currentStage;
   };
-  protoOf(PlayerSnapshot).q1c = function () {
+  protoOf(PlayerSnapshot).e1d = function () {
     return this.currentHue;
   };
-  protoOf(PlayerSnapshot).i1b = function () {
+  protoOf(PlayerSnapshot).w1b = function () {
     return this.collection;
   };
-  protoOf(PlayerSnapshot).r1c = function () {
+  protoOf(PlayerSnapshot).f1d = function () {
     return this.updatedAt;
   };
   protoOf(PlayerSnapshot).yb = function () {
@@ -3487,19 +3662,19 @@
   protoOf(PlayerSnapshot).zb = function () {
     return this.displayName;
   };
-  protoOf(PlayerSnapshot).v19 = function () {
+  protoOf(PlayerSnapshot).g1a = function () {
     return this.currentStage;
   };
-  protoOf(PlayerSnapshot).w19 = function () {
+  protoOf(PlayerSnapshot).h1a = function () {
     return this.currentHue;
   };
-  protoOf(PlayerSnapshot).x19 = function () {
+  protoOf(PlayerSnapshot).i1a = function () {
     return this.collection;
   };
-  protoOf(PlayerSnapshot).y19 = function () {
+  protoOf(PlayerSnapshot).j1a = function () {
     return this.updatedAt;
   };
-  protoOf(PlayerSnapshot).s1c = function (code, displayName, currentStage, currentHue, collection, updatedAt) {
+  protoOf(PlayerSnapshot).g1d = function (code, displayName, currentStage, currentHue, collection, updatedAt) {
     return new PlayerSnapshot(code, displayName, currentStage, currentHue, collection, updatedAt);
   };
   protoOf(PlayerSnapshot).copy = function (code, displayName, currentStage, currentHue, collection, updatedAt, $super) {
@@ -3509,7 +3684,7 @@
     currentHue = currentHue === VOID ? this.currentHue : currentHue;
     collection = collection === VOID ? this.collection : collection;
     updatedAt = updatedAt === VOID ? this.updatedAt : updatedAt;
-    return this.s1c(code, displayName, currentStage, currentHue, collection, updatedAt);
+    return this.g1d(code, displayName, currentStage, currentHue, collection, updatedAt);
   };
   protoOf(PlayerSnapshot).toString = function () {
     return 'PlayerSnapshot(code=' + this.code + ', displayName=' + this.displayName + ', currentStage=' + this.currentStage + ', currentHue=' + this.currentHue + ', collection=' + toString(this.collection) + ', updatedAt=' + this.updatedAt + ')';
@@ -3556,12 +3731,1590 @@
   function SnapshotPushPolicy() {
   }
   protoOf(SnapshotPushPolicy).shouldPush = function (lastPushedCollectionSize, state) {
-    return state.collection.i() > lastPushedCollectionSize;
+    return state.collection.l() > lastPushedCollectionSize;
   };
   var SnapshotPushPolicy_instance;
   function SnapshotPushPolicy_getInstance() {
     return SnapshotPushPolicy_instance;
   }
+  function Companion_7() {
+    Companion_instance_8 = this;
+    var tmp = this;
+    // Inline function 'kotlin.arrayOf' call
+    var tmp_0 = getKClass(SyncEvent);
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp_1 = [getKClass(ExamAdded), getKClass(ExamDeleted), getKClass(ExamEdited), getKClass(MonsterRenamed), getKClass(TaskAdded), getKClass(TaskCompleted), getKClass(TaskDeleted), getKClass(TaskEdited)];
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp_2 = [$serializer_getInstance_13(), $serializer_getInstance_15(), $serializer_getInstance_14(), $serializer_getInstance_16(), $serializer_getInstance_9(), $serializer_getInstance_10(), $serializer_getInstance_12(), $serializer_getInstance_11()];
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp$ret$8 = [];
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp.h1d_1 = [null, SealedClassSerializer_init_$Create$('com.cramagotchi.sync.SyncEvent', tmp_0, tmp_1, tmp_2, tmp$ret$8)];
+  }
+  protoOf(Companion_7).t19 = function () {
+    return $serializer_getInstance_7();
+  };
+  var Companion_instance_8;
+  function Companion_getInstance_7() {
+    if (Companion_instance_8 == null)
+      new Companion_7();
+    return Companion_instance_8;
+  }
+  function $serializer_7() {
+    $serializer_instance_7 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.SyncEnvelope', this, 2);
+    tmp0_serialDesc.fp('seq', true);
+    tmp0_serialDesc.fp('event', false);
+    this.i1d_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_7).j1d = function (encoder, value) {
+    var tmp0_desc = this.i1d_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    var tmp2_cached = Companion_getInstance_7().h1d_1;
+    if (tmp1_output.nk(tmp0_desc, 0) ? true : !(value.seq == null)) {
+      tmp1_output.jk(tmp0_desc, 0, LongSerializer_getInstance(), value.seq);
+    }
+    tmp1_output.hk(tmp0_desc, 1, tmp2_cached[1], value.event);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_7).rf = function (encoder, value) {
+    return this.j1d(encoder, value instanceof SyncEnvelope ? value : THROW_CCE());
+  };
+  protoOf($serializer_7).sf = function (decoder) {
+    var tmp0_desc = this.i1d_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = null;
+    var tmp6_input = decoder.qi(tmp0_desc);
+    var tmp7_cached = Companion_getInstance_7().h1d_1;
+    if (tmp6_input.gj()) {
+      tmp4_local0 = tmp6_input.ej(tmp0_desc, 0, LongSerializer_getInstance(), tmp4_local0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp6_input.cj(tmp0_desc, 1, tmp7_cached[1], tmp5_local1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp6_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp6_input.ej(tmp0_desc, 0, LongSerializer_getInstance(), tmp4_local0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp6_input.cj(tmp0_desc, 1, tmp7_cached[1], tmp5_local1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp6_input.ri(tmp0_desc);
+    return SyncEnvelope_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, null);
+  };
+  protoOf($serializer_7).qf = function () {
+    return this.i1d_1;
+  };
+  protoOf($serializer_7).up = function () {
+    var tmp0_cached = Companion_getInstance_7().h1d_1;
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [get_nullable(LongSerializer_getInstance()), tmp0_cached[1]];
+  };
+  var $serializer_instance_7;
+  function $serializer_getInstance_7() {
+    if ($serializer_instance_7 == null)
+      new $serializer_7();
+    return $serializer_instance_7;
+  }
+  function SyncEnvelope_init_$Init$(seen0, seq, event, serializationConstructorMarker, $this) {
+    if (!(2 === (2 & seen0))) {
+      throwMissingFieldException(seen0, 2, $serializer_getInstance_7().i1d_1);
+    }
+    if (0 === (seen0 & 1))
+      $this.seq = null;
+    else
+      $this.seq = seq;
+    $this.event = event;
+    return $this;
+  }
+  function SyncEnvelope_init_$Create$(seen0, seq, event, serializationConstructorMarker) {
+    return SyncEnvelope_init_$Init$(seen0, seq, event, serializationConstructorMarker, objectCreate(protoOf(SyncEnvelope)));
+  }
+  function SyncEnvelope(seq, event) {
+    Companion_getInstance_7();
+    seq = seq === VOID ? null : seq;
+    this.seq = seq;
+    this.event = event;
+  }
+  protoOf(SyncEnvelope).k1d = function () {
+    return this.seq;
+  };
+  protoOf(SyncEnvelope).l1d = function () {
+    return this.event;
+  };
+  protoOf(SyncEnvelope).yb = function () {
+    return this.seq;
+  };
+  protoOf(SyncEnvelope).zb = function () {
+    return this.event;
+  };
+  protoOf(SyncEnvelope).m1d = function (seq, event) {
+    return new SyncEnvelope(seq, event);
+  };
+  protoOf(SyncEnvelope).copy = function (seq, event, $super) {
+    seq = seq === VOID ? this.seq : seq;
+    event = event === VOID ? this.event : event;
+    return this.m1d(seq, event);
+  };
+  protoOf(SyncEnvelope).toString = function () {
+    return 'SyncEnvelope(seq=' + toString_0(this.seq) + ', event=' + toString(this.event) + ')';
+  };
+  protoOf(SyncEnvelope).hashCode = function () {
+    var result = this.seq == null ? 0 : this.seq.hashCode();
+    result = imul(result, 31) + hashCode(this.event) | 0;
+    return result;
+  };
+  protoOf(SyncEnvelope).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof SyncEnvelope))
+      return false;
+    var tmp0_other_with_cast = other instanceof SyncEnvelope ? other : THROW_CCE();
+    if (!equals(this.seq, tmp0_other_with_cast.seq))
+      return false;
+    if (!equals(this.event, tmp0_other_with_cast.event))
+      return false;
+    return true;
+  };
+  function Companion_8() {
+  }
+  protoOf(Companion_8).t19 = function () {
+    return $serializer_getInstance_8();
+  };
+  var Companion_instance_9;
+  function Companion_getInstance_8() {
+    return Companion_instance_9;
+  }
+  function $serializer_8() {
+    $serializer_instance_8 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.SyncAck', this, 2);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('seq', false);
+    this.n1d_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_8).o1d = function (encoder, value) {
+    var tmp0_desc = this.n1d_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.eventId);
+    tmp1_output.bk(tmp0_desc, 1, value.seq);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_8).rf = function (encoder, value) {
+    return this.o1d(encoder, value instanceof SyncAck ? value : THROW_CCE());
+  };
+  protoOf($serializer_8).sf = function (decoder) {
+    var tmp0_desc = this.n1d_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = new Long(0, 0);
+    var tmp6_input = decoder.qi(tmp0_desc);
+    if (tmp6_input.gj()) {
+      tmp4_local0 = tmp6_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp6_input.wi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp6_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp6_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp6_input.wi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp6_input.ri(tmp0_desc);
+    return SyncAck_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, null);
+  };
+  protoOf($serializer_8).qf = function () {
+    return this.n1d_1;
+  };
+  protoOf($serializer_8).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), LongSerializer_getInstance()];
+  };
+  var $serializer_instance_8;
+  function $serializer_getInstance_8() {
+    if ($serializer_instance_8 == null)
+      new $serializer_8();
+    return $serializer_instance_8;
+  }
+  function SyncAck_init_$Init$(seen0, eventId, seq, serializationConstructorMarker, $this) {
+    if (!(3 === (3 & seen0))) {
+      throwMissingFieldException(seen0, 3, $serializer_getInstance_8().n1d_1);
+    }
+    $this.eventId = eventId;
+    $this.seq = seq;
+    return $this;
+  }
+  function SyncAck_init_$Create$(seen0, eventId, seq, serializationConstructorMarker) {
+    return SyncAck_init_$Init$(seen0, eventId, seq, serializationConstructorMarker, objectCreate(protoOf(SyncAck)));
+  }
+  function SyncAck(eventId, seq) {
+    this.eventId = eventId;
+    this.seq = seq;
+  }
+  protoOf(SyncAck).p1d = function () {
+    return this.eventId;
+  };
+  protoOf(SyncAck).k1d = function () {
+    return this.seq;
+  };
+  protoOf(SyncAck).yb = function () {
+    return this.eventId;
+  };
+  protoOf(SyncAck).zb = function () {
+    return this.seq;
+  };
+  protoOf(SyncAck).q1d = function (eventId, seq) {
+    return new SyncAck(eventId, seq);
+  };
+  protoOf(SyncAck).copy = function (eventId, seq, $super) {
+    eventId = eventId === VOID ? this.eventId : eventId;
+    seq = seq === VOID ? this.seq : seq;
+    return this.q1d(eventId, seq);
+  };
+  protoOf(SyncAck).toString = function () {
+    return 'SyncAck(eventId=' + this.eventId + ', seq=' + this.seq.toString() + ')';
+  };
+  protoOf(SyncAck).hashCode = function () {
+    var result = getStringHashCode(this.eventId);
+    result = imul(result, 31) + this.seq.hashCode() | 0;
+    return result;
+  };
+  protoOf(SyncAck).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof SyncAck))
+      return false;
+    var tmp0_other_with_cast = other instanceof SyncAck ? other : THROW_CCE();
+    if (!(this.eventId === tmp0_other_with_cast.eventId))
+      return false;
+    if (!this.seq.equals(tmp0_other_with_cast.seq))
+      return false;
+    return true;
+  };
+  function Companion_9() {
+  }
+  protoOf(Companion_9).t19 = function () {
+    var tmp = getKClass(SyncEvent);
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp_0 = [getKClass(ExamAdded), getKClass(ExamDeleted), getKClass(ExamEdited), getKClass(MonsterRenamed), getKClass(TaskAdded), getKClass(TaskCompleted), getKClass(TaskDeleted), getKClass(TaskEdited)];
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp_1 = [$serializer_getInstance_13(), $serializer_getInstance_15(), $serializer_getInstance_14(), $serializer_getInstance_16(), $serializer_getInstance_9(), $serializer_getInstance_10(), $serializer_getInstance_12(), $serializer_getInstance_11()];
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp$ret$8 = [];
+    return SealedClassSerializer_init_$Create$('com.cramagotchi.sync.SyncEvent', tmp, tmp_0, tmp_1, tmp$ret$8);
+  };
+  protoOf(Companion_9).r1d = function (typeParamsSerializers) {
+    return this.t19();
+  };
+  var Companion_instance_10;
+  function Companion_getInstance_9() {
+    return Companion_instance_10;
+  }
+  function SyncEvent() {
+  }
+  function Companion_10() {
+  }
+  protoOf(Companion_10).t19 = function () {
+    return $serializer_getInstance_9();
+  };
+  var Companion_instance_11;
+  function Companion_getInstance_10() {
+    return Companion_instance_11;
+  }
+  function $serializer_9() {
+    $serializer_instance_9 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.TaskAdded', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('task', false);
+    this.t1d_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_9).u1d = function (encoder, value) {
+    var tmp0_desc = this.t1d_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.v1d_1);
+    tmp1_output.dk(tmp0_desc, 1, value.w1d_1);
+    tmp1_output.hk(tmp0_desc, 2, $serializer_getInstance(), value.task);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_9).rf = function (encoder, value) {
+    return this.u1d(encoder, value instanceof TaskAdded ? value : THROW_CCE());
+  };
+  protoOf($serializer_9).sf = function (decoder) {
+    var tmp0_desc = this.t1d_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance(), tmp6_local2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance(), tmp6_local2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return TaskAdded_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_9).qf = function () {
+    return this.t1d_1;
+  };
+  protoOf($serializer_9).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), $serializer_getInstance()];
+  };
+  var $serializer_instance_9;
+  function $serializer_getInstance_9() {
+    if ($serializer_instance_9 == null)
+      new $serializer_9();
+    return $serializer_instance_9;
+  }
+  function TaskAdded_init_$Init$(seen0, eventId, clientTs, task, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_9().t1d_1);
+    }
+    $this.v1d_1 = eventId;
+    $this.w1d_1 = clientTs;
+    $this.task = task;
+    return $this;
+  }
+  function TaskAdded_init_$Create$(seen0, eventId, clientTs, task, serializationConstructorMarker) {
+    return TaskAdded_init_$Init$(seen0, eventId, clientTs, task, serializationConstructorMarker, objectCreate(protoOf(TaskAdded)));
+  }
+  function TaskAdded(eventId, clientTs, task) {
+    this.v1d_1 = eventId;
+    this.w1d_1 = clientTs;
+    this.task = task;
+  }
+  protoOf(TaskAdded).p1d = function () {
+    return this.v1d_1;
+  };
+  protoOf(TaskAdded).s1d = function () {
+    return this.w1d_1;
+  };
+  protoOf(TaskAdded).x1d = function () {
+    return this.task;
+  };
+  protoOf(TaskAdded).yb = function () {
+    return this.v1d_1;
+  };
+  protoOf(TaskAdded).zb = function () {
+    return this.w1d_1;
+  };
+  protoOf(TaskAdded).g1a = function () {
+    return this.task;
+  };
+  protoOf(TaskAdded).y1d = function (eventId, clientTs, task) {
+    return new TaskAdded(eventId, clientTs, task);
+  };
+  protoOf(TaskAdded).copy = function (eventId, clientTs, task, $super) {
+    eventId = eventId === VOID ? this.v1d_1 : eventId;
+    clientTs = clientTs === VOID ? this.w1d_1 : clientTs;
+    task = task === VOID ? this.task : task;
+    return this.y1d(eventId, clientTs, task);
+  };
+  protoOf(TaskAdded).toString = function () {
+    return 'TaskAdded(eventId=' + this.v1d_1 + ', clientTs=' + this.w1d_1 + ', task=' + this.task.toString() + ')';
+  };
+  protoOf(TaskAdded).hashCode = function () {
+    var result = getStringHashCode(this.v1d_1);
+    result = imul(result, 31) + getNumberHashCode(this.w1d_1) | 0;
+    result = imul(result, 31) + this.task.hashCode() | 0;
+    return result;
+  };
+  protoOf(TaskAdded).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof TaskAdded))
+      return false;
+    var tmp0_other_with_cast = other instanceof TaskAdded ? other : THROW_CCE();
+    if (!(this.v1d_1 === tmp0_other_with_cast.v1d_1))
+      return false;
+    if (!equals(this.w1d_1, tmp0_other_with_cast.w1d_1))
+      return false;
+    if (!this.task.equals(tmp0_other_with_cast.task))
+      return false;
+    return true;
+  };
+  function Companion_11() {
+  }
+  protoOf(Companion_11).t19 = function () {
+    return $serializer_getInstance_10();
+  };
+  var Companion_instance_12;
+  function Companion_getInstance_11() {
+    return Companion_instance_12;
+  }
+  function $serializer_10() {
+    $serializer_instance_10 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.TaskCompleted', this, 5);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('taskId', false);
+    tmp0_serialDesc.fp('awardedXp', false);
+    tmp0_serialDesc.fp('completedAt', false);
+    this.z1d_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_10).a1e = function (encoder, value) {
+    var tmp0_desc = this.z1d_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.b1e_1);
+    tmp1_output.dk(tmp0_desc, 1, value.c1e_1);
+    tmp1_output.fk(tmp0_desc, 2, value.taskId);
+    tmp1_output.ak(tmp0_desc, 3, value.awardedXp);
+    tmp1_output.dk(tmp0_desc, 4, value.completedAt);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_10).rf = function (encoder, value) {
+    return this.a1e(encoder, value instanceof TaskCompleted ? value : THROW_CCE());
+  };
+  protoOf($serializer_10).sf = function (decoder) {
+    var tmp0_desc = this.z1d_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_local3 = 0;
+    var tmp8_local4 = 0.0;
+    var tmp9_input = decoder.qi(tmp0_desc);
+    if (tmp9_input.gj()) {
+      tmp4_local0 = tmp9_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp9_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp9_input.aj(tmp0_desc, 2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+      tmp7_local3 = tmp9_input.vi(tmp0_desc, 3);
+      tmp3_bitMask0 = tmp3_bitMask0 | 8;
+      tmp8_local4 = tmp9_input.yi(tmp0_desc, 4);
+      tmp3_bitMask0 = tmp3_bitMask0 | 16;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp9_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp9_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp9_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp9_input.aj(tmp0_desc, 2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          case 3:
+            tmp7_local3 = tmp9_input.vi(tmp0_desc, 3);
+            tmp3_bitMask0 = tmp3_bitMask0 | 8;
+            break;
+          case 4:
+            tmp8_local4 = tmp9_input.yi(tmp0_desc, 4);
+            tmp3_bitMask0 = tmp3_bitMask0 | 16;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp9_input.ri(tmp0_desc);
+    return TaskCompleted_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, null);
+  };
+  protoOf($serializer_10).qf = function () {
+    return this.z1d_1;
+  };
+  protoOf($serializer_10).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), StringSerializer_getInstance(), IntSerializer_getInstance(), DoubleSerializer_getInstance()];
+  };
+  var $serializer_instance_10;
+  function $serializer_getInstance_10() {
+    if ($serializer_instance_10 == null)
+      new $serializer_10();
+    return $serializer_instance_10;
+  }
+  function TaskCompleted_init_$Init$(seen0, eventId, clientTs, taskId, awardedXp, completedAt, serializationConstructorMarker, $this) {
+    if (!(31 === (31 & seen0))) {
+      throwMissingFieldException(seen0, 31, $serializer_getInstance_10().z1d_1);
+    }
+    $this.b1e_1 = eventId;
+    $this.c1e_1 = clientTs;
+    $this.taskId = taskId;
+    $this.awardedXp = awardedXp;
+    $this.completedAt = completedAt;
+    return $this;
+  }
+  function TaskCompleted_init_$Create$(seen0, eventId, clientTs, taskId, awardedXp, completedAt, serializationConstructorMarker) {
+    return TaskCompleted_init_$Init$(seen0, eventId, clientTs, taskId, awardedXp, completedAt, serializationConstructorMarker, objectCreate(protoOf(TaskCompleted)));
+  }
+  function TaskCompleted(eventId, clientTs, taskId, awardedXp, completedAt) {
+    this.b1e_1 = eventId;
+    this.c1e_1 = clientTs;
+    this.taskId = taskId;
+    this.awardedXp = awardedXp;
+    this.completedAt = completedAt;
+  }
+  protoOf(TaskCompleted).p1d = function () {
+    return this.b1e_1;
+  };
+  protoOf(TaskCompleted).s1d = function () {
+    return this.c1e_1;
+  };
+  protoOf(TaskCompleted).d1e = function () {
+    return this.taskId;
+  };
+  protoOf(TaskCompleted).e1a = function () {
+    return this.awardedXp;
+  };
+  protoOf(TaskCompleted).c1a = function () {
+    return this.completedAt;
+  };
+  protoOf(TaskCompleted).yb = function () {
+    return this.b1e_1;
+  };
+  protoOf(TaskCompleted).zb = function () {
+    return this.c1e_1;
+  };
+  protoOf(TaskCompleted).g1a = function () {
+    return this.taskId;
+  };
+  protoOf(TaskCompleted).h1a = function () {
+    return this.awardedXp;
+  };
+  protoOf(TaskCompleted).i1a = function () {
+    return this.completedAt;
+  };
+  protoOf(TaskCompleted).e1e = function (eventId, clientTs, taskId, awardedXp, completedAt) {
+    return new TaskCompleted(eventId, clientTs, taskId, awardedXp, completedAt);
+  };
+  protoOf(TaskCompleted).copy = function (eventId, clientTs, taskId, awardedXp, completedAt, $super) {
+    eventId = eventId === VOID ? this.b1e_1 : eventId;
+    clientTs = clientTs === VOID ? this.c1e_1 : clientTs;
+    taskId = taskId === VOID ? this.taskId : taskId;
+    awardedXp = awardedXp === VOID ? this.awardedXp : awardedXp;
+    completedAt = completedAt === VOID ? this.completedAt : completedAt;
+    return this.e1e(eventId, clientTs, taskId, awardedXp, completedAt);
+  };
+  protoOf(TaskCompleted).toString = function () {
+    return 'TaskCompleted(eventId=' + this.b1e_1 + ', clientTs=' + this.c1e_1 + ', taskId=' + this.taskId + ', awardedXp=' + this.awardedXp + ', completedAt=' + this.completedAt + ')';
+  };
+  protoOf(TaskCompleted).hashCode = function () {
+    var result = getStringHashCode(this.b1e_1);
+    result = imul(result, 31) + getNumberHashCode(this.c1e_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.taskId) | 0;
+    result = imul(result, 31) + this.awardedXp | 0;
+    result = imul(result, 31) + getNumberHashCode(this.completedAt) | 0;
+    return result;
+  };
+  protoOf(TaskCompleted).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof TaskCompleted))
+      return false;
+    var tmp0_other_with_cast = other instanceof TaskCompleted ? other : THROW_CCE();
+    if (!(this.b1e_1 === tmp0_other_with_cast.b1e_1))
+      return false;
+    if (!equals(this.c1e_1, tmp0_other_with_cast.c1e_1))
+      return false;
+    if (!(this.taskId === tmp0_other_with_cast.taskId))
+      return false;
+    if (!(this.awardedXp === tmp0_other_with_cast.awardedXp))
+      return false;
+    if (!equals(this.completedAt, tmp0_other_with_cast.completedAt))
+      return false;
+    return true;
+  };
+  function Companion_12() {
+  }
+  protoOf(Companion_12).t19 = function () {
+    return $serializer_getInstance_11();
+  };
+  var Companion_instance_13;
+  function Companion_getInstance_12() {
+    return Companion_instance_13;
+  }
+  function $serializer_11() {
+    $serializer_instance_11 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.TaskEdited', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('task', false);
+    this.f1e_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_11).g1e = function (encoder, value) {
+    var tmp0_desc = this.f1e_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.h1e_1);
+    tmp1_output.dk(tmp0_desc, 1, value.i1e_1);
+    tmp1_output.hk(tmp0_desc, 2, $serializer_getInstance(), value.task);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_11).rf = function (encoder, value) {
+    return this.g1e(encoder, value instanceof TaskEdited ? value : THROW_CCE());
+  };
+  protoOf($serializer_11).sf = function (decoder) {
+    var tmp0_desc = this.f1e_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance(), tmp6_local2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance(), tmp6_local2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return TaskEdited_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_11).qf = function () {
+    return this.f1e_1;
+  };
+  protoOf($serializer_11).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), $serializer_getInstance()];
+  };
+  var $serializer_instance_11;
+  function $serializer_getInstance_11() {
+    if ($serializer_instance_11 == null)
+      new $serializer_11();
+    return $serializer_instance_11;
+  }
+  function TaskEdited_init_$Init$(seen0, eventId, clientTs, task, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_11().f1e_1);
+    }
+    $this.h1e_1 = eventId;
+    $this.i1e_1 = clientTs;
+    $this.task = task;
+    return $this;
+  }
+  function TaskEdited_init_$Create$(seen0, eventId, clientTs, task, serializationConstructorMarker) {
+    return TaskEdited_init_$Init$(seen0, eventId, clientTs, task, serializationConstructorMarker, objectCreate(protoOf(TaskEdited)));
+  }
+  function TaskEdited(eventId, clientTs, task) {
+    this.h1e_1 = eventId;
+    this.i1e_1 = clientTs;
+    this.task = task;
+  }
+  protoOf(TaskEdited).p1d = function () {
+    return this.h1e_1;
+  };
+  protoOf(TaskEdited).s1d = function () {
+    return this.i1e_1;
+  };
+  protoOf(TaskEdited).x1d = function () {
+    return this.task;
+  };
+  protoOf(TaskEdited).yb = function () {
+    return this.h1e_1;
+  };
+  protoOf(TaskEdited).zb = function () {
+    return this.i1e_1;
+  };
+  protoOf(TaskEdited).g1a = function () {
+    return this.task;
+  };
+  protoOf(TaskEdited).y1d = function (eventId, clientTs, task) {
+    return new TaskEdited(eventId, clientTs, task);
+  };
+  protoOf(TaskEdited).copy = function (eventId, clientTs, task, $super) {
+    eventId = eventId === VOID ? this.h1e_1 : eventId;
+    clientTs = clientTs === VOID ? this.i1e_1 : clientTs;
+    task = task === VOID ? this.task : task;
+    return this.y1d(eventId, clientTs, task);
+  };
+  protoOf(TaskEdited).toString = function () {
+    return 'TaskEdited(eventId=' + this.h1e_1 + ', clientTs=' + this.i1e_1 + ', task=' + this.task.toString() + ')';
+  };
+  protoOf(TaskEdited).hashCode = function () {
+    var result = getStringHashCode(this.h1e_1);
+    result = imul(result, 31) + getNumberHashCode(this.i1e_1) | 0;
+    result = imul(result, 31) + this.task.hashCode() | 0;
+    return result;
+  };
+  protoOf(TaskEdited).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof TaskEdited))
+      return false;
+    var tmp0_other_with_cast = other instanceof TaskEdited ? other : THROW_CCE();
+    if (!(this.h1e_1 === tmp0_other_with_cast.h1e_1))
+      return false;
+    if (!equals(this.i1e_1, tmp0_other_with_cast.i1e_1))
+      return false;
+    if (!this.task.equals(tmp0_other_with_cast.task))
+      return false;
+    return true;
+  };
+  function Companion_13() {
+  }
+  protoOf(Companion_13).t19 = function () {
+    return $serializer_getInstance_12();
+  };
+  var Companion_instance_14;
+  function Companion_getInstance_13() {
+    return Companion_instance_14;
+  }
+  function $serializer_12() {
+    $serializer_instance_12 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.TaskDeleted', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('taskId', false);
+    this.j1e_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_12).k1e = function (encoder, value) {
+    var tmp0_desc = this.j1e_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.l1e_1);
+    tmp1_output.dk(tmp0_desc, 1, value.m1e_1);
+    tmp1_output.fk(tmp0_desc, 2, value.taskId);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_12).rf = function (encoder, value) {
+    return this.k1e(encoder, value instanceof TaskDeleted ? value : THROW_CCE());
+  };
+  protoOf($serializer_12).sf = function (decoder) {
+    var tmp0_desc = this.j1e_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return TaskDeleted_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_12).qf = function () {
+    return this.j1e_1;
+  };
+  protoOf($serializer_12).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), StringSerializer_getInstance()];
+  };
+  var $serializer_instance_12;
+  function $serializer_getInstance_12() {
+    if ($serializer_instance_12 == null)
+      new $serializer_12();
+    return $serializer_instance_12;
+  }
+  function TaskDeleted_init_$Init$(seen0, eventId, clientTs, taskId, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_12().j1e_1);
+    }
+    $this.l1e_1 = eventId;
+    $this.m1e_1 = clientTs;
+    $this.taskId = taskId;
+    return $this;
+  }
+  function TaskDeleted_init_$Create$(seen0, eventId, clientTs, taskId, serializationConstructorMarker) {
+    return TaskDeleted_init_$Init$(seen0, eventId, clientTs, taskId, serializationConstructorMarker, objectCreate(protoOf(TaskDeleted)));
+  }
+  function TaskDeleted(eventId, clientTs, taskId) {
+    this.l1e_1 = eventId;
+    this.m1e_1 = clientTs;
+    this.taskId = taskId;
+  }
+  protoOf(TaskDeleted).p1d = function () {
+    return this.l1e_1;
+  };
+  protoOf(TaskDeleted).s1d = function () {
+    return this.m1e_1;
+  };
+  protoOf(TaskDeleted).d1e = function () {
+    return this.taskId;
+  };
+  protoOf(TaskDeleted).yb = function () {
+    return this.l1e_1;
+  };
+  protoOf(TaskDeleted).zb = function () {
+    return this.m1e_1;
+  };
+  protoOf(TaskDeleted).g1a = function () {
+    return this.taskId;
+  };
+  protoOf(TaskDeleted).n1e = function (eventId, clientTs, taskId) {
+    return new TaskDeleted(eventId, clientTs, taskId);
+  };
+  protoOf(TaskDeleted).copy = function (eventId, clientTs, taskId, $super) {
+    eventId = eventId === VOID ? this.l1e_1 : eventId;
+    clientTs = clientTs === VOID ? this.m1e_1 : clientTs;
+    taskId = taskId === VOID ? this.taskId : taskId;
+    return this.n1e(eventId, clientTs, taskId);
+  };
+  protoOf(TaskDeleted).toString = function () {
+    return 'TaskDeleted(eventId=' + this.l1e_1 + ', clientTs=' + this.m1e_1 + ', taskId=' + this.taskId + ')';
+  };
+  protoOf(TaskDeleted).hashCode = function () {
+    var result = getStringHashCode(this.l1e_1);
+    result = imul(result, 31) + getNumberHashCode(this.m1e_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.taskId) | 0;
+    return result;
+  };
+  protoOf(TaskDeleted).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof TaskDeleted))
+      return false;
+    var tmp0_other_with_cast = other instanceof TaskDeleted ? other : THROW_CCE();
+    if (!(this.l1e_1 === tmp0_other_with_cast.l1e_1))
+      return false;
+    if (!equals(this.m1e_1, tmp0_other_with_cast.m1e_1))
+      return false;
+    if (!(this.taskId === tmp0_other_with_cast.taskId))
+      return false;
+    return true;
+  };
+  function Companion_14() {
+  }
+  protoOf(Companion_14).t19 = function () {
+    return $serializer_getInstance_13();
+  };
+  var Companion_instance_15;
+  function Companion_getInstance_14() {
+    return Companion_instance_15;
+  }
+  function $serializer_13() {
+    $serializer_instance_13 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.ExamAdded', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('exam', false);
+    this.o1e_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_13).p1e = function (encoder, value) {
+    var tmp0_desc = this.o1e_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.q1e_1);
+    tmp1_output.dk(tmp0_desc, 1, value.r1e_1);
+    tmp1_output.hk(tmp0_desc, 2, $serializer_getInstance_0(), value.exam);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_13).rf = function (encoder, value) {
+    return this.p1e(encoder, value instanceof ExamAdded ? value : THROW_CCE());
+  };
+  protoOf($serializer_13).sf = function (decoder) {
+    var tmp0_desc = this.o1e_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance_0(), tmp6_local2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance_0(), tmp6_local2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return ExamAdded_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_13).qf = function () {
+    return this.o1e_1;
+  };
+  protoOf($serializer_13).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), $serializer_getInstance_0()];
+  };
+  var $serializer_instance_13;
+  function $serializer_getInstance_13() {
+    if ($serializer_instance_13 == null)
+      new $serializer_13();
+    return $serializer_instance_13;
+  }
+  function ExamAdded_init_$Init$(seen0, eventId, clientTs, exam, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_13().o1e_1);
+    }
+    $this.q1e_1 = eventId;
+    $this.r1e_1 = clientTs;
+    $this.exam = exam;
+    return $this;
+  }
+  function ExamAdded_init_$Create$(seen0, eventId, clientTs, exam, serializationConstructorMarker) {
+    return ExamAdded_init_$Init$(seen0, eventId, clientTs, exam, serializationConstructorMarker, objectCreate(protoOf(ExamAdded)));
+  }
+  function ExamAdded(eventId, clientTs, exam) {
+    this.q1e_1 = eventId;
+    this.r1e_1 = clientTs;
+    this.exam = exam;
+  }
+  protoOf(ExamAdded).p1d = function () {
+    return this.q1e_1;
+  };
+  protoOf(ExamAdded).s1d = function () {
+    return this.r1e_1;
+  };
+  protoOf(ExamAdded).s1e = function () {
+    return this.exam;
+  };
+  protoOf(ExamAdded).yb = function () {
+    return this.q1e_1;
+  };
+  protoOf(ExamAdded).zb = function () {
+    return this.r1e_1;
+  };
+  protoOf(ExamAdded).g1a = function () {
+    return this.exam;
+  };
+  protoOf(ExamAdded).t1e = function (eventId, clientTs, exam) {
+    return new ExamAdded(eventId, clientTs, exam);
+  };
+  protoOf(ExamAdded).copy = function (eventId, clientTs, exam, $super) {
+    eventId = eventId === VOID ? this.q1e_1 : eventId;
+    clientTs = clientTs === VOID ? this.r1e_1 : clientTs;
+    exam = exam === VOID ? this.exam : exam;
+    return this.t1e(eventId, clientTs, exam);
+  };
+  protoOf(ExamAdded).toString = function () {
+    return 'ExamAdded(eventId=' + this.q1e_1 + ', clientTs=' + this.r1e_1 + ', exam=' + this.exam.toString() + ')';
+  };
+  protoOf(ExamAdded).hashCode = function () {
+    var result = getStringHashCode(this.q1e_1);
+    result = imul(result, 31) + getNumberHashCode(this.r1e_1) | 0;
+    result = imul(result, 31) + this.exam.hashCode() | 0;
+    return result;
+  };
+  protoOf(ExamAdded).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof ExamAdded))
+      return false;
+    var tmp0_other_with_cast = other instanceof ExamAdded ? other : THROW_CCE();
+    if (!(this.q1e_1 === tmp0_other_with_cast.q1e_1))
+      return false;
+    if (!equals(this.r1e_1, tmp0_other_with_cast.r1e_1))
+      return false;
+    if (!this.exam.equals(tmp0_other_with_cast.exam))
+      return false;
+    return true;
+  };
+  function Companion_15() {
+  }
+  protoOf(Companion_15).t19 = function () {
+    return $serializer_getInstance_14();
+  };
+  var Companion_instance_16;
+  function Companion_getInstance_15() {
+    return Companion_instance_16;
+  }
+  function $serializer_14() {
+    $serializer_instance_14 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.ExamEdited', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('exam', false);
+    this.u1e_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_14).v1e = function (encoder, value) {
+    var tmp0_desc = this.u1e_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.w1e_1);
+    tmp1_output.dk(tmp0_desc, 1, value.x1e_1);
+    tmp1_output.hk(tmp0_desc, 2, $serializer_getInstance_0(), value.exam);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_14).rf = function (encoder, value) {
+    return this.v1e(encoder, value instanceof ExamEdited ? value : THROW_CCE());
+  };
+  protoOf($serializer_14).sf = function (decoder) {
+    var tmp0_desc = this.u1e_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance_0(), tmp6_local2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.cj(tmp0_desc, 2, $serializer_getInstance_0(), tmp6_local2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return ExamEdited_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_14).qf = function () {
+    return this.u1e_1;
+  };
+  protoOf($serializer_14).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), $serializer_getInstance_0()];
+  };
+  var $serializer_instance_14;
+  function $serializer_getInstance_14() {
+    if ($serializer_instance_14 == null)
+      new $serializer_14();
+    return $serializer_instance_14;
+  }
+  function ExamEdited_init_$Init$(seen0, eventId, clientTs, exam, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_14().u1e_1);
+    }
+    $this.w1e_1 = eventId;
+    $this.x1e_1 = clientTs;
+    $this.exam = exam;
+    return $this;
+  }
+  function ExamEdited_init_$Create$(seen0, eventId, clientTs, exam, serializationConstructorMarker) {
+    return ExamEdited_init_$Init$(seen0, eventId, clientTs, exam, serializationConstructorMarker, objectCreate(protoOf(ExamEdited)));
+  }
+  function ExamEdited(eventId, clientTs, exam) {
+    this.w1e_1 = eventId;
+    this.x1e_1 = clientTs;
+    this.exam = exam;
+  }
+  protoOf(ExamEdited).p1d = function () {
+    return this.w1e_1;
+  };
+  protoOf(ExamEdited).s1d = function () {
+    return this.x1e_1;
+  };
+  protoOf(ExamEdited).s1e = function () {
+    return this.exam;
+  };
+  protoOf(ExamEdited).yb = function () {
+    return this.w1e_1;
+  };
+  protoOf(ExamEdited).zb = function () {
+    return this.x1e_1;
+  };
+  protoOf(ExamEdited).g1a = function () {
+    return this.exam;
+  };
+  protoOf(ExamEdited).t1e = function (eventId, clientTs, exam) {
+    return new ExamEdited(eventId, clientTs, exam);
+  };
+  protoOf(ExamEdited).copy = function (eventId, clientTs, exam, $super) {
+    eventId = eventId === VOID ? this.w1e_1 : eventId;
+    clientTs = clientTs === VOID ? this.x1e_1 : clientTs;
+    exam = exam === VOID ? this.exam : exam;
+    return this.t1e(eventId, clientTs, exam);
+  };
+  protoOf(ExamEdited).toString = function () {
+    return 'ExamEdited(eventId=' + this.w1e_1 + ', clientTs=' + this.x1e_1 + ', exam=' + this.exam.toString() + ')';
+  };
+  protoOf(ExamEdited).hashCode = function () {
+    var result = getStringHashCode(this.w1e_1);
+    result = imul(result, 31) + getNumberHashCode(this.x1e_1) | 0;
+    result = imul(result, 31) + this.exam.hashCode() | 0;
+    return result;
+  };
+  protoOf(ExamEdited).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof ExamEdited))
+      return false;
+    var tmp0_other_with_cast = other instanceof ExamEdited ? other : THROW_CCE();
+    if (!(this.w1e_1 === tmp0_other_with_cast.w1e_1))
+      return false;
+    if (!equals(this.x1e_1, tmp0_other_with_cast.x1e_1))
+      return false;
+    if (!this.exam.equals(tmp0_other_with_cast.exam))
+      return false;
+    return true;
+  };
+  function Companion_16() {
+  }
+  protoOf(Companion_16).t19 = function () {
+    return $serializer_getInstance_15();
+  };
+  var Companion_instance_17;
+  function Companion_getInstance_16() {
+    return Companion_instance_17;
+  }
+  function $serializer_15() {
+    $serializer_instance_15 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.ExamDeleted', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('examId', false);
+    this.y1e_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_15).z1e = function (encoder, value) {
+    var tmp0_desc = this.y1e_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.a1f_1);
+    tmp1_output.dk(tmp0_desc, 1, value.b1f_1);
+    tmp1_output.fk(tmp0_desc, 2, value.examId);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_15).rf = function (encoder, value) {
+    return this.z1e(encoder, value instanceof ExamDeleted ? value : THROW_CCE());
+  };
+  protoOf($serializer_15).sf = function (decoder) {
+    var tmp0_desc = this.y1e_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return ExamDeleted_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_15).qf = function () {
+    return this.y1e_1;
+  };
+  protoOf($serializer_15).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), StringSerializer_getInstance()];
+  };
+  var $serializer_instance_15;
+  function $serializer_getInstance_15() {
+    if ($serializer_instance_15 == null)
+      new $serializer_15();
+    return $serializer_instance_15;
+  }
+  function ExamDeleted_init_$Init$(seen0, eventId, clientTs, examId, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_15().y1e_1);
+    }
+    $this.a1f_1 = eventId;
+    $this.b1f_1 = clientTs;
+    $this.examId = examId;
+    return $this;
+  }
+  function ExamDeleted_init_$Create$(seen0, eventId, clientTs, examId, serializationConstructorMarker) {
+    return ExamDeleted_init_$Init$(seen0, eventId, clientTs, examId, serializationConstructorMarker, objectCreate(protoOf(ExamDeleted)));
+  }
+  function ExamDeleted(eventId, clientTs, examId) {
+    this.a1f_1 = eventId;
+    this.b1f_1 = clientTs;
+    this.examId = examId;
+  }
+  protoOf(ExamDeleted).p1d = function () {
+    return this.a1f_1;
+  };
+  protoOf(ExamDeleted).s1d = function () {
+    return this.b1f_1;
+  };
+  protoOf(ExamDeleted).c1f = function () {
+    return this.examId;
+  };
+  protoOf(ExamDeleted).yb = function () {
+    return this.a1f_1;
+  };
+  protoOf(ExamDeleted).zb = function () {
+    return this.b1f_1;
+  };
+  protoOf(ExamDeleted).g1a = function () {
+    return this.examId;
+  };
+  protoOf(ExamDeleted).n1e = function (eventId, clientTs, examId) {
+    return new ExamDeleted(eventId, clientTs, examId);
+  };
+  protoOf(ExamDeleted).copy = function (eventId, clientTs, examId, $super) {
+    eventId = eventId === VOID ? this.a1f_1 : eventId;
+    clientTs = clientTs === VOID ? this.b1f_1 : clientTs;
+    examId = examId === VOID ? this.examId : examId;
+    return this.n1e(eventId, clientTs, examId);
+  };
+  protoOf(ExamDeleted).toString = function () {
+    return 'ExamDeleted(eventId=' + this.a1f_1 + ', clientTs=' + this.b1f_1 + ', examId=' + this.examId + ')';
+  };
+  protoOf(ExamDeleted).hashCode = function () {
+    var result = getStringHashCode(this.a1f_1);
+    result = imul(result, 31) + getNumberHashCode(this.b1f_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.examId) | 0;
+    return result;
+  };
+  protoOf(ExamDeleted).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof ExamDeleted))
+      return false;
+    var tmp0_other_with_cast = other instanceof ExamDeleted ? other : THROW_CCE();
+    if (!(this.a1f_1 === tmp0_other_with_cast.a1f_1))
+      return false;
+    if (!equals(this.b1f_1, tmp0_other_with_cast.b1f_1))
+      return false;
+    if (!(this.examId === tmp0_other_with_cast.examId))
+      return false;
+    return true;
+  };
+  function Companion_17() {
+  }
+  protoOf(Companion_17).t19 = function () {
+    return $serializer_getInstance_16();
+  };
+  var Companion_instance_18;
+  function Companion_getInstance_17() {
+    return Companion_instance_18;
+  }
+  function $serializer_16() {
+    $serializer_instance_16 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.MonsterRenamed', this, 3);
+    tmp0_serialDesc.fp('eventId', false);
+    tmp0_serialDesc.fp('clientTs', false);
+    tmp0_serialDesc.fp('name', false);
+    this.d1f_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_16).e1f = function (encoder, value) {
+    var tmp0_desc = this.d1f_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    tmp1_output.fk(tmp0_desc, 0, value.f1f_1);
+    tmp1_output.dk(tmp0_desc, 1, value.g1f_1);
+    tmp1_output.fk(tmp0_desc, 2, value.name);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_16).rf = function (encoder, value) {
+    return this.e1f(encoder, value instanceof MonsterRenamed ? value : THROW_CCE());
+  };
+  protoOf($serializer_16).sf = function (decoder) {
+    var tmp0_desc = this.d1f_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = 0.0;
+    var tmp6_local2 = null;
+    var tmp7_input = decoder.qi(tmp0_desc);
+    if (tmp7_input.gj()) {
+      tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+      tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+      tmp3_bitMask0 = tmp3_bitMask0 | 4;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp7_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp7_input.aj(tmp0_desc, 0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp7_input.yi(tmp0_desc, 1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          case 2:
+            tmp6_local2 = tmp7_input.aj(tmp0_desc, 2);
+            tmp3_bitMask0 = tmp3_bitMask0 | 4;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp7_input.ri(tmp0_desc);
+    return MonsterRenamed_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, null);
+  };
+  protoOf($serializer_16).qf = function () {
+    return this.d1f_1;
+  };
+  protoOf($serializer_16).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [StringSerializer_getInstance(), DoubleSerializer_getInstance(), StringSerializer_getInstance()];
+  };
+  var $serializer_instance_16;
+  function $serializer_getInstance_16() {
+    if ($serializer_instance_16 == null)
+      new $serializer_16();
+    return $serializer_instance_16;
+  }
+  function MonsterRenamed_init_$Init$(seen0, eventId, clientTs, name, serializationConstructorMarker, $this) {
+    if (!(7 === (7 & seen0))) {
+      throwMissingFieldException(seen0, 7, $serializer_getInstance_16().d1f_1);
+    }
+    $this.f1f_1 = eventId;
+    $this.g1f_1 = clientTs;
+    $this.name = name;
+    return $this;
+  }
+  function MonsterRenamed_init_$Create$(seen0, eventId, clientTs, name, serializationConstructorMarker) {
+    return MonsterRenamed_init_$Init$(seen0, eventId, clientTs, name, serializationConstructorMarker, objectCreate(protoOf(MonsterRenamed)));
+  }
+  function MonsterRenamed(eventId, clientTs, name) {
+    this.f1f_1 = eventId;
+    this.g1f_1 = clientTs;
+    this.name = name;
+  }
+  protoOf(MonsterRenamed).p1d = function () {
+    return this.f1f_1;
+  };
+  protoOf(MonsterRenamed).s1d = function () {
+    return this.g1f_1;
+  };
+  protoOf(MonsterRenamed).f2 = function () {
+    return this.name;
+  };
+  protoOf(MonsterRenamed).yb = function () {
+    return this.f1f_1;
+  };
+  protoOf(MonsterRenamed).zb = function () {
+    return this.g1f_1;
+  };
+  protoOf(MonsterRenamed).g1a = function () {
+    return this.name;
+  };
+  protoOf(MonsterRenamed).n1e = function (eventId, clientTs, name) {
+    return new MonsterRenamed(eventId, clientTs, name);
+  };
+  protoOf(MonsterRenamed).copy = function (eventId, clientTs, name, $super) {
+    eventId = eventId === VOID ? this.f1f_1 : eventId;
+    clientTs = clientTs === VOID ? this.g1f_1 : clientTs;
+    name = name === VOID ? this.name : name;
+    return this.n1e(eventId, clientTs, name);
+  };
+  protoOf(MonsterRenamed).toString = function () {
+    return 'MonsterRenamed(eventId=' + this.f1f_1 + ', clientTs=' + this.g1f_1 + ', name=' + this.name + ')';
+  };
+  protoOf(MonsterRenamed).hashCode = function () {
+    var result = getStringHashCode(this.f1f_1);
+    result = imul(result, 31) + getNumberHashCode(this.g1f_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.name) | 0;
+    return result;
+  };
+  protoOf(MonsterRenamed).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof MonsterRenamed))
+      return false;
+    var tmp0_other_with_cast = other instanceof MonsterRenamed ? other : THROW_CCE();
+    if (!(this.f1f_1 === tmp0_other_with_cast.f1f_1))
+      return false;
+    if (!equals(this.g1f_1, tmp0_other_with_cast.g1f_1))
+      return false;
+    if (!(this.name === tmp0_other_with_cast.name))
+      return false;
+    return true;
+  };
   //region block: post-declaration
   defineProp(protoOf(TaskWeight), 'name', protoOf(TaskWeight).f2);
   defineProp(protoOf(TaskWeight), 'ordinal', protoOf(TaskWeight).g2);
@@ -3571,16 +5324,74 @@
   defineProp(protoOf(EvolutionStage), 'ordinal', protoOf(EvolutionStage).g2);
   defineProp(protoOf(ExamKind), 'name', protoOf(ExamKind).f2);
   defineProp(protoOf(ExamKind), 'ordinal', protoOf(ExamKind).g2);
-  protoOf($serializer).lp = typeParametersSerializers;
-  protoOf($serializer_0).lp = typeParametersSerializers;
-  protoOf($serializer_1).lp = typeParametersSerializers;
-  protoOf($serializer_2).lp = typeParametersSerializers;
-  protoOf($serializer_3).lp = typeParametersSerializers;
+  protoOf($serializer).vp = typeParametersSerializers;
+  protoOf($serializer_0).vp = typeParametersSerializers;
+  protoOf($serializer_1).vp = typeParametersSerializers;
+  protoOf($serializer_2).vp = typeParametersSerializers;
+  protoOf($serializer_3).vp = typeParametersSerializers;
   defineProp(protoOf(NetworkErrorKind), 'name', protoOf(NetworkErrorKind).f2);
   defineProp(protoOf(NetworkErrorKind), 'ordinal', protoOf(NetworkErrorKind).g2);
-  protoOf($serializer_4).lp = typeParametersSerializers;
-  protoOf($serializer_5).lp = typeParametersSerializers;
-  protoOf($serializer_6).lp = typeParametersSerializers;
+  protoOf($serializer_4).vp = typeParametersSerializers;
+  protoOf($serializer_5).vp = typeParametersSerializers;
+  protoOf($serializer_6).vp = typeParametersSerializers;
+  protoOf($serializer_7).vp = typeParametersSerializers;
+  protoOf($serializer_8).vp = typeParametersSerializers;
+  protoOf($serializer_9).vp = typeParametersSerializers;
+  defineProp(protoOf(TaskAdded), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(TaskAdded), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_10).vp = typeParametersSerializers;
+  defineProp(protoOf(TaskCompleted), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(TaskCompleted), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_11).vp = typeParametersSerializers;
+  defineProp(protoOf(TaskEdited), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(TaskEdited), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_12).vp = typeParametersSerializers;
+  defineProp(protoOf(TaskDeleted), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(TaskDeleted), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_13).vp = typeParametersSerializers;
+  defineProp(protoOf(ExamAdded), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(ExamAdded), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_14).vp = typeParametersSerializers;
+  defineProp(protoOf(ExamEdited), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(ExamEdited), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_15).vp = typeParametersSerializers;
+  defineProp(protoOf(ExamDeleted), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(ExamDeleted), 'clientTs', function () {
+    return this.s1d();
+  });
+  protoOf($serializer_16).vp = typeParametersSerializers;
+  defineProp(protoOf(MonsterRenamed), 'eventId', function () {
+    return this.p1d();
+  });
+  defineProp(protoOf(MonsterRenamed), 'clientTs', function () {
+    return this.s1d();
+  });
   //endregion
   //region block: init
   CramagotchiEngine_instance = new CramagotchiEngine();
@@ -3590,6 +5401,16 @@
   FriendCode_instance = new FriendCode();
   SnapshotBuilder_instance = new SnapshotBuilder();
   SnapshotPushPolicy_instance = new SnapshotPushPolicy();
+  Companion_instance_9 = new Companion_8();
+  Companion_instance_10 = new Companion_9();
+  Companion_instance_11 = new Companion_10();
+  Companion_instance_12 = new Companion_11();
+  Companion_instance_13 = new Companion_12();
+  Companion_instance_14 = new Companion_13();
+  Companion_instance_15 = new Companion_14();
+  Companion_instance_16 = new Companion_15();
+  Companion_instance_17 = new Companion_16();
+  Companion_instance_18 = new Companion_17();
   //endregion
   //region block: exports
   function $jsExportAll$(_) {
@@ -3683,6 +5504,33 @@
     var $com$cramagotchi = $com.cramagotchi || ($com.cramagotchi = {});
     var $com$cramagotchi$sync = $com$cramagotchi.sync || ($com$cramagotchi.sync = {});
     defineProp($com$cramagotchi$sync, 'SnapshotPushPolicy', SnapshotPushPolicy_getInstance);
+    var $com = _.com || (_.com = {});
+    var $com$cramagotchi = $com.cramagotchi || ($com.cramagotchi = {});
+    var $com$cramagotchi$sync = $com$cramagotchi.sync || ($com$cramagotchi.sync = {});
+    $com$cramagotchi$sync.SyncEnvelope = SyncEnvelope;
+    defineProp($com$cramagotchi$sync.SyncEnvelope, 'Companion', Companion_getInstance_7);
+    $com$cramagotchi$sync.SyncAck = SyncAck;
+    defineProp($com$cramagotchi$sync.SyncAck, 'Companion', Companion_getInstance_8);
+    var $com = _.com || (_.com = {});
+    var $com$cramagotchi = $com.cramagotchi || ($com.cramagotchi = {});
+    var $com$cramagotchi$sync = $com$cramagotchi.sync || ($com$cramagotchi.sync = {});
+    defineProp($com$cramagotchi$sync, 'SyncEvent', Companion_getInstance_9);
+    $com$cramagotchi$sync.TaskAdded = TaskAdded;
+    defineProp($com$cramagotchi$sync.TaskAdded, 'Companion', Companion_getInstance_10);
+    $com$cramagotchi$sync.TaskCompleted = TaskCompleted;
+    defineProp($com$cramagotchi$sync.TaskCompleted, 'Companion', Companion_getInstance_11);
+    $com$cramagotchi$sync.TaskEdited = TaskEdited;
+    defineProp($com$cramagotchi$sync.TaskEdited, 'Companion', Companion_getInstance_12);
+    $com$cramagotchi$sync.TaskDeleted = TaskDeleted;
+    defineProp($com$cramagotchi$sync.TaskDeleted, 'Companion', Companion_getInstance_13);
+    $com$cramagotchi$sync.ExamAdded = ExamAdded;
+    defineProp($com$cramagotchi$sync.ExamAdded, 'Companion', Companion_getInstance_14);
+    $com$cramagotchi$sync.ExamEdited = ExamEdited;
+    defineProp($com$cramagotchi$sync.ExamEdited, 'Companion', Companion_getInstance_15);
+    $com$cramagotchi$sync.ExamDeleted = ExamDeleted;
+    defineProp($com$cramagotchi$sync.ExamDeleted, 'Companion', Companion_getInstance_16);
+    $com$cramagotchi$sync.MonsterRenamed = MonsterRenamed;
+    defineProp($com$cramagotchi$sync.MonsterRenamed, 'Companion', Companion_getInstance_17);
   }
   $jsExportAll$(_);
   kotlin_kotlin.$jsExportAll$(_);
