@@ -77,12 +77,19 @@ data class ExamEdited(
     val exam: Exam
 ) : SyncEvent
 
+/**
+ * A removed exam/deadline. When it was finished rather than just removed,
+ * [awardedXp] and [finishedAt] carry the reward so every device feeds its
+ * monster the same amount; null grants nothing.
+ */
 @TsExport
 @Serializable
 data class ExamDeleted(
     override val eventId: String,
     override val clientTs: Double,
-    val examId: String
+    val examId: String,
+    val awardedXp: Int? = null,
+    val finishedAt: Double? = null
 ) : SyncEvent
 
 @TsExport

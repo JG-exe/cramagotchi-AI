@@ -46,7 +46,11 @@ export function syncEventPayload(event: KmpSyncEvent): Record<string, unknown> {
   if (event instanceof Sync.ExamAdded || event instanceof Sync.ExamEdited) {
     return { exam: examToWire(event.exam) };
   }
-  if (event instanceof Sync.ExamDeleted) return { examId: event.examId };
+  if (event instanceof Sync.ExamDeleted) {
+    return event.awardedXp == null
+      ? { examId: event.examId }
+      : { examId: event.examId, awardedXp: event.awardedXp, finishedAt: event.finishedAt };
+  }
   if (event instanceof Sync.MonsterRenamed) return { name: event.name };
   return {};
 }
@@ -112,7 +116,7 @@ export function fromWireEvent(raw: unknown): KmpSyncEvent | null {
     }
     case 'ExamDeleted':
       return typeof payload.examId === 'string'
-        ? new Sync.ExamDeleted(eventId, clientTs, payload.examId)
+        ? new Sync.ExamDeleted(eventId, clientTs, payload.examId, num(payload.awardedXp), num(payload.finishedAt))
         : null;
     case 'MonsterRenamed':
       return typeof payload.name === 'string'
@@ -150,7 +154,7 @@ function inferEvent(eventId: string, clientTs: number, payload: WirePayload): Km
     return new Sync.TaskDeleted(eventId, clientTs, payload.taskId);
   }
   if (typeof payload.examId === 'string') {
-    return new Sync.ExamDeleted(eventId, clientTs, payload.examId);
+    return new Sync.ExamDeleted(eventId, clientTs, payload.examId, num(payload.awardedXp), num(payload.finishedAt));
   }
   if (typeof payload.name === 'string') {
     return new Sync.MonsterRenamed(eventId, clientTs, payload.name);
@@ -180,6 +184,7 @@ interface WireFrame {
   taskId?: unknown;
   awardedXp?: unknown;
   completedAt?: unknown;
+  finishedAt?: unknown;
   examId?: unknown;
   name?: unknown;
 }

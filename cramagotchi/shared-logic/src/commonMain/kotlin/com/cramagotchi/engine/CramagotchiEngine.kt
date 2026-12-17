@@ -60,17 +60,22 @@ object CramagotchiEngine {
         )
     }
 
-    /** Add a new uncompleted task to the state, with an optional time estimate. */
+    /**
+     * Add a new uncompleted task to the state, with an optional time estimate.
+     * Synced clients pass a globally unique [id]: the [nextId] default is only
+     * unique within one save, so two devices would mint the same one.
+     */
     fun addTask(
         state: AppState,
         title: String,
         weight: TaskWeight,
         now: Double,
         subjectTag: String? = null,
-        estimatedMinutes: Double? = null
+        estimatedMinutes: Double? = null,
+        id: String? = null
     ): AppState {
         val newTask = StudyTask(
-            id = nextId(state),
+            id = id ?: nextId(state),
             title = title,
             subjectTag = subjectTag,
             weight = weight,
@@ -93,7 +98,8 @@ object CramagotchiEngine {
      * A blank/trimmed-empty title keeps the previous value — the engine
      * never corrupts the task. A null or non-positive estimate clears the
      * estimate (the caller sends the complete edit form, so null means
-     * "no estimate", never "leave old value").
+     * "no estimate", never "leave old value"). Synced clients pass
+     * [editedAt] so an older remote edit cannot overwrite this one.
      */
     fun updateTask(
         state: AppState,
@@ -101,7 +107,8 @@ object CramagotchiEngine {
         title: String,
         weight: TaskWeight,
         subjectTag: String? = null,
-        estimatedMinutes: Double? = null
+        estimatedMinutes: Double? = null,
+        editedAt: Double? = null
     ): AppState {
         val taskIndex = state.tasks.indexOfFirst { it.id == taskId }
         if (taskIndex == -1) return state
@@ -117,7 +124,8 @@ object CramagotchiEngine {
             title = trimmedTitle,
             weight = weight,
             subjectTag = cleanTag,
-            estimatedMinutes = safeEstimate
+            estimatedMinutes = safeEstimate,
+            editedAt = editedAt ?: task.editedAt
         )
         return state.copy(tasks = updatedTasks)
     }
@@ -374,17 +382,21 @@ object CramagotchiEngine {
             ?.first
     }
 
-    /** Add an exam or deadline to the portfolio, with a unique id. Deadlines are the default kind. */
+    /**
+     * Add an exam or deadline to the portfolio. Deadlines are the default
+     * kind. Synced clients pass a globally unique [id], as for [addTask].
+     */
     fun addExam(
         state: AppState,
         subjectTag: String?,
         dateIso: String,
         now: Double,
         kind: ExamKind = ExamKind.DEADLINE,
-        timeIso: String? = null
+        timeIso: String? = null,
+        id: String? = null
     ): AppState {
         val exam = Exam(
-            id = nextExamId(state),
+            id = id ?: nextExamId(state),
             subjectTag = subjectTag?.trim()?.takeIf { it.isNotEmpty() },
             dateIso = dateIso,
             timeIso = timeIso?.trim()?.takeIf { it.isNotEmpty() },
@@ -403,7 +415,7 @@ object CramagotchiEngine {
      * time and kind. Unknown ids are a no-op. A blank subject clears it; the
      * date is stored verbatim (the UI validates the `YYYY-MM-DD` shape, and
      * the countdown already tolerates an unparseable date by skipping it);
-     * a blank time clears the optional time-of-day.
+     * a blank time clears the optional time-of-day. [editedAt] as in [updateTask].
      */
     fun updateExam(
         state: AppState,
@@ -411,7 +423,8 @@ object CramagotchiEngine {
         subjectTag: String?,
         dateIso: String,
         kind: ExamKind = ExamKind.DEADLINE,
-        timeIso: String? = null
+        timeIso: String? = null,
+        editedAt: Double? = null
     ): AppState {
         val index = state.exams.indexOfFirst { it.id == examId }
         if (index == -1) return state
@@ -420,7 +433,8 @@ object CramagotchiEngine {
             subjectTag = subjectTag?.trim()?.takeIf { it.isNotEmpty() },
             dateIso = dateIso,
             timeIso = timeIso?.trim()?.takeIf { it.isNotEmpty() },
-            kind = kind
+            kind = kind,
+            editedAt = editedAt ?: updated[index].editedAt
         )
         return state.copy(exams = updated)
     }
@@ -463,20 +477,40 @@ object CramagotchiEngine {
         now: Double,
         hueRng: Double = 0.5
     ): AppState {
-        val exam = state.exams.firstOrNull { it.id == examId } ?: return state
-        if (exam.kind == ExamKind.EXAM) return state
+        val awardedXp = finishExamXp(state, examId, now) ?: return state
+        return finishExamWithXp(state, examId, awardedXp, now, hueRng)
+    }
+
+    /** XP [finishExam] would award right now; null when it would refuse. */
+    fun finishExamXp(state: AppState, examId: String, now: Double): Int? {
+        val exam = state.exams.firstOrNull { it.id == examId } ?: return null
+        if (exam.kind == ExamKind.EXAM) return null
         val todayDay = kotlin.math.floor(now / MILLIS_PER_DAY)
         val daysRemaining = isoDaysFromCivil(exam.dateIso)
             ?.let { (it - todayDay).toInt() }
             ?: 0
-        val newXp = state.monster.xp + earlyFinishXp(daysRemaining)
-        val newStage = calculateEvolution(newXp)
+        return earlyFinishXp(daysRemaining)
+    }
 
+    /**
+     * Apply a finish whose XP was already decided: the sync path, like
+     * [completeTaskWithXp]. Unknown ids are a no-op, so redelivery never
+     * awards twice.
+     */
+    fun finishExamWithXp(
+        state: AppState,
+        examId: String,
+        awardedXp: Int,
+        finishedAt: Double,
+        hueRng: Double = 0.5
+    ): AppState {
+        if (state.exams.none { it.id == examId }) return state
+        val newXp = state.monster.xp + awardedXp
         val next = state.copy(
             exams = state.exams.filter { it.id != examId },
-            monster = feedMonster(state.monster, newXp, newStage, now)
+            monster = feedMonster(state.monster, newXp, calculateEvolution(newXp), finishedAt)
         )
-        return graduateIfNeeded(next, now, hueRng)
+        return graduateIfNeeded(next, finishedAt, hueRng)
     }
 
     /** Map an rng double to a hue, coerced into [0, 359] (overflow callers can't crash it). */

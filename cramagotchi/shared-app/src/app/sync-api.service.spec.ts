@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
 import { SyncApiService } from './sync-api.service';
+import checkpointContract from '../../../contract/sync-checkpoint.json';
 
 /**
  * TDD specs for the sync HTTP transport (phase 3 milestone 4).
@@ -12,7 +13,10 @@ import { SyncApiService } from './sync-api.service';
  * - POST /sync/events  → body: JSON array of {eventId, type, payload, clientTs};
  *   200 with an in-order array of {eventId, seq} acks.
  * - GET  /sync/events?since=<seq> → 200 {events: [{seq, event}...], checkpoint}.
- * - PUT  /sync/checkpoint → body {seq, stateJson}; 204.
+ * - PUT  /sync/checkpoint → body {seq, stateJson}; 204. On the wire stateJson
+ *   is a JSON OBJECT (the server rejects a string); callers of this service
+ *   pass and receive the serialized string. The shared fixture
+ *   contract/sync-checkpoint.json is also replayed by the server's tests.
  */
 describe('SyncApiService', () => {
   const Sync = com.cramagotchi.sync;
@@ -76,7 +80,7 @@ describe('SyncApiService', () => {
       events: [
         { seq: 7, event: { eventId: 'r-1', type: 'MonsterRenamed', clientTs: 1, payload: { name: 'Rex' } } },
       ],
-      checkpoint: { seq: 9, stateJson: '{"tasks":[],"monster":{"name":"Rex"}}' },
+      checkpoint: { seq: 9, stateJson: { tasks: [], monster: { name: 'Rex' } } },
     }));
     const api = TestBed.inject(SyncApiService);
 
@@ -115,7 +119,28 @@ describe('SyncApiService', () => {
     expect(url).toBe('http://localhost:8080/sync/checkpoint');
     expect(init?.method).toBe('PUT');
     expect((init?.headers as Record<string, string>)['Authorization']).toBe('Bearer tok-1');
-    expect(JSON.parse(String(init?.body))).toEqual({ seq: 11, stateJson: '{"tasks":[]}' });
+    expect(JSON.parse(String(init?.body))).toEqual({ seq: 11, stateJson: { tasks: [] } });
+  });
+
+  it('putCheckpoint sends exactly the checkpoint body the server contract accepts', async () => {
+    const fetchSpy = fetchMock(204, '');
+    const api = TestBed.inject(SyncApiService);
+
+    await api.putCheckpoint('tok-1', checkpointContract.seq, JSON.stringify(checkpointContract.stateJson));
+
+    expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual(checkpointContract);
+  });
+
+  it('getEvents hands back a server checkpoint the engine can restore', async () => {
+    fetchMock(200, JSON.stringify({ events: [], checkpoint: checkpointContract }));
+    const api = TestBed.inject(SyncApiService);
+
+    const checkpoint = (await api.getEvents('tok-1', 0))?.checkpoint;
+
+    expect(checkpoint?.seq).toBe(11);
+    const restored = com.cramagotchi.storage.StorageRepository.deserialize(checkpoint!.stateJson);
+    expect(restored?.monster.name).toBe('Rex');
+    expect(restored?.tasks.map(t => t.id)).toEqual(['task-contract-1']);
   });
 
   it('putCheckpoint is silent on failure: false', async () => {

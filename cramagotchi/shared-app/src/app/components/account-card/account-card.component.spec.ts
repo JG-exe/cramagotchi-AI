@@ -40,7 +40,7 @@ function makeMocks() {
   };
   const sync = {
     status: signal<SyncStatus>('OFFLINE'),
-    serverHasState: vi.fn(async (_token: string): Promise<boolean> => false),
+    serverHasState: vi.fn(async (_token: string): Promise<boolean | null> => false),
     hasLocalSave: vi.fn((): boolean => false),
   };
   return { sessions, sync };
@@ -196,6 +196,21 @@ describe('AccountCardComponent', () => {
       .toContain('Could not reach the server.');
   });
 
+  it('too many attempts asks the user to wait', async () => {
+    sessions.authenticate.mockResolvedValueOnce(null);
+    sessions.lastAuthFailure.set('rate-limited');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    type('account-username-input', 'ada');
+    type('account-password-input', 'lovelace');
+    click('account-signin-button');
+    await settle();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="account-error"]')?.textContent)
+      .toContain('Too many attempts. Try again later.');
+  });
+
   // ── plan item 13: signed-in card, sync chip, sign-out ────
 
   it('sign-out calls the store, returns to the form, and never wipes the local save', async () => {
@@ -322,6 +337,25 @@ describe('AccountCardComponent', () => {
     expect(sessions.commitSession).toHaveBeenCalledWith(SESSION);
     expect(fixture.nativeElement.querySelector('[data-testid="account-username-display"]')?.textContent)
       .toContain('ada');
+  });
+
+  it('aborts the sign-in when the server cannot say whether it has state', async () => {
+    sync.hasLocalSave.mockReturnValue(true);
+    sync.serverHasState.mockResolvedValue(null); // probe failed after the login
+    sessions.authenticate.mockResolvedValueOnce(SESSION);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    type('account-username-input', 'ada');
+    type('account-password-input', 'lovelace');
+    click('account-signin-button');
+    await settle();
+
+    // Committing here could replace the local save without consent.
+    expect(sessions.commitSession).not.toHaveBeenCalled();
+    expect(sessions.discard).toHaveBeenCalledWith(SESSION);
+    expect(fixture.nativeElement.querySelector('[data-testid="account-error"]')?.textContent)
+      .toContain('Could not reach the server.');
   });
 
   it('a device with no local save adopts the server state without a prompt', async () => {

@@ -7,6 +7,7 @@ const AUTH_ERROR_MESSAGES: Record<AuthFailure, string> = {
   'unauthorized': 'Wrong username or password.',
   'conflict': 'That username is taken.',
   'bad-request': 'Check the username and password rules.',
+  'rate-limited': 'Too many attempts. Try again later.',
   'unreachable': 'Could not reach the server.',
 };
 
@@ -316,6 +317,11 @@ export class AccountCardComponent {
       // Plan item 14: a local save about to be replaced needs consent.
       const conflict = this.sync.hasLocalSave()
         && await this.sync.serverHasState(session.token);
+      if (conflict === null) {
+        this.sessions.discard(session); // unknown: never risk the save unasked
+        this.error.set(AUTH_ERROR_MESSAGES['unreachable']);
+        return;
+      }
       if (conflict) {
         this.pendingAdoption.set(session);
         return;
