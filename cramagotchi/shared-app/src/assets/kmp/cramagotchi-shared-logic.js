@@ -101,6 +101,11 @@
   var SealedClassSerializer_init_$Create$ = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.a;
   var LongSerializer_getInstance = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.p;
   var Long = kotlin_kotlin.$_$.y8;
+  var ListSerializer = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.r;
+  var IllegalArgumentException = kotlin_kotlin.$_$.x8;
+  var SerializationException = kotlin_org_jetbrains_kotlinx_kotlinx_serialization_core.$_$.j2;
+  var toList_0 = kotlin_kotlin.$_$.e5;
+  var noWhenBranchMatchedException = kotlin_kotlin.$_$.s9;
   //endregion
   //region block: pre-declaration
   initMetadataForObject(CramagotchiEngine, 'CramagotchiEngine');
@@ -176,6 +181,11 @@
   initMetadataForCompanion(Companion_17);
   initMetadataForObject($serializer_16, '$serializer', VOID, VOID, [GeneratedSerializer]);
   initMetadataForClass(MonsterRenamed, 'MonsterRenamed', VOID, VOID, [SyncEvent], VOID, VOID, {0: $serializer_getInstance_16});
+  initMetadataForCompanion(Companion_18);
+  initMetadataForObject($serializer_17, '$serializer', VOID, VOID, [GeneratedSerializer]);
+  initMetadataForClass(OutboxEntry, 'OutboxEntry', VOID, VOID, VOID, VOID, VOID, {0: $serializer_getInstance_17});
+  initMetadataForObject(SyncOutboxCodec, 'SyncOutboxCodec');
+  initMetadataForObject(SyncReducer, 'SyncReducer');
   //endregion
   function nextId($this, state) {
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -5315,6 +5325,396 @@
       return false;
     return true;
   };
+  function Companion_18() {
+  }
+  protoOf(Companion_18).t19 = function () {
+    return $serializer_getInstance_17();
+  };
+  var Companion_instance_19;
+  function Companion_getInstance_18() {
+    return Companion_instance_19;
+  }
+  function $serializer_17() {
+    $serializer_instance_17 = this;
+    var tmp0_serialDesc = new PluginGeneratedSerialDescriptor('com.cramagotchi.sync.OutboxEntry', this, 2);
+    tmp0_serialDesc.fp('seq', true);
+    tmp0_serialDesc.fp('envelope', false);
+    this.h1f_1 = tmp0_serialDesc;
+  }
+  protoOf($serializer_17).i1f = function (encoder, value) {
+    var tmp0_desc = this.h1f_1;
+    var tmp1_output = encoder.qi(tmp0_desc);
+    if (tmp1_output.nk(tmp0_desc, 0) ? true : !(value.seq == null)) {
+      tmp1_output.jk(tmp0_desc, 0, LongSerializer_getInstance(), value.seq);
+    }
+    tmp1_output.hk(tmp0_desc, 1, $serializer_getInstance_7(), value.envelope);
+    tmp1_output.ri(tmp0_desc);
+  };
+  protoOf($serializer_17).rf = function (encoder, value) {
+    return this.i1f(encoder, value instanceof OutboxEntry ? value : THROW_CCE());
+  };
+  protoOf($serializer_17).sf = function (decoder) {
+    var tmp0_desc = this.h1f_1;
+    var tmp1_flag = true;
+    var tmp2_index = 0;
+    var tmp3_bitMask0 = 0;
+    var tmp4_local0 = null;
+    var tmp5_local1 = null;
+    var tmp6_input = decoder.qi(tmp0_desc);
+    if (tmp6_input.gj()) {
+      tmp4_local0 = tmp6_input.ej(tmp0_desc, 0, LongSerializer_getInstance(), tmp4_local0);
+      tmp3_bitMask0 = tmp3_bitMask0 | 1;
+      tmp5_local1 = tmp6_input.cj(tmp0_desc, 1, $serializer_getInstance_7(), tmp5_local1);
+      tmp3_bitMask0 = tmp3_bitMask0 | 2;
+    } else
+      while (tmp1_flag) {
+        tmp2_index = tmp6_input.hj(tmp0_desc);
+        switch (tmp2_index) {
+          case -1:
+            tmp1_flag = false;
+            break;
+          case 0:
+            tmp4_local0 = tmp6_input.ej(tmp0_desc, 0, LongSerializer_getInstance(), tmp4_local0);
+            tmp3_bitMask0 = tmp3_bitMask0 | 1;
+            break;
+          case 1:
+            tmp5_local1 = tmp6_input.cj(tmp0_desc, 1, $serializer_getInstance_7(), tmp5_local1);
+            tmp3_bitMask0 = tmp3_bitMask0 | 2;
+            break;
+          default:
+            throw UnknownFieldException_init_$Create$(tmp2_index);
+        }
+      }
+    tmp6_input.ri(tmp0_desc);
+    return OutboxEntry_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, null);
+  };
+  protoOf($serializer_17).qf = function () {
+    return this.h1f_1;
+  };
+  protoOf($serializer_17).up = function () {
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return [get_nullable(LongSerializer_getInstance()), $serializer_getInstance_7()];
+  };
+  var $serializer_instance_17;
+  function $serializer_getInstance_17() {
+    if ($serializer_instance_17 == null)
+      new $serializer_17();
+    return $serializer_instance_17;
+  }
+  function OutboxEntry_init_$Init$(seen0, seq, envelope, serializationConstructorMarker, $this) {
+    if (!(2 === (2 & seen0))) {
+      throwMissingFieldException(seen0, 2, $serializer_getInstance_17().h1f_1);
+    }
+    if (0 === (seen0 & 1))
+      $this.seq = null;
+    else
+      $this.seq = seq;
+    $this.envelope = envelope;
+    return $this;
+  }
+  function OutboxEntry_init_$Create$(seen0, seq, envelope, serializationConstructorMarker) {
+    return OutboxEntry_init_$Init$(seen0, seq, envelope, serializationConstructorMarker, objectCreate(protoOf(OutboxEntry)));
+  }
+  function OutboxEntry(seq, envelope) {
+    seq = seq === VOID ? null : seq;
+    this.seq = seq;
+    this.envelope = envelope;
+  }
+  protoOf(OutboxEntry).k1d = function () {
+    return this.seq;
+  };
+  protoOf(OutboxEntry).j1f = function () {
+    return this.envelope;
+  };
+  protoOf(OutboxEntry).yb = function () {
+    return this.seq;
+  };
+  protoOf(OutboxEntry).zb = function () {
+    return this.envelope;
+  };
+  protoOf(OutboxEntry).k1f = function (seq, envelope) {
+    return new OutboxEntry(seq, envelope);
+  };
+  protoOf(OutboxEntry).copy = function (seq, envelope, $super) {
+    seq = seq === VOID ? this.seq : seq;
+    envelope = envelope === VOID ? this.envelope : envelope;
+    return this.k1f(seq, envelope);
+  };
+  protoOf(OutboxEntry).toString = function () {
+    return 'OutboxEntry(seq=' + toString_0(this.seq) + ', envelope=' + this.envelope.toString() + ')';
+  };
+  protoOf(OutboxEntry).hashCode = function () {
+    var result = this.seq == null ? 0 : this.seq.hashCode();
+    result = imul(result, 31) + this.envelope.hashCode() | 0;
+    return result;
+  };
+  protoOf(OutboxEntry).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof OutboxEntry))
+      return false;
+    var tmp0_other_with_cast = other instanceof OutboxEntry ? other : THROW_CCE();
+    if (!equals(this.seq, tmp0_other_with_cast.seq))
+      return false;
+    if (!this.envelope.equals(tmp0_other_with_cast.envelope))
+      return false;
+    return true;
+  };
+  function SyncOutboxCodec$json$lambda($this$Json) {
+    $this$Json.ly_1 = true;
+    return Unit_instance;
+  }
+  function SyncOutboxCodec() {
+    SyncOutboxCodec_instance = this;
+    var tmp = this;
+    tmp.l1f_1 = Json(VOID, SyncOutboxCodec$json$lambda);
+    this.m1f_1 = ListSerializer(Companion_instance_19.t19());
+  }
+  protoOf(SyncOutboxCodec).serialize = function (entries) {
+    return this.l1f_1.rx(this.m1f_1, entries);
+  };
+  protoOf(SyncOutboxCodec).deserialize = function (json) {
+    var tmp;
+    try {
+      tmp = this.l1f_1.sx(this.m1f_1, json);
+    } catch ($p) {
+      var tmp_0;
+      if ($p instanceof SerializationException) {
+        var _unused_var__etf5q3 = $p;
+        tmp_0 = emptyList();
+      } else {
+        if ($p instanceof IllegalArgumentException) {
+          var _unused_var__etf5q3_0 = $p;
+          tmp_0 = emptyList();
+        } else {
+          throw $p;
+        }
+      }
+      tmp = tmp_0;
+    }
+    return tmp;
+  };
+  protoOf(SyncOutboxCodec).serializeArray = function (entries) {
+    return this.serialize(toList_0(entries));
+  };
+  protoOf(SyncOutboxCodec).deserializeArray = function (json) {
+    // Inline function 'kotlin.collections.toTypedArray' call
+    var this_0 = this.deserialize(json);
+    return copyToArray(this_0);
+  };
+  var SyncOutboxCodec_instance;
+  function SyncOutboxCodec_getInstance() {
+    if (SyncOutboxCodec_instance == null)
+      new SyncOutboxCodec();
+    return SyncOutboxCodec_instance;
+  }
+  function applyTaskAdded($this, state, event) {
+    var tmp$ret$1;
+    $l$block: {
+      // Inline function 'kotlin.collections.any' call
+      var indexedObject = state.tasks;
+      var inductionVariable = 0;
+      var last = indexedObject.length;
+      while (inductionVariable < last) {
+        var element = indexedObject[inductionVariable];
+        inductionVariable = inductionVariable + 1 | 0;
+        // Inline function 'com.cramagotchi.sync.SyncReducer.applyTaskAdded.<anonymous>' call
+        if (element.id === event.task.id) {
+          tmp$ret$1 = true;
+          break $l$block;
+        }
+      }
+      tmp$ret$1 = false;
+    }
+    if (tmp$ret$1)
+      return state;
+    // Inline function 'kotlin.collections.plus' call
+    var this_0 = state.tasks;
+    // Inline function 'kotlin.js.asDynamic' call
+    // Inline function 'kotlin.arrayOf' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp$ret$5 = [event.task];
+    var tmp$ret$6 = this_0.concat(tmp$ret$5);
+    return state.copy(VOID, tmp$ret$6);
+  }
+  function applyTaskEdited($this, state, event) {
+    var tmp$ret$1;
+    $l$block: {
+      // Inline function 'kotlin.collections.indexOfFirst' call
+      var this_0 = state.tasks;
+      var inductionVariable = 0;
+      var last = this_0.length - 1 | 0;
+      if (inductionVariable <= last)
+        do {
+          var index = inductionVariable;
+          inductionVariable = inductionVariable + 1 | 0;
+          // Inline function 'com.cramagotchi.sync.SyncReducer.applyTaskEdited.<anonymous>' call
+          if (this_0[index].id === event.task.id) {
+            tmp$ret$1 = index;
+            break $l$block;
+          }
+        }
+         while (inductionVariable <= last);
+      tmp$ret$1 = -1;
+    }
+    var index_0 = tmp$ret$1;
+    if (index_0 === -1)
+      return state;
+    var current = state.tasks[index_0];
+    var tmp0_elvis_lhs = current.editedAt;
+    if (event.i1e_1 <= (tmp0_elvis_lhs == null ? current.createdAt : tmp0_elvis_lhs))
+      return state;
+    var edited = event.task.copy(current.id, VOID, VOID, VOID, current.completed, VOID, current.completedAt, VOID, current.awardedXp, event.i1e_1);
+    // Inline function 'kotlin.collections.copyOf' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tasks = state.tasks.slice();
+    tasks[index_0] = edited;
+    return state.copy(VOID, tasks);
+  }
+  function applyExamEdited($this, state, event) {
+    var tmp$ret$1;
+    $l$block: {
+      // Inline function 'kotlin.collections.indexOfFirst' call
+      var index = 0;
+      var tmp0_iterator = state.exams.i();
+      while (tmp0_iterator.j()) {
+        var item = tmp0_iterator.k();
+        // Inline function 'com.cramagotchi.sync.SyncReducer.applyExamEdited.<anonymous>' call
+        if (item.id === event.exam.id) {
+          tmp$ret$1 = index;
+          break $l$block;
+        }
+        index = index + 1 | 0;
+      }
+      tmp$ret$1 = -1;
+    }
+    var index_0 = tmp$ret$1;
+    if (index_0 === -1)
+      return state;
+    var current = state.exams.n(index_0);
+    var tmp0_elvis_lhs = current.editedAt;
+    if (event.x1e_1 <= (tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs))
+      return state;
+    var edited = event.exam.copy(current.id, VOID, VOID, VOID, VOID, event.x1e_1);
+    // Inline function 'kotlin.also' call
+    var this_0 = toMutableList(state.exams);
+    // Inline function 'kotlin.contracts.contract' call
+    // Inline function 'com.cramagotchi.sync.SyncReducer.applyExamEdited.<anonymous>' call
+    this_0.u4(index_0, edited);
+    return state.copy(VOID, VOID, VOID, VOID, this_0);
+  }
+  function applyMonsterRenamed($this, state, event) {
+    var monster = state.monster;
+    var tmp0_elvis_lhs = monster.renamedAt;
+    if (event.g1f_1 <= (tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs))
+      return state;
+    return state.copy(VOID, VOID, monster.copy(event.name, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, event.g1f_1));
+  }
+  function SyncReducer() {
+  }
+  protoOf(SyncReducer).apply = function (state, event) {
+    var tmp;
+    if (event instanceof TaskAdded) {
+      tmp = applyTaskAdded(this, state, event);
+    } else {
+      if (event instanceof TaskCompleted) {
+        tmp = CramagotchiEngine_instance.completeTaskWithXp(state, event.taskId, event.awardedXp, event.completedAt);
+      } else {
+        if (event instanceof TaskEdited) {
+          tmp = applyTaskEdited(this, state, event);
+        } else {
+          if (event instanceof TaskDeleted) {
+            // Inline function 'kotlin.collections.toTypedArray' call
+            // Inline function 'kotlin.collections.filter' call
+            // Inline function 'kotlin.collections.filterTo' call
+            var this_0 = state.tasks;
+            var destination = ArrayList_init_$Create$();
+            var inductionVariable = 0;
+            var last = this_0.length;
+            while (inductionVariable < last) {
+              var element = this_0[inductionVariable];
+              inductionVariable = inductionVariable + 1 | 0;
+              // Inline function 'com.cramagotchi.sync.SyncReducer.apply.<anonymous>' call
+              if (!(element.id === event.taskId)) {
+                destination.d(element);
+              }
+            }
+            var tmp$ret$3 = copyToArray(destination);
+            tmp = state.copy(VOID, tmp$ret$3);
+          } else {
+            if (event instanceof ExamAdded) {
+              var tmp_0;
+              var tmp$ret$4;
+              $l$block_0: {
+                // Inline function 'kotlin.collections.any' call
+                var this_1 = state.exams;
+                var tmp_1;
+                if (isInterface(this_1, Collection)) {
+                  tmp_1 = this_1.o();
+                } else {
+                  tmp_1 = false;
+                }
+                if (tmp_1) {
+                  tmp$ret$4 = false;
+                  break $l$block_0;
+                }
+                var tmp0_iterator = this_1.i();
+                while (tmp0_iterator.j()) {
+                  var element_0 = tmp0_iterator.k();
+                  // Inline function 'com.cramagotchi.sync.SyncReducer.apply.<anonymous>' call
+                  if (element_0.id === event.exam.id) {
+                    tmp$ret$4 = true;
+                    break $l$block_0;
+                  }
+                }
+                tmp$ret$4 = false;
+              }
+              if (tmp$ret$4) {
+                tmp_0 = state;
+              } else {
+                tmp_0 = state.copy(VOID, VOID, VOID, VOID, plus(state.exams, event.exam));
+              }
+              tmp = tmp_0;
+            } else {
+              if (event instanceof ExamEdited) {
+                tmp = applyExamEdited(this, state, event);
+              } else {
+                if (event instanceof ExamDeleted) {
+                  // Inline function 'kotlin.collections.filter' call
+                  // Inline function 'kotlin.collections.filterTo' call
+                  var this_2 = state.exams;
+                  var destination_0 = ArrayList_init_$Create$();
+                  var tmp0_iterator_0 = this_2.i();
+                  while (tmp0_iterator_0.j()) {
+                    var element_1 = tmp0_iterator_0.k();
+                    // Inline function 'com.cramagotchi.sync.SyncReducer.apply.<anonymous>' call
+                    if (!(element_1.id === event.examId)) {
+                      destination_0.d(element_1);
+                    }
+                  }
+                  tmp = state.copy(VOID, VOID, VOID, VOID, destination_0);
+                } else {
+                  if (event instanceof MonsterRenamed) {
+                    tmp = applyMonsterRenamed(this, state, event);
+                  } else {
+                    noWhenBranchMatchedException();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return tmp;
+  };
+  var SyncReducer_instance;
+  function SyncReducer_getInstance() {
+    return SyncReducer_instance;
+  }
   //region block: post-declaration
   defineProp(protoOf(TaskWeight), 'name', protoOf(TaskWeight).f2);
   defineProp(protoOf(TaskWeight), 'ordinal', protoOf(TaskWeight).g2);
@@ -5392,6 +5792,7 @@
   defineProp(protoOf(MonsterRenamed), 'clientTs', function () {
     return this.s1d();
   });
+  protoOf($serializer_17).vp = typeParametersSerializers;
   //endregion
   //region block: init
   CramagotchiEngine_instance = new CramagotchiEngine();
@@ -5411,6 +5812,8 @@
   Companion_instance_16 = new Companion_15();
   Companion_instance_17 = new Companion_16();
   Companion_instance_18 = new Companion_17();
+  Companion_instance_19 = new Companion_18();
+  SyncReducer_instance = new SyncReducer();
   //endregion
   //region block: exports
   function $jsExportAll$(_) {
@@ -5531,6 +5934,16 @@
     defineProp($com$cramagotchi$sync.ExamDeleted, 'Companion', Companion_getInstance_16);
     $com$cramagotchi$sync.MonsterRenamed = MonsterRenamed;
     defineProp($com$cramagotchi$sync.MonsterRenamed, 'Companion', Companion_getInstance_17);
+    var $com = _.com || (_.com = {});
+    var $com$cramagotchi = $com.cramagotchi || ($com.cramagotchi = {});
+    var $com$cramagotchi$sync = $com$cramagotchi.sync || ($com$cramagotchi.sync = {});
+    $com$cramagotchi$sync.OutboxEntry = OutboxEntry;
+    defineProp($com$cramagotchi$sync.OutboxEntry, 'Companion', Companion_getInstance_18);
+    defineProp($com$cramagotchi$sync, 'SyncOutboxCodec', SyncOutboxCodec_getInstance);
+    var $com = _.com || (_.com = {});
+    var $com$cramagotchi = $com.cramagotchi || ($com.cramagotchi = {});
+    var $com$cramagotchi$sync = $com$cramagotchi.sync || ($com$cramagotchi.sync = {});
+    defineProp($com$cramagotchi$sync, 'SyncReducer', SyncReducer_getInstance);
   }
   $jsExportAll$(_);
   kotlin_kotlin.$jsExportAll$(_);

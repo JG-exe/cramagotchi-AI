@@ -1,6 +1,7 @@
 package com.cramagotchi.sync
 
 import com.cramagotchi.engine.CramagotchiEngine
+import com.cramagotchi.export.TsExport
 import com.cramagotchi.model.AppState
 
 /**
@@ -20,6 +21,7 @@ import com.cramagotchi.model.AppState
  * - Events naming missing entities are full no-ops — safe under redelivery
  *   and out-of-order arrival; ordered replay is the source of truth.
  */
+@TsExport
 object SyncReducer {
     fun apply(state: AppState, event: SyncEvent): AppState = when (event) {
         is TaskAdded -> applyTaskAdded(state, event)

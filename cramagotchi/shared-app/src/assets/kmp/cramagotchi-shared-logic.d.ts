@@ -510,4 +510,28 @@ export declare namespace com.cramagotchi.sync {
         };
     }
 }
+export declare namespace com.cramagotchi.sync {
+    class OutboxEntry {
+        constructor(seq: Nullable<any>/* Nullable<kotlin.Long> */ | undefined, envelope: com.cramagotchi.sync.SyncEnvelope);
+        get seq(): Nullable<any>/* Nullable<kotlin.Long> */;
+        get envelope(): com.cramagotchi.sync.SyncEnvelope;
+        copy(seq?: Nullable<any>/* Nullable<kotlin.Long> */, envelope?: com.cramagotchi.sync.SyncEnvelope): com.cramagotchi.sync.OutboxEntry;
+        toString(): string;
+        hashCode(): number;
+        equals(other: Nullable<any>): boolean;
+        static get Companion(): {
+        };
+    }
+    const SyncOutboxCodec: {
+        serialize(entries: kotlin.collections.KtList<com.cramagotchi.sync.OutboxEntry>): string;
+        deserialize(json: string): kotlin.collections.KtList<com.cramagotchi.sync.OutboxEntry>;
+        serializeArray(entries: Array<com.cramagotchi.sync.OutboxEntry>): string;
+        deserializeArray(json: string): Array<com.cramagotchi.sync.OutboxEntry>;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    const SyncReducer: {
+        apply(state: com.cramagotchi.model.AppState, event: com.cramagotchi.sync.SyncEvent): com.cramagotchi.model.AppState;
+    };
+}
 export as namespace cramagotchi_shared_logic;

@@ -4,8 +4,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.Serializable
+import com.cramagotchi.export.TsExport
 
 /** One queued outbound event: pending (seq = null) or server-acked. */
+@TsExport
 @Serializable
 data class OutboxEntry(
     /** Server-assigned sequence once acked; null while pending. */
@@ -22,6 +24,7 @@ data class OutboxEntry(
  * throwing — a corrupted localStorage blob must never block the app from
  * booting.
  */
+@TsExport
 object SyncOutboxCodec {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(OutboxEntry.serializer())
@@ -37,4 +40,14 @@ object SyncOutboxCodec {
     } catch (_: IllegalArgumentException) {
         emptyList()
     }
+
+    /**
+     * JS-boundary variants: exported functions cannot be overloaded, and the
+     * web client passes plain JS arrays (a `List` parameter would throw
+     * ClassCastException at the call boundary). Same total, silent-failure
+     * contract as their [List]-based counterparts.
+     */
+    fun serializeArray(entries: Array<OutboxEntry>): String = serialize(entries.toList())
+
+    fun deserializeArray(json: String): Array<OutboxEntry> = deserialize(json).toTypedArray()
 }
