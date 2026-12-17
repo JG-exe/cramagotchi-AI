@@ -132,6 +132,10 @@ class SyncApiTest {
             token?.let { header("Authorization", "Bearer $it") }
         }
 
+    /** The checkpoint of a GET /sync/events response; null when absent (or JSON null). */
+    private fun checkpointOf(body: String): JsonObject? =
+        json.parseToJsonElement(body).jsonObject["checkpoint"] as? JsonObject
+
     /** The seq values of a GET /sync/events response, in wire order. */
     private fun seqsOf(body: String): List<Long> =
         json.parseToJsonElement(body).jsonObject["events"]!!.jsonArray.map {
@@ -347,9 +351,9 @@ class SyncApiTest {
 
         // Checkpoint is included when it is NEWER than since; not when since
         // has caught up past it.
-        assertEquals(2L, json.parseToJsonElement(getEvents(client, freshToken, 1).bodyAsText()).jsonObject["checkpoint"]!!.jsonObject["seq"]!!.jsonPrimitive.long)
-        assertTrue(json.parseToJsonElement(getEvents(client, freshToken, 2).bodyAsText()).jsonObject["checkpoint"] == null, "checkpoint at seq 2 is not newer than since=2")
-        assertTrue(json.parseToJsonElement(getEvents(client, freshToken, 3).bodyAsText()).jsonObject["checkpoint"] == null)
+        assertEquals(2L, checkpointOf(getEvents(client, freshToken, 1).bodyAsText())!!["seq"]!!.jsonPrimitive.long)
+        assertTrue(checkpointOf(getEvents(client, freshToken, 2).bodyAsText()) == null, "checkpoint at seq 2 is not newer than since=2")
+        assertTrue(checkpointOf(getEvents(client, freshToken, 3).bodyAsText()) == null)
     }
 
     @Test
@@ -376,7 +380,7 @@ class SyncApiTest {
 
         // Checkpoints are per-user: bob has none.
         val (bobToken, _) = registerOk(client, "bob")
-        assertTrue(json.parseToJsonElement(getEvents(client, bobToken, 0).bodyAsText()).jsonObject["checkpoint"] == null)
+        assertTrue(checkpointOf(getEvents(client, bobToken, 0).bodyAsText()) == null)
     }
 
     @Test

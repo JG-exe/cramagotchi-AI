@@ -79,6 +79,38 @@ class Db(private val url: String, private val user: String = "", private val pas
                     )
                     """.trimIndent()
                 )
+                // Phase 3 sync (docs/PHASE3-ACCOUNTS-SYNC.md). The server is a
+                // sequencer and broadcaster, nothing more: event payloads are
+                // opaque JSON. seq is per-user monotonic; event_id is unique
+                // per user so a redelivered event is an idempotent no-op.
+                st.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS sync_events (
+                        user_id      UUID         NOT NULL REFERENCES users(id),
+                        seq          BIGINT       NOT NULL,
+                        event_id     UUID         NOT NULL,
+                        type         VARCHAR(64)  NOT NULL,
+                        payload_json TEXT         NOT NULL,
+                        client_ts    BIGINT       NOT NULL,
+                        server_ts    TIMESTAMP    NOT NULL,
+                        PRIMARY KEY (user_id, seq)
+                    )
+                    """.trimIndent()
+                )
+                st.executeUpdate(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS sync_events_user_event_idx ON sync_events (user_id, event_id)"
+                )
+                // Exactly one latest checkpoint per user; state_json is opaque.
+                st.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS sync_checkpoints (
+                        user_id    UUID      PRIMARY KEY REFERENCES users(id),
+                        seq        BIGINT    NOT NULL,
+                        state_json TEXT      NOT NULL,
+                        updated_at TIMESTAMP NOT NULL
+                    )
+                    """.trimIndent()
+                )
             }
         }
     }
@@ -311,6 +343,167 @@ class Db(private val url: String, private val user: String = "", private val pas
         }
     }
 
+    // ── sync event log + checkpoints (phase 3, docs/PHASE3-ACCOUNTS-SYNC.md) ──
+
+    /**
+     * The sequencer. Appends [envelopes] to the user's event log inside ONE
+     * transaction, assigning each fresh event seq = max(seq) + 1 (H2 and
+     * Postgres compatible). A repeated [SyncEnvelope.eventId] (per user) is
+     * an idempotent no-op acked with its ORIGINAL seq — no second row.
+     *
+     * Concurrent appends from the same user can race on max+1; the
+     * (user_id, seq) unique constraint arbitrates and the whole transaction
+     * is retried, so duplicate seqs can never be committed. Ack order
+     * matches submission order.
+     */
+    fun appendSyncEvents(userId: UUID, envelopes: List<SyncEnvelope>): List<SyncAck> {
+        require(envelopes.isNotEmpty()) { "appendSyncEvents needs at least one envelope" }
+        var attempts = 0
+        while (true) {
+            try {
+                return withConnection { conn ->
+                    conn.autoCommit = false
+                    try {
+                        val acks = envelopes.map { envelope ->
+                            // Idempotency: a known eventId returns its original seq.
+                            val existing = conn.prepareStatement(
+                                "SELECT seq FROM sync_events WHERE user_id = ? AND event_id = ?"
+                            ).use { ps ->
+                                ps.setObject(1, userId)
+                                ps.setObject(2, envelope.eventIdAsUuid)
+                                ps.executeQuery().use { rs -> if (rs.next()) rs.getLong("seq") else null }
+                            }
+                            if (existing != null) return@map SyncAck(envelope.eventId, existing)
+
+                            val seq = conn.prepareStatement(
+                                "SELECT COALESCE(MAX(seq), 0) + 1 FROM sync_events WHERE user_id = ?"
+                            ).use { ps ->
+                                ps.setObject(1, userId)
+                                ps.executeQuery().use { rs ->
+                                    rs.next()
+                                    rs.getLong(1)
+                                }
+                            }
+                            conn.prepareStatement(
+                                """
+                                INSERT INTO sync_events (user_id, seq, event_id, type, payload_json, client_ts, server_ts)
+                                VALUES (?, ?, ?, ?, ?, ?, ?)
+                                """.trimIndent()
+                            ).use { ps ->
+                                ps.setObject(1, userId)
+                                ps.setLong(2, seq)
+                                ps.setObject(3, envelope.eventIdAsUuid)
+                                ps.setString(4, envelope.type)
+                                ps.setString(5, envelope.payloadJson)
+                                ps.setLong(6, envelope.clientTs)
+                                ps.setTimestamp(7, Timestamp.from(Instant.now()))
+                                ps.executeUpdate()
+                            }
+                            SyncAck(envelope.eventId, seq)
+                        }
+                        conn.commit()
+                        acks
+                    } catch (e: Exception) {
+                        conn.rollback()
+                        throw e
+                    } finally {
+                        conn.autoCommit = true
+                    }
+                }
+            } catch (e: SQLIntegrityConstraintViolationException) {
+                // Lost a max+1 race against a concurrent append of the same
+                // user: the unique constraint rejected us — retry wholesale.
+                if (++attempts >= 10) throw e
+            }
+        }
+    }
+
+    /** All rows with seq > [since] for the user, in ascending seq order. */
+    fun syncEventsSince(userId: UUID, since: Long): List<StoredSyncEvent> = withConnection { conn ->
+        conn.prepareStatement(
+            """
+            SELECT seq, event_id, type, payload_json, client_ts
+            FROM sync_events
+            WHERE user_id = ? AND seq > ?
+            ORDER BY seq ASC
+            """.trimIndent()
+        ).use { ps ->
+            ps.setObject(1, userId)
+            ps.setLong(2, since)
+            ps.executeQuery().use { rs ->
+                buildList {
+                    while (rs.next()) add(
+                        StoredSyncEvent(
+                            seq = rs.getLong("seq"),
+                            eventId = rs.getObject("event_id", UUID::class.java).toString(),
+                            type = rs.getString("type"),
+                            payloadJson = rs.getString("payload_json"),
+                            clientTs = rs.getLong("client_ts")
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    /** The single latest checkpoint of the user; null when none was stored yet. */
+    fun latestCheckpoint(userId: UUID): StoredCheckpoint? = withConnection { conn ->
+        conn.prepareStatement(
+            "SELECT seq, state_json FROM sync_checkpoints WHERE user_id = ?"
+        ).use { ps ->
+            ps.setObject(1, userId)
+            ps.executeQuery().use { rs ->
+                if (!rs.next()) null else StoredCheckpoint(
+                    seq = rs.getLong("seq"),
+                    stateJson = rs.getString("state_json")
+                )
+            }
+        }
+    }
+
+    /**
+     * Store/overwrite the user's single checkpoint row (upsert: update first,
+     * insert when absent — works identically on H2 and Postgres).
+     */
+    fun putCheckpoint(userId: UUID, seq: Long, stateJson: String) = withConnection { conn ->
+        val updated = conn.prepareStatement(
+            "UPDATE sync_checkpoints SET seq = ?, state_json = ?, updated_at = ? WHERE user_id = ?"
+        ).use { ps ->
+            ps.setLong(1, seq)
+            ps.setString(2, stateJson)
+            ps.setTimestamp(3, Timestamp.from(Instant.now()))
+            ps.setObject(4, userId)
+            ps.executeUpdate()
+        }
+        if (updated == 0) {
+            try {
+                conn.prepareStatement(
+                    """
+                    INSERT INTO sync_checkpoints (user_id, seq, state_json, updated_at)
+                    VALUES (?, ?, ?, ?)
+                    """.trimIndent()
+                ).use { ps ->
+                    ps.setObject(1, userId)
+                    ps.setLong(2, seq)
+                    ps.setString(3, stateJson)
+                    ps.setTimestamp(4, Timestamp.from(Instant.now()))
+                    ps.executeUpdate()
+                }
+            } catch (_: SQLIntegrityConstraintViolationException) {
+                // Raced a concurrent first insert: overwrite instead.
+                conn.prepareStatement(
+                    "UPDATE sync_checkpoints SET seq = ?, state_json = ?, updated_at = ? WHERE user_id = ?"
+                ).use { ps ->
+                    ps.setLong(1, seq)
+                    ps.setString(2, stateJson)
+                    ps.setTimestamp(3, Timestamp.from(Instant.now()))
+                    ps.setObject(4, userId)
+                    ps.executeUpdate()
+                }
+            }
+        }
+    }
+
     private fun newOpaqueToken(): String {
         val bytes = ByteArray(32)
         rng.nextBytes(bytes)
@@ -348,4 +541,19 @@ data class UserRow(
     val id: UUID,
     val username: String,
     val passwordHash: String
+)
+
+/** Row-shaped stored event, as persisted in sync_events. */
+data class StoredSyncEvent(
+    val seq: Long,
+    val eventId: String,
+    val type: String,
+    val payloadJson: String,
+    val clientTs: Long
+)
+
+/** Row-shaped stored checkpoint, as persisted in sync_checkpoints. */
+data class StoredCheckpoint(
+    val seq: Long,
+    val stateJson: String
 )

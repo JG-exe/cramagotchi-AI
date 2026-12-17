@@ -38,7 +38,7 @@ object Password {
 }
 
 /** The session token from an `Authorization: Bearer <token>` header. */
-private fun ApplicationCall.bearerToken(): String? {
+internal fun ApplicationCall.bearerToken(): String? {
     val header = request.headers["Authorization"] ?: return null
     if (!header.startsWith("Bearer ", ignoreCase = true)) return null
     val token = header.substring(7).trim()
