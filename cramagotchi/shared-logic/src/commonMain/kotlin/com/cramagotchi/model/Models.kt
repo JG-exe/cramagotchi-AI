@@ -119,6 +119,8 @@ data class CollectedMonster(
 @TsExport
 @Serializable
 data class AppState(
+    /** Save/sync schema version — lets local saves and synced payloads diverge safely. */
+    val schemaVersion: Int = 1,
     val tasks: Array<StudyTask> = emptyArray(),
     val monster: MonsterState,
     /** Legacy single-exam field — kept for deserialization of old storage. */
