@@ -49,7 +49,13 @@ data class StudyTask(
     /** Minutes the user estimated this task would take (null = no estimate). */
     val estimatedMinutes: Double? = null,
     /** Actual XP awarded at completion — hidden from the UI until then. */
-    val awardedXp: Int? = null
+    val awardedXp: Int? = null,
+    /**
+     * clientTs of the last sync edit applied to this task — the LWW stamp
+     * [SyncReducer] compares incoming TaskEdited events against. Null on
+     * tasks never touched by a remote edit (createdAt is the fallback).
+     */
+    val editedAt: Double? = null
 )
 
 /**
@@ -66,7 +72,9 @@ data class Exam(
     val dateIso: String,
     /** Optional time of day, `HH:mm` (24h). Null = all-day item. */
     val timeIso: String? = null,
-    val kind: ExamKind = ExamKind.DEADLINE
+    val kind: ExamKind = ExamKind.DEADLINE,
+    /** LWW stamp for [SyncReducer] — clientTs of the last remote edit applied. */
+    val editedAt: Double? = null
 )
 
 @TsExport
@@ -92,7 +100,9 @@ data class MonsterState(
      * feeds start a short break, meals a longer one. Null on legacy saves
      * (the UI falls back to the old uniform meal length for rendering).
      */
-    val sleepBlockMs: Double? = null
+    val sleepBlockMs: Double? = null,
+    /** LWW stamp for [SyncReducer] — clientTs of the last remote rename applied. */
+    val renamedAt: Double? = null
 )
 
 /**
