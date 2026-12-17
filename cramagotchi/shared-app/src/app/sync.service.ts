@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject, effect, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, effect, signal, untracked } from '@angular/core';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
 import { SyncApiService } from './sync-api.service';
 import { SessionStoreService, type AccountSession } from './session-store.service';
@@ -11,6 +11,9 @@ const Storage = com.cramagotchi.storage.StorageRepository;
 /** localStorage key for the last server-acked sequence number. */
 export const SYNC_SEQ_KEY = 'cramagotchi_sync_seq';
 
+/** localStorage key for the userId this device's save and seq belong to. */
+export const SYNC_OWNER_KEY = 'cramagotchi_sync_owner';
+
 export type SyncStatus = 'OFFLINE' | 'SYNCING' | 'LIVE';
 
 /** Reconnect ceiling: backoff doubles per attempt but never past this. */
@@ -22,15 +25,25 @@ const MAX_BACKOFF_MS = 30_000;
  * out — ZERO network calls, status OFFLINE.
  *
  * Cycle per session (and per reconnect):
- *   1. catch-up: GET /sync/events?since=<lastSyncedSeq>, adopt a newer
- *      checkpoint (fresh device), apply each event through the KMP
- *      SyncReducer, persist lastSyncedSeq;
- *   2. drain: POST the pending outbox envelopes, drop acked entries,
- *      advance lastSyncedSeq to the highest acked seq;
+ *   1. catch-up: GET /sync/events?since=<lastSyncedSeq>, apply each event
+ *      through the KMP SyncReducer, persist lastSyncedSeq. The first cycle
+ *      for an account links the device: it starts from seq 0 and, when the
+ *      account already has progress, replaces the local save with it. A
+ *      linked device never adopts checkpoints: the log covers its gap, and
+ *      adopting would drop its own unsent work;
+ *   2. push: POST the pending outbox envelopes;
  *   3. checkpoint upload: PUT the serialized state (once per cycle);
- *   4. live: open the WebSocket; broadcasts are applied like catch-up
- *      events. Other closes reconnect with backoff; 1008 means signed-out
- *      semantics. window 'online' retries a dead loop.
+ *   4. live: open the WebSocket. The server greets it with the log's head
+ *      and then broadcasts every new event.
+ *
+ * Two rules keep devices identical:
+ *   - lastSyncedSeq only moves past events this device has applied. Any sign
+ *     of a gap (greeting, broadcast or ack further ahead than the next seq)
+ *     is filled from the log first.
+ *   - An event still in the outbox is already applied here. Meeting it in the
+ *     log acknowledges it; it is never applied a second time.
+ *
+ * Any failure goes OFFLINE and retries with backoff until sign-out.
  */
 @Injectable({ providedIn: 'root' })
 export class SyncService {
@@ -52,19 +65,18 @@ export class SyncService {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
   private booting = false;
-  private draining = false;
-  /** The session the current loop belongs to (for drains and reconnects). */
-  private activeSession: AccountSession | null = null;
+  private pushing = false;
 
   constructor() {
     // Session lifecycle: sign-in boots the loop, sign-out tears it down.
     effect(() => {
       const session = this.sessions.session();
-      if (session) {
-        void this.boot(session);
-      } else {
-        this.teardown();
-      }
+      // Untracked: the loop reads its own signals (lastSyncedSeq, outbox),
+      // and tracking them would restart it on every synced event.
+      untracked(() => {
+        if (session) void this.boot(session);
+        else this.teardown();
+      });
     });
 
     // Local mutations while LIVE keep flowing through the outbox. The
@@ -72,15 +84,16 @@ export class SyncService {
     // store without an outbox.
     effect(() => {
       const pending = this.store.pendingOutbox?.() ?? [];
-      if (pending.length > 0 && this.status() === 'LIVE' && !this.draining) {
-        void this.drainOutbox();
+      if (pending.length > 0 && this.status() === 'LIVE') {
+        untracked(() => void this.pushWhileLive());
       }
     });
 
     if (typeof window !== 'undefined') {
       const onOnline = (): void => {
         const session = this.sessions.session();
-        if (session && this.status() === 'OFFLINE' && !this.booting) {
+        if (session && this.status() === 'OFFLINE') {
+          this.reconnectAttempts = 0;
           void this.boot(session);
         }
       };
@@ -98,10 +111,12 @@ export class SyncService {
    * must ask before letting this device's local save be overwritten.
    * Probed with the fresh token BEFORE the session is committed, so the
    * boot loop (and with it the auto-adopt path) never runs unconfirmed.
+   * Null when the server could not be asked: callers must not read that as
+   * "no state", since signing in would then replace the save unconfirmed.
    */
-  async serverHasState(token: string): Promise<boolean> {
+  async serverHasState(token: string): Promise<boolean | null> {
     const remote = await this.api.getEvents(token, 0);
-    return remote !== null && (remote.checkpoint !== null || remote.events.length > 0);
+    return remote && (remote.checkpoint !== null || remote.events.length > 0);
   }
 
   /**
@@ -118,96 +133,125 @@ export class SyncService {
     }
   }
 
+  /** One connection attempt; schedules the next one when it fails. */
   private async boot(session: AccountSession): Promise<void> {
-    console.log('[dbg] boot', session.token, 'booting=', this.booting);
     if (this.booting) return;
     this.booting = true;
-    this.activeSession = session;
     this.closeSocket();
     this.status.set('SYNCING');
+    let connected = false;
     try {
-      const remote = await this.api.getEvents(session.token, this.lastSyncedSeq());
-      if (!remote || this.sessions.session()?.token !== session.token) {
-        // Unreachable, or signed out mid-flight: stay/become OFFLINE and
-        // let the 'online' event or a later session change retry.
-        if (this.sessions.session()) this.status.set('OFFLINE');
-        return;
-      }
-
-      let seq = this.lastSyncedSeq();
-      if (remote.checkpoint && remote.checkpoint.seq > seq) {
-        const restored = Storage.deserialize(remote.checkpoint.stateJson);
-        if (restored) {
-          this.store.adoptRemoteState(restored);
-          seq = remote.checkpoint.seq;
-        }
-      }
-      for (const item of remote.events) {
-        if (item.seq <= seq) continue; // already applied
-        const event = fromWireEvent(item.event);
-        if (event) {
-          this.store.applyRemoteEvent(event);
-          seq = item.seq;
-        }
-      }
-      this.saveSyncedSeq(seq);
-
-      const drained = await this.drainOutbox();
-      if (drained === 'failed') {
-        this.status.set('OFFLINE'); // entries survive for the next cycle
-        return;
-      }
-
-      // Checkpoint upload — at most once per drain cycle. The seq is the
-      // drain-updated one: acked pushes are covered by the checkpoint too.
-      await this.api.putCheckpoint(session.token, this.lastSyncedSeq(), this.store.serializeState());
-
-      this.status.set('LIVE');
-      this.openSocket(session);
+      connected = await this.connect(session);
     } finally {
       this.booting = false;
     }
+
+    if (this.isCurrent(session)) {
+      if (!connected) this.connectionLost(session);
+      return;
+    }
+    // Signed out or switched accounts mid-flight: serve the new session.
+    const next = this.sessions.session();
+    if (next) void this.boot(next);
+    else this.teardown();
   }
 
-  /** Returns 'failed' only when the server was unreachable/rejecting. */
-  private async drainOutbox(): Promise<'ok' | 'failed'> {
-    if (this.draining) return 'ok';
-    const pending = this.store.pendingOutbox();
-    if (pending.length === 0 || !this.activeSession) return 'ok';
+  /** Catch up, push, checkpoint, go live. False when any step failed. */
+  private async connect(session: AccountSession): Promise<boolean> {
+    const linking = !this.isLinkedTo(session.userId);
+    const remote = await this.api.getEvents(session.token, linking ? 0 : this.lastSyncedSeq());
+    if (!remote || !this.isCurrent(session)) return false;
 
-    this.draining = true;
-    try {
-      const acks = await this.api.postEvents(
-        this.activeSession.token,
-        pending.map(entry => entry.envelope.event)
-      );
-      if (!acks) return 'failed';
-
-      this.store.applyOutboxAcks(acks);
-      const maxAcked = acks.reduce((max, ack) => Math.max(max, ack.seq), this.lastSyncedSeq());
-      this.saveSyncedSeq(maxAcked);
-      return 'ok';
-    } finally {
-      this.draining = false;
+    if (linking) {
+      if (remote.checkpoint || remote.events.length > 0) {
+        const restored = remote.checkpoint && Storage.deserialize(remote.checkpoint.stateJson);
+        // Unreadable: never trade the local save for it.
+        if (remote.checkpoint && !restored) return false;
+        this.store.adoptRemoteState(restored ?? null);
+      }
+      this.saveSyncedSeq(remote.checkpoint?.seq ?? 0);
     }
+    for (const item of remote.events) this.applyLogged(item.seq, item.event);
+    this.saveOwner(session.userId);
+
+    if (!await this.push(session)) return false;
+
+    await this.api.putCheckpoint(session.token, this.lastSyncedSeq(), this.store.serializeState());
+    if (!this.isCurrent(session)) return false;
+
+    this.status.set('LIVE');
+    this.openSocket(session);
+    return true;
+  }
+
+  private isCurrent(session: AccountSession): boolean {
+    return this.sessions.session()?.token === session.token;
+  }
+
+  /** Apply one event of the server log, unless this device already has it. */
+  private applyLogged(seq: number, raw: unknown): void {
+    if (seq <= this.lastSyncedSeq()) return;
+    const eventId = (raw as { eventId?: unknown } | null)?.eventId;
+    if (this.store.pendingOutbox().some(e => e.envelope.event.eventId === eventId)) {
+      this.store.applyOutboxAcks([{ eventId: eventId as string, seq }]);
+    } else {
+      const event = fromWireEvent(raw);
+      if (event) this.store.applyRemoteEvent(event);
+    }
+    this.saveSyncedSeq(seq);
+  }
+
+  /** Fetch and apply everything after lastSyncedSeq. False when unreachable. */
+  private async catchUp(session: AccountSession): Promise<boolean> {
+    const remote = await this.api.getEvents(session.token, this.lastSyncedSeq());
+    if (!remote || !this.isCurrent(session)) return false;
+    for (const item of remote.events) this.applyLogged(item.seq, item.event);
+    return true;
+  }
+
+  /** Send the outbox until it is empty. False when the server failed us. */
+  private async push(session: AccountSession): Promise<boolean> {
+    if (this.pushing) return true;
+    this.pushing = true;
+    try {
+      for (;;) {
+        const pending = this.store.pendingOutbox();
+        if (pending.length === 0) return true;
+        const acks = await this.api.postEvents(session.token, pending.map(entry => entry.envelope.event));
+        if (!acks || !this.isCurrent(session)) return false;
+
+        const last = this.lastSyncedSeq();
+        const ahead = acks.map(a => a.seq).filter(seq => seq > last).sort((a, b) => a - b);
+        // Someone else's events sit in between: take the log's order.
+        if (ahead.some((seq, i) => seq !== last + 1 + i) && !await this.catchUp(session)) return false;
+
+        this.store.applyOutboxAcks(acks);
+        this.saveSyncedSeq(Math.max(this.lastSyncedSeq(), ...ahead));
+
+        const acked = new Set(acks.map(a => a.eventId));
+        if (!pending.some(e => acked.has(e.envelope.event.eventId))) return true; // no progress
+      }
+    } finally {
+      this.pushing = false;
+    }
+  }
+
+  private async pushWhileLive(): Promise<void> {
+    const session = this.sessions.session();
+    if (session && !await this.push(session)) this.connectionLost(session);
   }
 
   private openSocket(session: AccountSession): void {
     this.closeSocket();
-    this.reconnectAttempts = 0;
     const socket = this.wsFactory.create(`${this.api.baseUrl}/sync/ws?token=${encodeURIComponent(session.token)}`);
     this.socket = socket;
 
     socket.onmessage = (ev: { data: unknown }) => {
+      this.reconnectAttempts = 0; // only now is the connection proven to work
       try {
-        const frame = JSON.parse(String(ev.data)) as { seq?: unknown; event?: unknown };
-        const seq = typeof frame?.seq === 'number' ? frame.seq : null;
-        const event = frame ? fromWireEvent(frame.event) : null;
-        if (seq === null || !event) return; // malformed broadcast: ignore
-        this.store.applyRemoteEvent(event); // never re-enters the outbox
-        if (seq > this.lastSyncedSeq()) this.saveSyncedSeq(seq);
+        void this.receive(session, JSON.parse(String(ev.data)));
       } catch {
-        // A broadcast we cannot parse must never break the loop.
+        // A frame we cannot parse must never break the loop.
       }
     };
 
@@ -217,24 +261,48 @@ export class SyncService {
         this.teardown(); // auth rejected / signed out: stop for good
         return;
       }
-      this.scheduleReconnect(session);
+      this.connectionLost(session);
     };
   }
 
+  /** One server frame: the {head} greeting or a {seq, event} broadcast. */
+  private async receive(
+    session: AccountSession,
+    frame: { head?: unknown; seq?: unknown; event?: unknown } | null
+  ): Promise<void> {
+    if (typeof frame?.head === 'number') {
+      if (frame.head > this.lastSyncedSeq() && !await this.catchUp(session)) this.connectionLost(session);
+      return;
+    }
+    if (typeof frame?.seq !== 'number' || !frame.event) return; // malformed: ignore
+    if (frame.seq > this.lastSyncedSeq() + 1 && !await this.catchUp(session)) {
+      this.connectionLost(session);
+      return;
+    }
+    this.applyLogged(frame.seq, frame.event);
+  }
+
+  /** The server failed or vanished: OFFLINE, and try again later. */
+  private connectionLost(session: AccountSession): void {
+    if (this.booting || !this.isCurrent(session)) return; // boot() handles its own outcome
+    this.closeSocket();
+    this.status.set('OFFLINE');
+    this.scheduleReconnect(session);
+  }
+
   private scheduleReconnect(session: AccountSession): void {
-    if (this.retryTimer !== null || this.sessions.session()?.token !== session.token) return;
     const delay = Math.min(MAX_BACKOFF_MS, this.backoffMs * 2 ** this.reconnectAttempts);
     this.reconnectAttempts += 1;
     this.retryTimer = setTimeout(() => {
       this.retryTimer = null;
-      if (this.sessions.session()?.token === session.token) void this.boot(session);
+      if (this.isCurrent(session)) void this.boot(session);
     }, delay);
   }
 
   /** Signed-out semantics: socket closed, timers cleared, OFFLINE. */
   private teardown(): void {
     this.closeSocket();
-    this.activeSession = null;
+    this.reconnectAttempts = 0;
     this.status.set('OFFLINE');
   }
 
@@ -247,7 +315,31 @@ export class SyncService {
       const socket = this.socket;
       this.socket = null;
       socket.onclose = null;
+      socket.onmessage = null;
       socket.close();
+    }
+  }
+
+  /**
+   * True when the local save and seq already belong to this account. A seq
+   * without an owner predates the owner key, so it is the current account's.
+   */
+  private isLinkedTo(userId: string): boolean {
+    if (typeof localStorage === 'undefined') return this.lastSyncedSeq() > 0;
+    try {
+      const owner = localStorage.getItem(SYNC_OWNER_KEY);
+      return owner === null ? this.lastSyncedSeq() > 0 : owner === userId;
+    } catch {
+      return this.lastSyncedSeq() > 0;
+    }
+  }
+
+  private saveOwner(userId: string): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(SYNC_OWNER_KEY, userId);
+    } catch {
+      // Ignore storage errors, same as the seq below.
     }
   }
 

@@ -39,9 +39,11 @@
 }
 
 /* Theme toggle + highlight picker ride the header's right edge;
-   centered so the pills don't stretch to the title's baseline. */
+   centered so the pills don't stretch to the title's baseline. They wrap
+   on narrow windows instead of widening the page. */
 .app-header-controls {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
   align-self: center;
@@ -54,8 +56,8 @@
   gap: var(--space-lg);
 }
 
-/* ── View pages: List / Add / Calendar nav — one recessed track, one
-   thumb gliding between the pages, mirroring the Deadline/Exam toggle.
+/* ── View pages nav — one column per page (--tab-count, set by the
+   template), one recessed track, one thumb gliding between the pages, mirroring the Deadline/Exam toggle.
    Mobile-first: the nav rides in a docked bottom bar — page background,
    soft top edge — so it is permanently visible without floating. ── */
 .page-nav-dock {
@@ -66,7 +68,7 @@
   z-index: var(--z-dock);
   display: flex;
   justify-content: center;
-  padding: var(--space-xs) var(--space-md) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-xs) var(--space-md) calc(var(--space-xs) + var(--safe-area-bottom));
   background: var(--color-bg-primary);
   border-top: 1px solid var(--color-border-subtle);
   box-shadow: 0 -4px 14px -6px color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
@@ -75,7 +77,7 @@
 .page-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
   width: 100%;
   max-width: var(--nav-track-max-width);
   margin: 0;
@@ -90,7 +92,7 @@
   top: var(--space-2xs);
   bottom: var(--space-2xs);
   left: var(--space-2xs);
-  width: calc((100% - var(--space-2xs) * 2) / 3);
+  width: calc((100% - var(--space-2xs) * 2) / var(--tab-count));
   border-radius: var(--radius-pill);
   background: var(--color-surface-elevated);
   box-shadow: var(--shadow-diffuse-sm);
@@ -109,7 +111,7 @@
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   cursor: pointer;
-  padding: var(--space-2xs) var(--space-sm);
+  padding: var(--space-2xs);
   border-radius: var(--radius-pill);
   white-space: nowrap;
   transition: color var(--duration-fast) var(--ease-standard);

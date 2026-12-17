@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "shared-app/public"
+              },
+              {
+                "glob": "OFL.txt",
+                "input": "shared-app/src/assets/fonts",
+                "output": "fonts"
               }
             ],
             "styles": [

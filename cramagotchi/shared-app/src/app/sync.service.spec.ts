@@ -247,6 +247,7 @@ describe('SyncService', () => {
 
     const ws = FakeWs.created[0];
     ws.onmessage!({ data: JSON.stringify({ seq: 12, event: wireTaskAdded('r-3', 'ws-task-1') }) });
+    await settle(); // seq 12 is ahead of this device: it asks the log for the gap first
 
     expect(store.tasks().map(t => t.id)).toContain('ws-task-1');
     expect(sync.lastSyncedSeq()).toBe(12);
@@ -277,8 +278,7 @@ describe('SyncService', () => {
     FakeWs.created[0].close(); // server dropped the socket
     FakeWs.created[0].onclose!({ code: 1006 });
 
-    await settle();
-    expect(FakeWs.created.length).toBe(2);
+    await vi.waitFor(() => expect(FakeWs.created.length).toBe(2)); // real 5 ms timer
     expect(sync.status()).toBe('LIVE');
   });
 
@@ -344,5 +344,199 @@ describe('SyncService', () => {
     const parsed = Storage.deserialize(stateJson);
     expect(parsed).not.toBeNull();
     expect(parsed!.tasks.map(t => t.title)).toContain('Checkpointed');
+  });
+
+  // ── accounts sharing one device ──────────────────────────────────────
+
+  describe('linking a device to an account', () => {
+    const OTHER: AccountSession = { token: 'tok-2', userId: 'u-2', username: 'grace' };
+
+    const cloudState = JSON.stringify({
+      tasks: [{ id: 'cloud-1', title: 'From checkpoint', weight: 'MEAL', completed: false, createdAt: 1.7e12 }],
+      monster: { name: 'Rex', xp: 120, stage: 'HATCHLING', status: 'IDLE', lastFedAt: 1.7e12 },
+    });
+
+    /** Server accepting every pushed event, numbering from `first`. */
+    const ackFrom = (first: number): void => {
+      api.postEvents.mockImplementation(async (_token: string, events: Array<{ eventId: string }>) =>
+        events.map((e, i) => ({ eventId: e.eventId, seq: first + i })));
+    };
+
+    beforeEach(() => {
+      setup();
+      // Logout tells the server; nothing else here may reach the network.
+      vi.spyOn(window, 'fetch').mockReset()
+        .mockImplementation(async () => new Response(null, { status: 204 }));
+    });
+
+    it('a different account catches up from 0, not from the previous account\'s seq', async () => {
+      signedIn();
+      localStorage.setItem(SYNC_SEQ_KEY, '42');
+      TestBed.inject(SyncService);
+      const sessions = TestBed.inject(SessionStoreService);
+      await settle();
+      expect(api.getEvents).toHaveBeenLastCalledWith('tok-1', 42);
+
+      sessions.logout();
+      await settle();
+      sessions.commitSession(OTHER);
+      await settle();
+
+      expect(api.getEvents).toHaveBeenLastCalledWith('tok-2', 0);
+    });
+
+    it('the same account signing back in resumes from its own seq', async () => {
+      signedIn();
+      localStorage.setItem(SYNC_SEQ_KEY, '42');
+      TestBed.inject(SyncService);
+      const sessions = TestBed.inject(SessionStoreService);
+      await settle();
+
+      sessions.logout();
+      await settle();
+      sessions.commitSession({ ...SESSION, token: 'tok-1b' });
+      await settle();
+
+      expect(api.getEvents).toHaveBeenLastCalledWith('tok-1b', 42);
+    });
+
+    it('adopting an account that only has events replaces the local save and drops its queue', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Local-only task', 'MEAL');
+      store.completeTask(store.tasks()[0].id);
+      expect(store.monster().xp).toBeGreaterThan(0);
+      api.getEvents.mockResolvedValue({
+        events: [{ seq: 1, event: wireTaskAdded('r-1', 'cloud-1') }],
+        checkpoint: null,
+      });
+      ackFrom(2);
+
+      const sync = TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(sync.status()).toBe('LIVE');
+      expect(store.tasks().map(t => t.id)).toEqual(['cloud-1']);
+      expect(store.monster().xp).toBe(0);
+      expect(store.pendingOutbox().length).toBe(0);
+      expect(api.postEvents).not.toHaveBeenCalled(); // local history never reaches the account
+    });
+
+    it('adopting a checkpoint does not push the replaced save\'s queue into the account', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Local-only task', 'SNACK');
+      api.getEvents.mockResolvedValue({ events: [], checkpoint: { seq: 9, stateJson: cloudState } });
+      ackFrom(10);
+
+      TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(store.tasks().map(t => t.id)).toEqual(['cloud-1']);
+      expect(store.pendingOutbox().length).toBe(0);
+      expect(api.postEvents).not.toHaveBeenCalled();
+    });
+
+    it('a fresh device adopts a baseline checkpoint stored at seq 0', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      api.getEvents.mockResolvedValue({ events: [], checkpoint: { seq: 0, stateJson: cloudState } });
+
+      TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(store.tasks().map(t => t.id)).toEqual(['cloud-1']);
+      expect(store.monster().name).toBe('Rex');
+    });
+
+    it('an already linked device keeps and pushes its offline work on restart', async () => {
+      TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle(); // linked to an empty account, seq 0
+
+      // Restart without a server: work is queued locally.
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({});
+      setup();
+      api.getEvents.mockResolvedValue(null);
+      const sync = TestBed.inject(SyncService);
+      const store = TestBed.inject(MonsterStoreService);
+      await settle();
+      store.addTask('Written on the train', 'SNACK');
+      const offlineId = store.tasks()[0].id;
+
+      // Back online: another device has been busy too.
+      api.getEvents.mockResolvedValue({
+        events: [{ seq: 1, event: wireTaskAdded('r-1', 'remote-1') }],
+        checkpoint: { seq: 0, stateJson: cloudState },
+      });
+      ackFrom(2);
+      window.dispatchEvent(new Event('online'));
+      await settle();
+
+      expect(sync.status()).toBe('LIVE');
+      expect(store.tasks().map(t => t.id).sort()).toEqual([offlineId, 'remote-1'].sort());
+      expect(api.postEvents).toHaveBeenCalledTimes(1);
+      expect(store.pendingOutbox().length).toBe(0);
+    });
+
+    it('a linked device replays events over a newer checkpoint, keeping its offline work', async () => {
+      TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      const store = TestBed.inject(MonsterStoreService);
+      await settle();
+
+      // Offline edit, then a reconnect after another device checkpointed at 1.
+      api.postEvents.mockResolvedValue(null);
+      store.addTask('Written on the train', 'SNACK');
+      await settle();
+      const offlineId = store.tasks()[0].id;
+      api.getEvents.mockResolvedValue({
+        events: [{ seq: 1, event: wireTaskAdded('r-1', 'remote-1') }],
+        checkpoint: { seq: 1, stateJson: cloudState },
+      });
+      ackFrom(2);
+      api.putCheckpoint.mockClear();
+      window.dispatchEvent(new Event('online')); // the failed push left it OFFLINE
+      await settle();
+
+      expect(store.tasks().map(t => t.id).sort()).toEqual([offlineId, 'remote-1'].sort());
+      // The checkpoint this device uploads must contain its own work too.
+      const [, seq, stateJson] = api.putCheckpoint.mock.calls[0] as [string, number, string];
+      expect(seq).toBe(2);
+      expect(Storage.deserialize(stateJson)!.tasks.map(t => t.id)).toContain(offlineId);
+    });
+
+    it('an unreadable checkpoint leaves the local save alone instead of linking', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Local-only task', 'SNACK');
+      const localId = store.tasks()[0].id;
+      api.getEvents.mockResolvedValue({ events: [], checkpoint: { seq: 9, stateJson: '{"broken":true}' } });
+
+      const sync = TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(sync.status()).toBe('OFFLINE');
+      expect(store.tasks().map(t => t.id)).toEqual([localId]);
+      expect(api.postEvents).not.toHaveBeenCalled();
+      expect(api.putCheckpoint).not.toHaveBeenCalled();
+    });
+
+    it('serverHasState reports null when the server cannot be asked', async () => {
+      api.getEvents.mockResolvedValue(null);
+      await expect(TestBed.inject(SyncService).serverHasState('tok-1')).resolves.toBeNull();
+    });
+  });
+
+  it('never writes the session token to the console', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const)
+      .map(level => vi.spyOn(console, level).mockImplementation(() => undefined));
+    signedIn();
+    setup();
+    TestBed.inject(SyncService);
+    await settle();
+
+    expect(JSON.stringify(spies.flatMap(s => s.mock.calls))).not.toContain(SESSION.token);
   });
 });

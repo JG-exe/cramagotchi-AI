@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { SERVER_URL } from './server-url';
 import { toWireEnvelope } from './sync-protocol';
 
 /** KMP types from the generated declarations. */
@@ -10,7 +11,10 @@ export interface EventAck {
   seq: number;
 }
 
-/** One catch-up batch from the server, ascending by seq. */
+/**
+ * One catch-up batch from the server, ascending by seq. `stateJson` is the
+ * serialized save; on the wire it travels as a JSON object.
+ */
 export interface CatchUp {
   events: ReadonlyArray<{ seq: number; event: unknown }>;
   checkpoint: { seq: number; stateJson: string } | null;
@@ -24,8 +28,7 @@ export interface CatchUp {
  */
 @Injectable({ providedIn: 'root' })
 export class SyncApiService {
-  /** Override in tests; points at the sync server in every environment. */
-  baseUrl = 'http://localhost:8080';
+  baseUrl = inject(SERVER_URL);
 
   /**
    * POST /sync/events — the pending outbox envelopes; 200 returns the acks
@@ -78,8 +81,8 @@ export class SyncApiService {
         .sort((a, b) => a.seq - b.seq); // contract says ascending; belt and braces
 
       const raw = parsed.checkpoint as { seq?: unknown; stateJson?: unknown } | null;
-      const checkpoint = raw && typeof raw.seq === 'number' && typeof raw.stateJson === 'string'
-        ? { seq: raw.seq, stateJson: raw.stateJson }
+      const checkpoint = raw && typeof raw.seq === 'number' && raw.stateJson && typeof raw.stateJson === 'object'
+        ? { seq: raw.seq, stateJson: JSON.stringify(raw.stateJson) }
         : null;
 
       return { events, checkpoint };
@@ -88,12 +91,12 @@ export class SyncApiService {
     }
   }
 
-  /** PUT /sync/checkpoint — {seq, stateJson}; true only on 204. */
+  /** PUT /sync/checkpoint — {seq, stateJson as an object}; true only on 204. */
   async putCheckpoint(token: string, seq: number, stateJson: string): Promise<boolean> {
     const response = await this.execute(fetch(this.baseUrl + '/sync/checkpoint', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ seq, stateJson }),
+      body: JSON.stringify({ seq, stateJson: JSON.parse(stateJson) }),
     }));
     return response !== null && response.status === 204;
   }

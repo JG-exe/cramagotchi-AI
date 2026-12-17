@@ -1,0 +1,25 @@
+{
+  "seq": 11,
+  "stateJson": {
+    "schemaVersion": 1,
+    "tasks": [
+      {
+        "id": "task-contract-1",
+        "title": "Contract task",
+        "weight": "MEAL",
+        "completed": false,
+        "createdAt": 1700000000000
+      }
+    ],
+    "monster": {
+      "name": "Rex",
+      "xp": 120,
+      "stage": "HATCHLING",
+      "status": "IDLE",
+      "lastFedAt": 1700000000000,
+      "hue": 42
+    },
+    "exams": [],
+    "collection": []
+  }
+}

@@ -47,10 +47,10 @@ class PlayersApiTest {
 
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
 
-    /** Fresh in-memory DB per test app: no cross-test bleed. */
+    /** Fresh database file per test app: no cross-test bleed. */
     private fun withApp(block: suspend (HttpClient) -> Unit): Unit = testApplication {
         application {
-            module("jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+            module(freshDatabaseUrl())
         }
         block(createClient { })
     }

@@ -23,6 +23,7 @@ export interface WsLike {
 @Injectable({ providedIn: 'root' })
 export class WsFactoryService {
   create(url: string): WsLike {
-    return new WebSocket(url) as unknown as WsLike;
+    // http → ws, https → wss: older WebViews refuse http(s) here.
+    return new WebSocket(url.replace(/^http/, 'ws')) as unknown as WsLike;
   }
 }

@@ -15,6 +15,7 @@ import com.cramagotchi.model.AppState
  *   otherwise the event's XP is awarded exactly once through
  *   [CramagotchiEngine.completeTaskWithXp], which stamps lastFedAt from the
  *   event's completedAt so every device derives the identical sleep window.
+ * - ExamDeleted carrying XP (an early finish) awards it once, with the removal.
  * - TaskEdited / ExamEdited / MonsterRenamed apply only if the incoming
  *   clientTs is newer than the entity's last recorded edit (LWW; the stamp
  *   lives on the entity: editedAt / renamedAt, falling back to createdAt).
@@ -35,9 +36,9 @@ object SyncReducer {
         is ExamAdded -> if (state.exams.any { it.id == event.exam.id }) state
         else state.copy(exams = state.exams + event.exam)
         is ExamEdited -> applyExamEdited(state, event)
-        is ExamDeleted -> state.copy(
-            exams = state.exams.filter { it.id != event.examId }
-        )
+        is ExamDeleted -> event.awardedXp?.let { xp ->
+            CramagotchiEngine.finishExamWithXp(state, event.examId, xp, event.finishedAt ?: event.clientTs)
+        } ?: CramagotchiEngine.removeExam(state, event.examId)
         is MonsterRenamed -> applyMonsterRenamed(state, event)
     }
 

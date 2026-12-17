@@ -136,6 +136,9 @@ The server stores the blob opaquely — still no game semantics server-side.
 
 ## Backend (Ktor + Postgres, extends the phase 2 server)
 
+> Superseded: the server uses a SQLite file instead of Postgres. See
+> [DEPLOY-SERVER.md](DEPLOY-SERVER.md).
+
 Tables (phase 2's `players` / `friend_links` unchanged):
 
 - `users` — `id` (uuid PK), `username` (unique, case-insensitive),

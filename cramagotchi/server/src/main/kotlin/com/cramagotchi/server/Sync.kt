@@ -63,6 +63,10 @@ data class SyncEnvelope(
 @Serializable
 data class SyncAck(val eventId: String, val seq: Long)
 
+/** Greeting on a new WS session: the log's highest seq at that moment. */
+@Serializable
+data class SyncHead(val head: Long)
+
 /** A catch-up row: the assigned seq plus the event's full envelope. */
 @Serializable
 data class SyncEventOut(val seq: Long, val event: SyncEnvelope)
@@ -209,7 +213,7 @@ fun Route.syncRoutes(db: Db, hub: SyncHub) {
          * comment). Client→server messages are the same envelopes as POST
          * /sync/events — same sequencer, same idempotency — acked to the
          * sender as {eventId, seq} and broadcast to every OTHER session of
-         * the user as {seq, event}.
+         * the user as {seq, event}. A new session is greeted with {head}.
          */
         webSocket("/ws") {
             val userId = call.request.queryParameters["token"]?.let { db.sessionUserId(it) }
@@ -220,6 +224,9 @@ fun Route.syncRoutes(db: Db, hub: SyncHub) {
 
             hub.join(userId, this)
             try {
+                // After joining: anything up to this seq may have been stored
+                // while the client was connecting, anything later is broadcast.
+                send(Frame.Text(syncJson.encodeToString(SyncHead.serializer(), SyncHead(db.headSeq(userId)))))
                 for (frame in incoming) {
                     if (frame !is Frame.Text) continue
                     val envelope = runCatching {

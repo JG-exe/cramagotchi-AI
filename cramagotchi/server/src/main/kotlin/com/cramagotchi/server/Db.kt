@@ -1,27 +1,36 @@
 package com.cramagotchi.server
 
 import com.cramagotchi.sync.FriendCode
+import org.sqlite.SQLiteConfig
+import org.sqlite.SQLiteErrorCode
 import java.security.SecureRandom
-import java.sql.DriverManager
-import java.sql.SQLIntegrityConstraintViolationException
-import java.sql.Timestamp
-import java.time.Instant
+import java.sql.SQLException
 import java.util.UUID
 
 /**
- * Minimal JDBC store for the dumb snapshot backend (docs/PHASE2-BACKEND.md).
+ * Minimal SQLite store for the dumb snapshot backend (docs/PHASE2-BACKEND.md).
  * The server understands no game semantics — just opaque rows: players keyed
  * by friend code, and one-way friend links.
  *
- * One connection per operation: traffic is personal-server scale, and this
- * keeps the store trivially correct. Swap to a pool only if it ever matters.
+ * Timestamps are epoch millis, ids are text. One connection per operation:
+ * traffic is personal-server scale, and this keeps the store trivially correct. Swap to a pool only if it ever matters.
  */
-class Db(private val url: String, private val user: String = "", private val password: String = "") {
+class Db(private val url: String) {
+
+    private val config = SQLiteConfig().apply {
+        enforceForeignKeys(true) // off by default, and per connection
+        setJournalMode(SQLiteConfig.JournalMode.WAL) // readers never wait for the writer
+        setSynchronous(SQLiteConfig.SynchronousMode.NORMAL)
+        setBusyTimeout(BUSY_TIMEOUT_MS) // one writer at a time: queue instead of failing
+        // Take the write lock up front; upgrading a read mid-transaction
+        // fails at once when another writer got in between.
+        setTransactionMode(SQLiteConfig.TransactionMode.IMMEDIATE)
+    }
 
     private val rng = SecureRandom()
 
     private fun <T> withConnection(block: (java.sql.Connection) -> T): T =
-        DriverManager.getConnection(url, user, password).use(block)
+        config.createConnection(url).use(block)
 
     /** Create the schema if absent. Safe to call on every boot. */
     fun init() {
@@ -50,16 +59,15 @@ class Db(private val url: String, private val user: String = "", private val pas
                     """.trimIndent()
                 )
                 // Phase 3 accounts (docs/PHASE3-ACCOUNTS-SYNC.md). Case-insensitive
-                // unique usernames via a lowercased mirror column + unique index
-                // (works identically on H2 and Postgres).
+                // unique usernames via a lowercased mirror column + unique index.
                 st.executeUpdate(
                     """
                     CREATE TABLE IF NOT EXISTS users (
-                        id             UUID PRIMARY KEY,
+                        id             TEXT PRIMARY KEY,
                         username       VARCHAR(32) NOT NULL,
                         username_lower VARCHAR(32) NOT NULL,
                         password_hash  TEXT        NOT NULL,
-                        created_at     TIMESTAMP   NOT NULL
+                        created_at     INTEGER     NOT NULL
                     )
                     """.trimIndent()
                 )
@@ -72,10 +80,10 @@ class Db(private val url: String, private val user: String = "", private val pas
                     """
                     CREATE TABLE IF NOT EXISTS sessions (
                         token_hash   VARCHAR(64) PRIMARY KEY,
-                        user_id      UUID        NOT NULL REFERENCES users(id),
-                        created_at   TIMESTAMP   NOT NULL,
-                        last_seen_at TIMESTAMP   NOT NULL,
-                        revoked_at   TIMESTAMP   NULL
+                        user_id      TEXT        NOT NULL REFERENCES users(id),
+                        created_at   INTEGER   NOT NULL,
+                        last_seen_at INTEGER   NOT NULL,
+                        revoked_at   INTEGER   NULL
                     )
                     """.trimIndent()
                 )
@@ -86,13 +94,13 @@ class Db(private val url: String, private val user: String = "", private val pas
                 st.executeUpdate(
                     """
                     CREATE TABLE IF NOT EXISTS sync_events (
-                        user_id      UUID         NOT NULL REFERENCES users(id),
+                        user_id      TEXT         NOT NULL REFERENCES users(id),
                         seq          BIGINT       NOT NULL,
-                        event_id     UUID         NOT NULL,
+                        event_id     TEXT         NOT NULL,
                         type         VARCHAR(64)  NOT NULL,
                         payload_json TEXT         NOT NULL,
                         client_ts    BIGINT       NOT NULL,
-                        server_ts    TIMESTAMP    NOT NULL,
+                        server_ts    INTEGER    NOT NULL,
                         PRIMARY KEY (user_id, seq)
                     )
                     """.trimIndent()
@@ -104,10 +112,10 @@ class Db(private val url: String, private val user: String = "", private val pas
                 st.executeUpdate(
                     """
                     CREATE TABLE IF NOT EXISTS sync_checkpoints (
-                        user_id    UUID      PRIMARY KEY REFERENCES users(id),
+                        user_id    TEXT      PRIMARY KEY REFERENCES users(id),
                         seq        BIGINT    NOT NULL,
                         state_json TEXT      NOT NULL,
-                        updated_at TIMESTAMP NOT NULL
+                        updated_at INTEGER NOT NULL
                     )
                     """.trimIndent()
                 )
@@ -137,7 +145,8 @@ class Db(private val url: String, private val user: String = "", private val pas
                     ps.setString(2, token)
                     inserted = ps.executeUpdate() == 1
                 }
-            } catch (_: SQLIntegrityConstraintViolationException) {
+            } catch (e: SQLException) {
+                if (!e.isConstraintViolation) throw e
                 code = newFriendCode() // PK collision — roll again
             }
         }
@@ -225,7 +234,8 @@ class Db(private val url: String, private val user: String = "", private val pas
                 ps.setString(2, friendCode)
                 ps.executeUpdate() == 1
             }
-        } catch (_: SQLIntegrityConstraintViolationException) {
+        } catch (e: SQLException) {
+            if (!e.isConstraintViolation) throw e
             // FK violation: owner or friend vanished mid-flight.
             false
         }
@@ -247,15 +257,16 @@ class Db(private val url: String, private val user: String = "", private val pas
                 """.trimIndent()
             ).use { ps ->
                 val id = UUID.randomUUID()
-                val now = Timestamp.from(Instant.now())
-                ps.setObject(1, id)
+                val now = System.currentTimeMillis()
+                ps.setString(1, id.toString())
                 ps.setString(2, username)
                 ps.setString(3, username.lowercase())
                 ps.setString(4, passwordHash)
-                ps.setTimestamp(5, now)
+                ps.setLong(5, now)
                 if (ps.executeUpdate() == 1) UserRow(id, username, passwordHash) else null
             }
-        } catch (_: SQLIntegrityConstraintViolationException) {
+        } catch (e: SQLException) {
+            if (!e.isConstraintViolation) throw e
             null // unique(username_lower): taken, case-insensitively
         }
     }
@@ -268,7 +279,7 @@ class Db(private val url: String, private val user: String = "", private val pas
             ps.setString(1, username.lowercase())
             ps.executeQuery().use { rs ->
                 if (!rs.next()) null else UserRow(
-                    id = rs.getObject("id", UUID::class.java),
+                    id = UUID.fromString(rs.getString("id")),
                     username = rs.getString("username"),
                     passwordHash = rs.getString("password_hash")
                 )
@@ -290,11 +301,11 @@ class Db(private val url: String, private val user: String = "", private val pas
                 VALUES (?, ?, ?, ?)
                 """.trimIndent()
             ).use { ps ->
-                val now = Timestamp.from(Instant.now())
+                val now = System.currentTimeMillis()
                 ps.setString(1, hash)
-                ps.setObject(2, userId)
-                ps.setTimestamp(3, now)
-                ps.setTimestamp(4, now)
+                ps.setString(2, userId.toString())
+                ps.setLong(3, now)
+                ps.setLong(4, now)
                 ps.executeUpdate()
             }
         }
@@ -310,7 +321,7 @@ class Db(private val url: String, private val user: String = "", private val pas
             ).use { ps ->
                 ps.setString(1, hash)
                 ps.executeQuery().use { rs ->
-                    if (!rs.next()) null else rs.getObject("user_id", UUID::class.java)
+                    if (!rs.next()) null else UUID.fromString(rs.getString("user_id"))
                 }
             }
         }?.also {
@@ -320,7 +331,7 @@ class Db(private val url: String, private val user: String = "", private val pas
                     conn.prepareStatement(
                         "UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?"
                     ).use { ps ->
-                        ps.setTimestamp(1, Timestamp.from(Instant.now()))
+                        ps.setLong(1, System.currentTimeMillis())
                         ps.setString(2, hash)
                         ps.executeUpdate()
                     }
@@ -336,7 +347,7 @@ class Db(private val url: String, private val user: String = "", private val pas
             conn.prepareStatement(
                 "UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL"
             ).use { ps ->
-                ps.setTimestamp(1, Timestamp.from(Instant.now()))
+                ps.setLong(1, System.currentTimeMillis())
                 ps.setString(2, hash)
                 ps.executeUpdate() == 1
             }
@@ -347,73 +358,62 @@ class Db(private val url: String, private val user: String = "", private val pas
 
     /**
      * The sequencer. Appends [envelopes] to the user's event log inside ONE
-     * transaction, assigning each fresh event seq = max(seq) + 1 (H2 and
-     * Postgres compatible). A repeated [SyncEnvelope.eventId] (per user) is
-     * an idempotent no-op acked with its ORIGINAL seq — no second row.
+     * transaction, assigning each fresh event seq = max(seq) + 1. A repeated
+     * [SyncEnvelope.eventId] (per user) is an idempotent no-op acked with its ORIGINAL seq — no second row.
      *
-     * Concurrent appends from the same user can race on max+1; the
-     * (user_id, seq) unique constraint arbitrates and the whole transaction
-     * is retried, so duplicate seqs can never be committed. Ack order
+     * The transaction holds SQLite's write lock from its start, so concurrent
+     * appends queue up and can never compute the same seq. Ack order
      * matches submission order.
      */
     fun appendSyncEvents(userId: UUID, envelopes: List<SyncEnvelope>): List<SyncAck> {
         require(envelopes.isNotEmpty()) { "appendSyncEvents needs at least one envelope" }
-        var attempts = 0
-        while (true) {
+        return withConnection { conn ->
+            conn.autoCommit = false
             try {
-                return withConnection { conn ->
-                    conn.autoCommit = false
-                    try {
-                        val acks = envelopes.map { envelope ->
-                            // Idempotency: a known eventId returns its original seq.
-                            val existing = conn.prepareStatement(
-                                "SELECT seq FROM sync_events WHERE user_id = ? AND event_id = ?"
-                            ).use { ps ->
-                                ps.setObject(1, userId)
-                                ps.setObject(2, envelope.eventIdAsUuid)
-                                ps.executeQuery().use { rs -> if (rs.next()) rs.getLong("seq") else null }
-                            }
-                            if (existing != null) return@map SyncAck(envelope.eventId, existing)
-
-                            val seq = conn.prepareStatement(
-                                "SELECT COALESCE(MAX(seq), 0) + 1 FROM sync_events WHERE user_id = ?"
-                            ).use { ps ->
-                                ps.setObject(1, userId)
-                                ps.executeQuery().use { rs ->
-                                    rs.next()
-                                    rs.getLong(1)
-                                }
-                            }
-                            conn.prepareStatement(
-                                """
-                                INSERT INTO sync_events (user_id, seq, event_id, type, payload_json, client_ts, server_ts)
-                                VALUES (?, ?, ?, ?, ?, ?, ?)
-                                """.trimIndent()
-                            ).use { ps ->
-                                ps.setObject(1, userId)
-                                ps.setLong(2, seq)
-                                ps.setObject(3, envelope.eventIdAsUuid)
-                                ps.setString(4, envelope.type)
-                                ps.setString(5, envelope.payloadJson)
-                                ps.setLong(6, envelope.clientTs)
-                                ps.setTimestamp(7, Timestamp.from(Instant.now()))
-                                ps.executeUpdate()
-                            }
-                            SyncAck(envelope.eventId, seq)
-                        }
-                        conn.commit()
-                        acks
-                    } catch (e: Exception) {
-                        conn.rollback()
-                        throw e
-                    } finally {
-                        conn.autoCommit = true
+                val acks = envelopes.map { envelope ->
+                    // Idempotency: a known eventId returns its original seq.
+                    val existing = conn.prepareStatement(
+                        "SELECT seq FROM sync_events WHERE user_id = ? AND event_id = ?"
+                    ).use { ps ->
+                        ps.setString(1, userId.toString())
+                        ps.setString(2, envelope.eventIdAsUuid.toString())
+                        ps.executeQuery().use { rs -> if (rs.next()) rs.getLong("seq") else null }
                     }
+                    if (existing != null) return@map SyncAck(envelope.eventId, existing)
+
+                    val seq = conn.prepareStatement(
+                        "SELECT COALESCE(MAX(seq), 0) + 1 FROM sync_events WHERE user_id = ?"
+                    ).use { ps ->
+                        ps.setString(1, userId.toString())
+                        ps.executeQuery().use { rs ->
+                            rs.next()
+                            rs.getLong(1)
+                        }
+                    }
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO sync_events (user_id, seq, event_id, type, payload_json, client_ts, server_ts)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """.trimIndent()
+                    ).use { ps ->
+                        ps.setString(1, userId.toString())
+                        ps.setLong(2, seq)
+                        ps.setString(3, envelope.eventIdAsUuid.toString())
+                        ps.setString(4, envelope.type)
+                        ps.setString(5, envelope.payloadJson)
+                        ps.setLong(6, envelope.clientTs)
+                        ps.setLong(7, System.currentTimeMillis())
+                        ps.executeUpdate()
+                    }
+                    SyncAck(envelope.eventId, seq)
                 }
-            } catch (e: SQLIntegrityConstraintViolationException) {
-                // Lost a max+1 race against a concurrent append of the same
-                // user: the unique constraint rejected us — retry wholesale.
-                if (++attempts >= 10) throw e
+                conn.commit()
+                acks
+            } catch (e: Exception) {
+                conn.rollback()
+                throw e
+            } finally {
+                conn.autoCommit = true
             }
         }
     }
@@ -428,14 +428,14 @@ class Db(private val url: String, private val user: String = "", private val pas
             ORDER BY seq ASC
             """.trimIndent()
         ).use { ps ->
-            ps.setObject(1, userId)
+            ps.setString(1, userId.toString())
             ps.setLong(2, since)
             ps.executeQuery().use { rs ->
                 buildList {
                     while (rs.next()) add(
                         StoredSyncEvent(
                             seq = rs.getLong("seq"),
-                            eventId = rs.getObject("event_id", UUID::class.java).toString(),
+                            eventId = rs.getString("event_id"),
                             type = rs.getString("type"),
                             payloadJson = rs.getString("payload_json"),
                             clientTs = rs.getLong("client_ts")
@@ -446,12 +446,20 @@ class Db(private val url: String, private val user: String = "", private val pas
         }
     }
 
+    /** Highest assigned seq in the user's log; 0 when it is empty. */
+    fun headSeq(userId: UUID): Long = withConnection { conn ->
+        conn.prepareStatement("SELECT COALESCE(MAX(seq), 0) FROM sync_events WHERE user_id = ?").use { ps ->
+            ps.setString(1, userId.toString())
+            ps.executeQuery().use { rs -> rs.next(); rs.getLong(1) }
+        }
+    }
+
     /** The single latest checkpoint of the user; null when none was stored yet. */
     fun latestCheckpoint(userId: UUID): StoredCheckpoint? = withConnection { conn ->
         conn.prepareStatement(
             "SELECT seq, state_json FROM sync_checkpoints WHERE user_id = ?"
         ).use { ps ->
-            ps.setObject(1, userId)
+            ps.setString(1, userId.toString())
             ps.executeQuery().use { rs ->
                 if (!rs.next()) null else StoredCheckpoint(
                     seq = rs.getLong("seq"),
@@ -461,45 +469,22 @@ class Db(private val url: String, private val user: String = "", private val pas
         }
     }
 
-    /**
-     * Store/overwrite the user's single checkpoint row (upsert: update first,
-     * insert when absent — works identically on H2 and Postgres).
-     */
-    fun putCheckpoint(userId: UUID, seq: Long, stateJson: String) = withConnection { conn ->
-        val updated = conn.prepareStatement(
-            "UPDATE sync_checkpoints SET seq = ?, state_json = ?, updated_at = ? WHERE user_id = ?"
-        ).use { ps ->
-            ps.setLong(1, seq)
-            ps.setString(2, stateJson)
-            ps.setTimestamp(3, Timestamp.from(Instant.now()))
-            ps.setObject(4, userId)
-            ps.executeUpdate()
-        }
-        if (updated == 0) {
-            try {
-                conn.prepareStatement(
-                    """
-                    INSERT INTO sync_checkpoints (user_id, seq, state_json, updated_at)
-                    VALUES (?, ?, ?, ?)
-                    """.trimIndent()
-                ).use { ps ->
-                    ps.setObject(1, userId)
-                    ps.setLong(2, seq)
-                    ps.setString(3, stateJson)
-                    ps.setTimestamp(4, Timestamp.from(Instant.now()))
-                    ps.executeUpdate()
-                }
-            } catch (_: SQLIntegrityConstraintViolationException) {
-                // Raced a concurrent first insert: overwrite instead.
-                conn.prepareStatement(
-                    "UPDATE sync_checkpoints SET seq = ?, state_json = ?, updated_at = ? WHERE user_id = ?"
-                ).use { ps ->
-                    ps.setLong(1, seq)
-                    ps.setString(2, stateJson)
-                    ps.setTimestamp(3, Timestamp.from(Instant.now()))
-                    ps.setObject(4, userId)
-                    ps.executeUpdate()
-                }
+    /** Store/overwrite the user's single checkpoint row. */
+    fun putCheckpoint(userId: UUID, seq: Long, stateJson: String) {
+        withConnection { conn ->
+            conn.prepareStatement(
+                """
+                INSERT INTO sync_checkpoints (user_id, seq, state_json, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT (user_id) DO UPDATE
+                SET seq = excluded.seq, state_json = excluded.state_json, updated_at = excluded.updated_at
+                """.trimIndent()
+            ).use { ps ->
+                ps.setString(1, userId.toString())
+                ps.setLong(2, seq)
+                ps.setString(3, stateJson)
+                ps.setLong(4, System.currentTimeMillis())
+                ps.executeUpdate()
             }
         }
     }
@@ -525,6 +510,16 @@ class Db(private val url: String, private val user: String = "", private val pas
         return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 }
+
+/**
+ * True for integrity violations. The SQLite driver reports them by error code
+ * only: no SQLState, no SQLIntegrityConstraintViolationException.
+ */
+private val SQLException.isConstraintViolation: Boolean
+    get() = errorCode == SQLiteErrorCode.SQLITE_CONSTRAINT.code
+
+/** How long a write waits for its turn before giving up. */
+private const val BUSY_TIMEOUT_MS = 5_000
 
 /** Row-shaped snapshot as persisted / served — decoupled from transport DTOs. */
 data class PlayerSnapshotRow(

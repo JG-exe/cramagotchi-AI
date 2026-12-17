@@ -79,6 +79,14 @@ describe('SessionStoreService', () => {
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
+  it('reports a rate-limited attempt as such, not as a dead server', async () => {
+    fetchMock(429, '');
+    const store = TestBed.inject(SessionStoreService);
+
+    await expect(store.login('grace', 'hopper')).resolves.toBeNull();
+    expect(store.lastAuthFailure()).toBe('rate-limited');
+  });
+
   it('unreachable server is silent: null result, nothing persisted', async () => {
     const spy = vi.spyOn(window, 'fetch').mockReset();
     spy.mockRejectedValue(new TypeError('fetch failed'));

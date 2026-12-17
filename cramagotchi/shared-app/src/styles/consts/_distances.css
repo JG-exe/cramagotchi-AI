@@ -19,9 +19,12 @@
     --layout-max-width: 1080px;
     --stroke-monster: 2.75px;
 
+    /* Device safe area under the docked nav; see the @supports below. */
+    --safe-area-bottom: 0px;
+
     /* Bottom clearance under the mobile-docked page nav (nav height plus
        breathing room); grows with the device safe area. */
-    --nav-dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    --nav-dock-clearance: calc(4.5rem + var(--safe-area-bottom));
 
     /* Layering ladder: docked page nav < date-picker backdrop < popup.
        Nothing else may hardcode a z-index above the dock. */
@@ -32,4 +35,13 @@
     /* Page nav pill track width — one value for the docked mobile bar and
        the in-flow desktop nav alike. */
     --nav-track-max-width: 420px;
+}
+
+/* The desktop app's JavaFX WebView has no env(), and one unsupported value
+   voids the whole declaration using it (it cost the page its margins).
+   Never use env() directly in a component stylesheet. */
+@supports (padding: env(safe-area-inset-bottom, 0px)) {
+    :root {
+        --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    }
 }

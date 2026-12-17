@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
+import { SERVER_URL } from './server-url';
 
 /** The account session as minted by the auth endpoints. */
 export interface AccountSession {
@@ -18,7 +19,7 @@ export type AuthMode = 'login' | 'register';
  * these to inline messages — never console noise. 'unreachable' covers
  * both a dead server and any unexpected status.
  */
-export type AuthFailure = 'unauthorized' | 'conflict' | 'bad-request' | 'unreachable';
+export type AuthFailure = 'unauthorized' | 'conflict' | 'bad-request' | 'rate-limited' | 'unreachable';
 
 /**
  * Holds the account session (docs/PHASE3-ACCOUNTS-SYNC.md): register/login/
@@ -31,8 +32,7 @@ export type AuthFailure = 'unauthorized' | 'conflict' | 'bad-request' | 'unreach
  */
 @Injectable({ providedIn: 'root' })
 export class SessionStoreService {
-  /** Override in tests; points at the sync server in every environment. */
-  baseUrl = 'http://localhost:8080';
+  baseUrl = inject(SERVER_URL);
 
   readonly session = signal<AccountSession | null>(this.loadPersisted());
 
@@ -146,6 +146,7 @@ export class SessionStoreService {
     if (status === 401) return 'unauthorized';
     if (status === 409) return 'conflict';
     if (status === 400) return 'bad-request';
+    if (status === 429) return 'rate-limited';
     return 'unreachable'; // 5xx and anything unexpected: retry-able
   }
 

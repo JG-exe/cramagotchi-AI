@@ -1,7 +1,35 @@
 /* ─── Typography tokens ──────────────────────────────────────────────
-   Quicksand is loaded via <link rel="preconnect"> + stylesheet links in
-   src/index.html (faster than a CSS @import and avoids render-blocking
-   import-order pitfalls in the bundler). */
+   Quicksand ships with the app, so every shell looks the same and works
+   offline. TTF on purpose: the desktop app's JavaFX WebView cannot read
+   WOFF2 and would fall back to a system font. Licence: assets/fonts/OFL.txt */
+
+@font-face {
+    font-family: 'Quicksand';
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../assets/fonts/quicksand-400.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Quicksand';
+    font-weight: 500;
+    font-display: swap;
+    src: url('../../assets/fonts/quicksand-500.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Quicksand';
+    font-weight: 600;
+    font-display: swap;
+    src: url('../../assets/fonts/quicksand-600.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Quicksand';
+    font-weight: 700;
+    font-display: swap;
+    src: url('../../assets/fonts/quicksand-700.ttf') format('truetype');
+}
 
 :root {
     --font-sans: 'Quicksand', system-ui, -apple-system, sans-serif;

@@ -36,6 +36,9 @@ and no game logic.
 
 ### Deployment
 
+> Superseded: the server uses a SQLite file instead of Postgres. See
+> [DEPLOY-SERVER.md](DEPLOY-SERVER.md).
+
 Same flow as the frontend: a GitHub webhook pushes to the personal server, which
 pulls and rebuilds. The backend ships as a self-contained artifact in that flow
 (fat JAR via the Gradle application/shadow plugin, run as a systemd service, with

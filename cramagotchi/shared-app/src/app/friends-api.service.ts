@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { SERVER_URL } from './server-url';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
 import type { CollectedMonster } from './services/monster-store.service';
 import { MonsterStoreService } from './services/monster-store.service';
@@ -63,8 +64,7 @@ interface Executed {
  */
 @Injectable({ providedIn: 'root' })
 export class FriendsApiService {
-  /** Override in tests; points at the snapshot server in every environment. */
-  baseUrl = 'http://localhost:8080';
+  baseUrl = inject(SERVER_URL);
 
   constructor(private readonly store: MonsterStoreService) {}
 

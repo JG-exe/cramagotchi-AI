@@ -22,8 +22,8 @@ export declare namespace kotlin.collections {
 export declare namespace com.cramagotchi.engine {
     const CramagotchiEngine: {
         createInitialState(monsterName: string, now: number, seedHueRng?: number): com.cramagotchi.model.AppState;
-        addTask(state: com.cramagotchi.model.AppState, title: string, weight: com.cramagotchi.model.TaskWeight, now: number, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
-        updateTask(state: com.cramagotchi.model.AppState, taskId: string, title: string, weight: com.cramagotchi.model.TaskWeight, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>): com.cramagotchi.model.AppState;
+        addTask(state: com.cramagotchi.model.AppState, title: string, weight: com.cramagotchi.model.TaskWeight, now: number, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>, id?: Nullable<string>): com.cramagotchi.model.AppState;
+        updateTask(state: com.cramagotchi.model.AppState, taskId: string, title: string, weight: com.cramagotchi.model.TaskWeight, subjectTag?: Nullable<string>, estimatedMinutes?: Nullable<number>, editedAt?: Nullable<number>): com.cramagotchi.model.AppState;
         completeTask(state: com.cramagotchi.model.AppState, taskId: string, now: number, actualMinutes?: Nullable<number>, rng?: number, hueRng?: number): com.cramagotchi.model.AppState;
         completeTaskWithXp(state: com.cramagotchi.model.AppState, taskId: string, awardedXp: number, completedAt: number, hueRng?: number): com.cramagotchi.model.AppState;
         static feedMonster$default($this: typeof com.cramagotchi.engine.CramagotchiEngine, monster: com.cramagotchi.model.MonsterState, newXp: number, newStage: com.cramagotchi.model.EvolutionStage, now: number, feedCycleMs?: number): com.cramagotchi.model.MonsterState;
@@ -33,12 +33,14 @@ export declare namespace com.cramagotchi.engine {
         examCountdownDays(state: com.cramagotchi.model.AppState, now: number): Nullable<number>;
         nearestExamDays(state: com.cramagotchi.model.AppState, now: number): Nullable<number>;
         nearestUpcomingExam(state: com.cramagotchi.model.AppState, now: number): Nullable<com.cramagotchi.model.Exam>;
-        addExam(state: com.cramagotchi.model.AppState, subjectTag: Nullable<string>, dateIso: string, now: number, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>): com.cramagotchi.model.AppState;
+        addExam(state: com.cramagotchi.model.AppState, subjectTag: Nullable<string>, dateIso: string, now: number, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>, id?: Nullable<string>): com.cramagotchi.model.AppState;
         removeExam(state: com.cramagotchi.model.AppState, examId: string): com.cramagotchi.model.AppState;
-        updateExam(state: com.cramagotchi.model.AppState, examId: string, subjectTag: Nullable<string>, dateIso: string, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>): com.cramagotchi.model.AppState;
+        updateExam(state: com.cramagotchi.model.AppState, examId: string, subjectTag: Nullable<string>, dateIso: string, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>, editedAt?: Nullable<number>): com.cramagotchi.model.AppState;
         get BASE_FINISH_XP(): number;
         earlyFinishXp(daysRemaining: number): number;
         finishExam(state: com.cramagotchi.model.AppState, examId: string, now: number, hueRng?: number): com.cramagotchi.model.AppState;
+        finishExamXp(state: com.cramagotchi.model.AppState, examId: string, now: number): Nullable<number>;
+        finishExamWithXp(state: com.cramagotchi.model.AppState, examId: string, awardedXp: number, finishedAt: number, hueRng?: number): com.cramagotchi.model.AppState;
         reconcileCollection(state: com.cramagotchi.model.AppState, now: number, hueRng?: number): com.cramagotchi.model.AppState;
     };
 }
@@ -484,11 +486,13 @@ export declare namespace com.cramagotchi.sync {
         };
     }
     class ExamDeleted implements com.cramagotchi.sync.SyncEvent {
-        constructor(eventId: string, clientTs: number, examId: string);
+        constructor(eventId: string, clientTs: number, examId: string, awardedXp?: Nullable<number>, finishedAt?: Nullable<number>);
         get eventId(): string;
         get clientTs(): number;
         get examId(): string;
-        copy(eventId?: string, clientTs?: number, examId?: string): com.cramagotchi.sync.ExamDeleted;
+        get awardedXp(): Nullable<number>;
+        get finishedAt(): Nullable<number>;
+        copy(eventId?: string, clientTs?: number, examId?: string, awardedXp?: Nullable<number>, finishedAt?: Nullable<number>): com.cramagotchi.sync.ExamDeleted;
         toString(): string;
         hashCode(): number;
         equals(other: Nullable<any>): boolean;
