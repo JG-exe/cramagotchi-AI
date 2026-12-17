@@ -57,6 +57,8 @@ fun Application.module(
     }
 
     routing {
+        authRoutes(db)
+
         /** Register: mints + returns a friend code and a private device token. */
         post("/players") {
             val (code, token) = db.createPlayer()

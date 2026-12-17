@@ -4,6 +4,9 @@ import com.cramagotchi.sync.FriendCode
 import java.security.SecureRandom
 import java.sql.DriverManager
 import java.sql.SQLIntegrityConstraintViolationException
+import java.sql.Timestamp
+import java.time.Instant
+import java.util.UUID
 
 /**
  * Minimal JDBC store for the dumb snapshot backend (docs/PHASE2-BACKEND.md).
@@ -43,6 +46,36 @@ class Db(private val url: String, private val user: String = "", private val pas
                         owner_code  VARCHAR(8) NOT NULL REFERENCES players(code),
                         friend_code VARCHAR(8) NOT NULL REFERENCES players(code),
                         PRIMARY KEY (owner_code, friend_code)
+                    )
+                    """.trimIndent()
+                )
+                // Phase 3 accounts (docs/PHASE3-ACCOUNTS-SYNC.md). Case-insensitive
+                // unique usernames via a lowercased mirror column + unique index
+                // (works identically on H2 and Postgres).
+                st.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS users (
+                        id             UUID PRIMARY KEY,
+                        username       VARCHAR(32) NOT NULL,
+                        username_lower VARCHAR(32) NOT NULL,
+                        password_hash  TEXT        NOT NULL,
+                        created_at     TIMESTAMP   NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                st.executeUpdate(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx ON users (username_lower)"
+                )
+                // Opaque sessions: ONLY the SHA-256 hash of the token is stored.
+                // A session is active while revoked_at IS NULL.
+                st.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS sessions (
+                        token_hash   VARCHAR(64) PRIMARY KEY,
+                        user_id      UUID        NOT NULL REFERENCES users(id),
+                        created_at   TIMESTAMP   NOT NULL,
+                        last_seen_at TIMESTAMP   NOT NULL,
+                        revoked_at   TIMESTAMP   NULL
                     )
                     """.trimIndent()
                 )
@@ -166,6 +199,129 @@ class Db(private val url: String, private val user: String = "", private val pas
         }
     }
 
+    // ── accounts (phase 3, docs/PHASE3-ACCOUNTS-SYNC.md) ─────
+
+    /**
+     * Create a user with an argon2id [passwordHash]. Returns the row, or null
+     * when the username is taken (case-insensitive — the lowercased mirror
+     * column carries the unique index). Never receives or returns plaintext.
+     */
+    fun registerUser(username: String, passwordHash: String): UserRow? = withConnection { conn ->
+        try {
+            conn.prepareStatement(
+                """
+                INSERT INTO users (id, username, username_lower, password_hash, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """.trimIndent()
+            ).use { ps ->
+                val id = UUID.randomUUID()
+                val now = Timestamp.from(Instant.now())
+                ps.setObject(1, id)
+                ps.setString(2, username)
+                ps.setString(3, username.lowercase())
+                ps.setString(4, passwordHash)
+                ps.setTimestamp(5, now)
+                if (ps.executeUpdate() == 1) UserRow(id, username, passwordHash) else null
+            }
+        } catch (_: SQLIntegrityConstraintViolationException) {
+            null // unique(username_lower): taken, case-insensitively
+        }
+    }
+
+    /** Look a user up by username (case-insensitive); null when unknown. */
+    fun findUser(username: String): UserRow? = withConnection { conn ->
+        conn.prepareStatement(
+            "SELECT id, username, password_hash FROM users WHERE username_lower = ?"
+        ).use { ps ->
+            ps.setString(1, username.lowercase())
+            ps.executeQuery().use { rs ->
+                if (!rs.next()) null else UserRow(
+                    id = rs.getObject("id", UUID::class.java),
+                    username = rs.getString("username"),
+                    passwordHash = rs.getString("password_hash")
+                )
+            }
+        }
+    }
+
+    /**
+     * Issue a session for [userId]: an opaque 256-bit random token (returned),
+     * of which only the SHA-256 hash is persisted.
+     */
+    fun createSession(userId: UUID): String {
+        val token = newOpaqueToken()
+        val hash = sha256Hex(token)
+        withConnection { conn ->
+            conn.prepareStatement(
+                """
+                INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at)
+                VALUES (?, ?, ?, ?)
+                """.trimIndent()
+            ).use { ps ->
+                val now = Timestamp.from(Instant.now())
+                ps.setString(1, hash)
+                ps.setObject(2, userId)
+                ps.setTimestamp(3, now)
+                ps.setTimestamp(4, now)
+                ps.executeUpdate()
+            }
+        }
+        return token
+    }
+
+    /** The session's user, when [token] is a live (non-revoked) session. */
+    fun sessionUserId(token: String): UUID? {
+        val hash = sha256Hex(token)
+        return withConnection { conn ->
+            conn.prepareStatement(
+                "SELECT user_id FROM sessions WHERE token_hash = ? AND revoked_at IS NULL"
+            ).use { ps ->
+                ps.setString(1, hash)
+                ps.executeQuery().use { rs ->
+                    if (!rs.next()) null else rs.getObject("user_id", UUID::class.java)
+                }
+            }
+        }?.also {
+            // Best-effort liveness touch; failures must not fail the auth.
+            runCatching {
+                withConnection { conn ->
+                    conn.prepareStatement(
+                        "UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?"
+                    ).use { ps ->
+                        ps.setTimestamp(1, Timestamp.from(Instant.now()))
+                        ps.setString(2, hash)
+                        ps.executeUpdate()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Revoke the session for [token]; true when a live session was revoked. */
+    fun revokeSession(token: String): Boolean {
+        val hash = sha256Hex(token)
+        return withConnection { conn ->
+            conn.prepareStatement(
+                "UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL"
+            ).use { ps ->
+                ps.setTimestamp(1, Timestamp.from(Instant.now()))
+                ps.setString(2, hash)
+                ps.executeUpdate() == 1
+            }
+        }
+    }
+
+    private fun newOpaqueToken(): String {
+        val bytes = ByteArray(32)
+        rng.nextBytes(bytes)
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
+
+    private fun sha256Hex(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
     private fun newFriendCode(): String = buildString {
         repeat(7) { append(FriendCode.ALPHABET[rng.nextInt(FriendCode.ALPHABET.length)]) }
     }
@@ -185,4 +341,11 @@ data class PlayerSnapshotRow(
     val currentHue: Int,
     val collectionJson: String,
     val updatedAt: Double
+)
+
+/** Row-shaped account: id, username as registered, argon2id PHC encoding. */
+data class UserRow(
+    val id: UUID,
+    val username: String,
+    val passwordHash: String
 )
