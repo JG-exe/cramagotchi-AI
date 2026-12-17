@@ -29,6 +29,9 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
+    // WS test client for the sync broadcast hub (server-side plugin arrives
+    // with the implementation).
+    testImplementation("io.ktor:ktor-client-websockets:$ktorVersion")
     // Tests run against H2 in PostgreSQL compatibility mode; production runs
     // against Postgres itself (JDBC_URL env var).
     testImplementation("com.h2database:h2:2.3.232")
