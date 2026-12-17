@@ -40,9 +40,9 @@ class AuthApiTest {
 
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
 
-    /** Fresh in-memory DB per test app: no cross-test bleed. Same pattern as PlayersApiTest. */
+    /** Fresh database file per test app: no cross-test bleed. Same pattern as PlayersApiTest. */
     private fun withApp(block: suspend (jdbcUrl: String, client: HttpClient) -> Unit): Unit {
-        val jdbcUrl = "jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1"
+        val jdbcUrl = freshDatabaseUrl()
         testApplication {
             application {
                 module(jdbcUrl)

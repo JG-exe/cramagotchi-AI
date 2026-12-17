@@ -14,6 +14,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
+import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.readText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
@@ -46,6 +47,8 @@ import kotlin.test.assertTrue
  *    Each is persisted through the same sequencer (same idempotency), acked
  *    to the SENDER as {eventId, seq}, and broadcast to every OTHER session of
  *    the same user as {seq, event}. Sessions of other users receive nothing.
+ *  - The first frame of an accepted connect is {head: <highest seq>}, sent
+ *    after the session joined the fan-out.
  *  - Events posted over WS are stored in the one event log and therefore show
  *    up in GET /sync/events catch-up.
  */
@@ -58,7 +61,7 @@ class SyncWsTest {
     }
 
     private fun withApp(block: suspend (client: HttpClient) -> Unit): Unit {
-        val jdbcUrl = "jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1"
+        val jdbcUrl = freshDatabaseUrl()
         testApplication {
             application {
                 module(jdbcUrl)
@@ -111,6 +114,34 @@ class SyncWsTest {
     private fun frameJson(frame: Frame): JsonObject =
         json.parseToJsonElement((frame as Frame.Text).readText()).jsonObject
 
+    /** The next ack or broadcast, skipping the {head} greeting. */
+    private suspend fun WebSocketSession.nextMessage(): JsonObject {
+        while (true) frameJson(incoming.receive()).let { if (!it.containsKey("head")) return it }
+    }
+
+    // ── greeting ──────────────────────────────────────────────
+
+    /** First frame: the log's highest seq, so a client can tell it fell behind. */
+    @Test
+    fun testConnectAnnouncesTheHeadOfTheLog() = withApp { client ->
+        val token = registerOk(client, "alice")
+        val ws = client.wsCapable()
+        suspend fun greeting(): String? {
+            var text: String? = null
+            ws.ws(token) { text = withTimeoutOrNull(2_000) { (incoming.receive() as Frame.Text).readText() } }
+            return text
+        }
+
+        assertEquals("""{"head":0}""", greeting())
+
+        client.post("/sync/events") {
+            header("Authorization", "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody("[${envelope()},${envelope()}]")
+        }
+        assertEquals("""{"head":2}""", greeting())
+    }
+
     // ── connect authentication ────────────────────────────────
 
     @Test
@@ -155,7 +186,7 @@ class SyncWsTest {
                 ws.ws(tokenA2) {
                     // Announce presence: post a self event and await its ack.
                     send(Frame.Text(envelope()))
-                    val selfAck = withTimeout(15_000) { frameJson(incoming.receive()) }
+                    val selfAck = withTimeout(15_000) { nextMessage() }
                     assertTrue(selfAck.containsKey("eventId"), "first frame to a session is its ack: $selfAck")
                     session2Up.complete(Unit)
 
@@ -178,7 +209,7 @@ class SyncWsTest {
                     // The ack {eventId, seq} — ignore any cross-session broadcast frames.
                     var ack: JsonObject? = null
                     while (ack == null) {
-                        val obj = withTimeout(15_000) { frameJson(incoming.receive()) }
+                        val obj = withTimeout(15_000) { nextMessage() }
                         if (obj.containsKey("eventId")) ack = obj
                     }
                     ackToSender.complete(eventId to ack!!["seq"]!!.jsonPrimitive.long)
@@ -213,7 +244,7 @@ class SyncWsTest {
                 ws.ws(bobToken) {
                     // Register presence via a self event's ack.
                     send(Frame.Text(envelope()))
-                    val selfAck = withTimeout(15_000) { frameJson(incoming.receive()) }
+                    val selfAck = withTimeout(15_000) { nextMessage() }
                     assertTrue(selfAck.containsKey("eventId"))
                     bobReady.complete(Unit)
 
@@ -230,7 +261,7 @@ class SyncWsTest {
             launch { // alice's session
                 ws.ws(aliceToken) {
                     send(Frame.Text(envelope()))
-                    val ack = withTimeout(15_000) { frameJson(incoming.receive()) }
+                    val ack = withTimeout(15_000) { nextMessage() }
                     assertTrue(ack.containsKey("eventId"))
                     aliceAcked.complete(Unit)
                 }
@@ -249,7 +280,7 @@ class SyncWsTest {
 
         ws.ws(token) {
             send(Frame.Text(envelope(eventId)))
-            val ack = withTimeout(15_000) { frameJson(incoming.receive()) }
+            val ack = withTimeout(15_000) { nextMessage() }
             ackedSeq = ack["seq"]!!.jsonPrimitive.long
         }
         assertTrue(ackedSeq >= 1, "WS delivery must be acked with a seq")
@@ -275,7 +306,7 @@ class SyncWsTest {
         ws.ws(token) {
             repeat(2) {
                 send(Frame.Text(env)) // same envelope twice
-                val ack = withTimeout(15_000) { frameJson(incoming.receive()) }
+                val ack = withTimeout(15_000) { nextMessage() }
                 seqs.add(ack["seq"]!!.jsonPrimitive.long)
             }
         }

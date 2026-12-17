@@ -3,12 +3,16 @@ package com.cramagotchi.server
 import com.cramagotchi.model.CollectedMonster
 import com.cramagotchi.sync.FriendCode
 import com.cramagotchi.sync.PlayerSnapshot
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.request.header
 import io.ktor.server.request.receive
@@ -23,8 +27,20 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 const val DEVICE_TOKEN_HEADER = "X-Device-Token"
+
+/** The live web app and the Android shell's fixed WebViewAssetLoader origin. */
+private val APP_ORIGINS = setOf(
+    "https://cramagotchi-pages.arch-box.net",
+    "https://appassets.androidplatform.net"
+)
+
+/** Loopback on any port: `ng serve`, and the desktop shell (which may fall back to a random port). */
+private val LOOPBACK_ORIGIN = Regex("^http://(localhost|127\\.0\\.0\\.1)(:\\d+)?$")
 
 private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
 
@@ -42,22 +58,42 @@ data class AddFriendRequest(val code: String)
  * only guards writes.
  */
 fun Application.module(
-    jdbcUrl: String = System.getenv("JDBC_URL")
-        ?: "jdbc:h2:mem:cramagotchi;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-    dbUser: String = System.getenv("DB_USER") ?: "",
-    dbPassword: String = System.getenv("DB_PASSWORD") ?: ""
+    jdbcUrl: String = "jdbc:sqlite:" + (System.getenv("DB_PATH") ?: "cramagotchi.db"),
+    /** Header the reverse proxy puts the real client address in; null = none. */
+    clientIpHeader: String? = System.getenv("CLIENT_IP_HEADER")
 ) {
-    val db = Db(jdbcUrl, dbUser, dbPassword)
+    val db = Db(jdbcUrl)
     db.init()
-    if (System.getenv("JDBC_URL") == null) {
-        println("WARNING: JDBC_URL not set — running on an EPHEMERAL in-memory DB. All data is lost on restart.")
-    }
 
     install(ContentNegotiation) {
         json(json)
     }
-    // Live sync fan-out (docs/PHASE3-ACCOUNTS-SYNC.md).
-    install(WebSockets)
+    // Every app shell is served from another origin than this API. Auth travels
+    // in headers, never cookies, so credentials stay disabled.
+    install(CORS) {
+        allowOrigins { it in APP_ORIGINS || LOOPBACK_ORIGIN.matches(it) }
+        allowMethod(HttpMethod.Put)
+        allowHeader(HttpHeaders.Authorization)
+        allowHeader(HttpHeaders.ContentType)
+        allowHeader(DEVICE_TOKEN_HEADER)
+        allowNonSimpleContentTypes = true
+    }
+    // Live sync fan-out (docs/PHASE3-ACCOUNTS-SYNC.md). Pings keep quiet
+    // sessions alive through proxies, which drop idle connections.
+    install(WebSockets) {
+        pingPeriodMillis = 30.seconds.inWholeMilliseconds
+        timeoutMillis = 30.seconds.inWholeMilliseconds
+    }
+    install(RateLimit) {
+        register(LOGIN_LIMIT) {
+            rateLimiter(limit = 10, refillPeriod = 1.minutes)
+            requestKey { it.clientAddress(clientIpHeader) }
+        }
+        register(SIGN_UP_LIMIT) {
+            rateLimiter(limit = 20, refillPeriod = 1.hours)
+            requestKey { it.clientAddress(clientIpHeader) }
+        }
+    }
 
     val syncHub = SyncHub()
 
