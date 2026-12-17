@@ -68,6 +68,11 @@
             <app-calendar-view />
           </div>
         }
+        @case ('friends') {
+          <div class="page-view" role="tabpanel" id="page-friends" aria-labelledby="page-tab-friends" tabindex="0" data-testid="page-friends">
+            <app-friends-panel />
+          </div>
+        }
       }
     </section>
 
