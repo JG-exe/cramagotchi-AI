@@ -18,6 +18,41 @@
   color: var(--color-text-primary);
 }
 
+/* ── Server unavailable ────────────────────────────────────────────── */
+
+.friends-unavailable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--tag-ochre-bg);
+}
+
+.friends-unavailable .refresh-friends {
+  align-self: center;
+}
+
+.friends-unavailable-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.friends-unavailable-text strong {
+  display: block;
+}
+
+.add-friend-button:disabled,
+.register-button:disabled,
+.refresh-friends:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ── My code card ──────────────────────────────────────────────────── */
 
 .my-code-card {
@@ -55,7 +90,7 @@
   flex: 1;
   min-width: 0;
   padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -66,8 +101,8 @@
 }
 
 .friend-code-input:focus-visible {
-  outline: 2px solid var(--color-accent-meal);
-  outline-offset: 1px;
+  outline: var(--stroke-strong) solid var(--color-accent-meal);
+  outline-offset: var(--stroke-thin);
 }
 
 .add-friend-button {
@@ -106,7 +141,7 @@
   flex-direction: column;
   gap: var(--space-xs);
   padding: var(--space-sm);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
 }
 
@@ -124,8 +159,8 @@
 
 .friend-collection-item {
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: var(--size-monster-thumb);
+  height: var(--size-monster-thumb);
 }
 
 .friend-collection-item svg {
@@ -136,7 +171,7 @@
 .refresh-friends {
   align-self: flex-start;
   padding: var(--space-2xs) var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--stroke-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -162,4 +197,15 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  .friend-name {
+    overflow-wrap: break-word;
+  }
+
+  /* 16px: see .soft-field-input in styles.css. */
+  .friend-code-input {
+    font-size: var(--text-base);
+  }
 }

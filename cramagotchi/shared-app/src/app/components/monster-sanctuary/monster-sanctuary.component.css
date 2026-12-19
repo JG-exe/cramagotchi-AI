@@ -15,7 +15,7 @@
   background: var(--color-surface);
   padding: var(--space-lg);
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 32px -6px rgba(44, 34, 30, 0.10);
+  box-shadow: var(--shadow-monster-card);
   box-shadow: var(--shadow-diffuse-md);
 }
 
@@ -30,7 +30,7 @@
 .monster-name-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-3xs);
   min-width: 0;
 }
 
@@ -60,8 +60,8 @@
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-pill);
   background: currentColor;
 }
@@ -148,8 +148,8 @@
 }
 
 .monster-svg {
-  width: 200px;
-  height: 200px;
+  width: var(--size-monster);
+  height: var(--size-monster);
   overflow: visible;
 }
 
@@ -266,7 +266,7 @@
    language as the XP bar, filled with the sleep tone. */
 .break-progress-track {
   width: 100%;
-  height: 0.5rem;
+  height: var(--size-break-bar);
   background: var(--color-surface-recessed);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-inset-recessed);
@@ -323,7 +323,7 @@
 
 .xp-progress-track {
   position: relative;
-  height: 1.25rem;
+  height: var(--size-xp-bar);
   background: #F2EEE8;
   background: var(--color-surface-recessed);
   border-radius: var(--radius-pill);
@@ -353,7 +353,7 @@
 .monster-collection {
   margin-top: var(--space-md);
   padding-top: var(--space-sm);
-  border-top: 1px solid color-mix(in srgb, var(--color-espresso-dark, #2C221E) 8%, transparent);
+  border-top: var(--stroke-thin) solid color-mix(in srgb, var(--color-espresso-dark, #2C221E) 8%, transparent);
 }
 
 .collection-grid {
@@ -367,21 +367,33 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2xs);
   padding: var(--space-2xs);
-  min-width: 64px;
+  min-width: var(--size-collected-card);
   background: var(--color-surface-elevated, #FFFDF9);
-  border-radius: var(--radius-md, 16px);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-diffuse-sm);
 }
 
 .collected-svg {
-  width: 44px;
-  height: 44px;
+  width: var(--size-monster-thumb);
+  height: var(--size-monster-thumb);
 }
 
 .collected-name {
   font-size: var(--text-xs);
   color: var(--color-text-primary);
   text-align: center;
+}
+
+/* Phones: the gallery fills the card's full width. */
+@media (max-width: 767.98px) {
+  .monster-collection {
+    width: 100%;
+  }
+
+  .collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--size-collected-column), 1fr));
+  }
 }

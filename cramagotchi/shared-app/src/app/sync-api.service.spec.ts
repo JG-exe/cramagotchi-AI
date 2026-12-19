@@ -143,6 +143,31 @@ describe('SyncApiService', () => {
     expect(restored?.tasks.map(t => t.id)).toEqual(['task-contract-1']);
   });
 
+  it('replaceState PUTs the save as an object and returns the override seq', async () => {
+    const fetchSpy = fetchMock(200, '{"seq":43}');
+    const api = TestBed.inject(SyncApiService);
+
+    await expect(api.replaceState('tok-1', '{"monster":{"xp":5}}')).resolves.toBe(43);
+
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(url).toBe('http://localhost:8080/sync/state');
+    expect(init?.method).toBe('PUT');
+    expect((init?.headers as Record<string, string>)['Authorization']).toBe('Bearer tok-1');
+    expect(JSON.parse(String(init?.body))).toEqual({ stateJson: { monster: { xp: 5 } } });
+  });
+
+  it.each([[401, ''], [500, ''], [200, '<html>']])(
+    'replaceState is silent on failure (%s %s): null', async (status, body) => {
+      fetchMock(status, body);
+      await expect(TestBed.inject(SyncApiService).replaceState('tok-1', '{}')).resolves.toBeNull();
+    });
+
+  it('getEvents reports when the account was overridden', async () => {
+    fetchMock(200, '{"events":[],"checkpoint":null,"replacedSeq":43}');
+    const result = await TestBed.inject(SyncApiService).getEvents('tok-1', 2);
+    expect(result?.replacedSeq).toBe(43);
+  });
+
   it('putCheckpoint is silent on failure: false', async () => {
     fetchMock(409, '');
     const api = TestBed.inject(SyncApiService);

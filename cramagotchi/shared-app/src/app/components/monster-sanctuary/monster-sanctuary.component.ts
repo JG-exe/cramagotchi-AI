@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MonsterStoreService, EvolutionStage, MonsterStatus } from '../../services/monster-store.service';
 
 /** Level + flavour copy shown under the monster (per evolution stage). */
@@ -37,7 +36,6 @@ const STATUS_TONE: Record<MonsterStatus, string> = {
 @Component({
   selector: 'app-monster-sanctuary',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './monster-sanctuary.component.html',
   styleUrl: './monster-sanctuary.component.css',
 })

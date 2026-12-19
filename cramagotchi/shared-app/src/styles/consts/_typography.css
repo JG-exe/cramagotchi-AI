@@ -33,10 +33,13 @@
 
 :root {
     --font-sans: 'Quicksand', system-ui, -apple-system, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Consolas by name: the desktop WebView's plain monospace is Courier. */
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* Micro print (chip meta text) — below the xs step of the scale */
     --text-2xs: 0.68rem;
+    /* Weekday letters in the date popup */
+    --text-weekday: 0.7rem;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-base: 1rem;

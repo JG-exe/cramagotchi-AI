@@ -1,4 +1,5 @@
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
+import { readItem, writeItem } from './shared/browser-storage';
 
 const FriendCode = com.cramagotchi.sync.FriendCode;
 
@@ -7,9 +8,8 @@ export const FRIEND_CODES_KEY = 'cramagotchi_friend_codes';
 
 /** Reads the roster; a missing or malformed entry is an empty roster. */
 function readCodes(): string[] {
-  if (typeof localStorage === 'undefined') return [];
+  const raw = readItem(FRIEND_CODES_KEY);
   try {
-    const raw = localStorage.getItem(FRIEND_CODES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed)
       ? parsed.filter((c): c is string => typeof c === 'string')
@@ -20,12 +20,7 @@ function readCodes(): string[] {
 }
 
 function writeCodes(codes: string[]): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(FRIEND_CODES_KEY, JSON.stringify(codes));
-  } catch {
-    // Ignore storage errors — the roster lives for this session only.
-  }
+  writeItem(FRIEND_CODES_KEY, JSON.stringify(codes));
 }
 
 /**

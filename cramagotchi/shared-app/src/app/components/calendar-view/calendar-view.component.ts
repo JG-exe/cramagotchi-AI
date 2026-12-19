@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MonsterStoreService, ExamRef } from '../../services/monster-store.service';
-import { addMonths, isoDate, monthGrid, monthLabel, MonthDay, WEEKDAYS } from '../../shared/month-grid';
+import { addMonths, monthGrid, monthLabel, MonthDay, WEEKDAYS, todayIso } from '../../shared/month-grid';
 import { subjectHue } from '../../shared/subject-hue';
 
 /** A month-grid day with the deadlines and exams that fall on it. */
@@ -38,8 +38,7 @@ export class CalendarViewComponent {
    *  on a page left open overnight. */
   private readonly todayIso = computed(() => {
     this.store.dayTick();
-    const now = new Date();
-    return isoDate(now.getFullYear(), now.getMonth(), now.getDate());
+    return todayIso();
   });
 
   /** Monday-first grid of the viewed month, padded to full weeks, with

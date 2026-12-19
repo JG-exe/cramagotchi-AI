@@ -20,6 +20,9 @@ import { MonsterStoreService } from '../../services/monster-store.service';
  * - Compare gallery: on open, every roster code's snapshot is fetched and
  *   its retired monsters render with the shared SVG symbols; the refresh
  *   button re-fetches everything.
+ * - Server down: a notice says friends are temporarily unavailable, the
+ *   actions that need the server are disabled, saved friends stay visible,
+ *   and "Try again" recovers without reloading the app.
  */
 describe('FriendsPanelComponent', () => {
   let fixture: ComponentFixture<FriendsPanelComponent>;
@@ -29,6 +32,7 @@ describe('FriendsPanelComponent', () => {
     addFriend: ReturnType<typeof vi.fn>;
     fetchFriend: ReturnType<typeof vi.fn>;
     pushSnapshot: ReturnType<typeof vi.fn>;
+    isAvailable: ReturnType<typeof vi.fn>;
   };
 
   const myIdentity = { code: 'MYCODE1', deviceToken: 'tok-me' };
@@ -55,6 +59,7 @@ describe('FriendsPanelComponent', () => {
       addFriend: vi.fn(async () => false),
       fetchFriend: vi.fn(async () => null),
       pushSnapshot: vi.fn(async () => false),
+      isAvailable: vi.fn(async () => true),
     };
 
     await TestBed
@@ -213,5 +218,99 @@ describe('FriendsPanelComponent', () => {
     fixture.detectChanges();
 
     expect(api.fetchFriend.mock.calls.length).toBe(callsAfterOpen + 1);
+  });
+
+  // ── server temporarily unavailable ───────────────────────
+
+  describe('when the server is down', () => {
+    const $ = <T extends HTMLElement>(testId: string): T | null =>
+      fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+
+    const settle = async (): Promise<void> => {
+      fixture.detectChanges();
+      await new Promise(r => setTimeout(r));
+      await new Promise(r => setTimeout(r));
+      fixture.detectChanges();
+    };
+
+    const registered = (): void => {
+      localStorage.setItem(REGISTRATION_KEY, JSON.stringify(myIdentity));
+      api.loadRegistration.mockReturnValue(myIdentity);
+    };
+
+    it('shows no notice while the server is available', async () => {
+      await settle();
+
+      expect(api.isAvailable).toHaveBeenCalled();
+      expect($('friends-unavailable')).toBeNull();
+      expect($<HTMLButtonElement>('register-button')!.disabled).toBe(false);
+    });
+
+    it('tells an unregistered player and disables creating a code', async () => {
+      api.isAvailable.mockResolvedValue(false);
+      await settle();
+
+      const notice = $('friends-unavailable');
+      expect(notice?.textContent).toContain('Friends is temporarily unavailable.');
+      expect(notice?.textContent).toContain('Your own progress is safe on this device.');
+      expect(notice?.querySelector('[role="status"]') ?? notice?.closest('[role="status"]')).toBeTruthy();
+      expect($<HTMLButtonElement>('register-button')!.disabled).toBe(true);
+    });
+
+    it('tells a registered player, keeps saved friends visible and disables adding', async () => {
+      registered();
+      localStorage.setItem(FRIEND_CODES_KEY, JSON.stringify(['FRND123']));
+      api.isAvailable.mockResolvedValue(false);
+      api.fetchFriend.mockResolvedValue(friendWire('FRND123', 'Sam')); // from the cache
+      await settle();
+
+      expect($('friends-unavailable')).toBeTruthy();
+      expect($('my-code')?.textContent).toContain('MYCODE1');
+      expect($('friend-card')?.textContent).toContain('Sam');
+      expect($<HTMLButtonElement>('add-friend-button')!.disabled).toBe(true);
+    });
+
+    it('"Try again" clears the notice and loads friends once the server is back', async () => {
+      registered();
+      localStorage.setItem(FRIEND_CODES_KEY, JSON.stringify(['FRND123']));
+      api.isAvailable.mockResolvedValue(false);
+      await settle();
+      expect($('friend-card')).toBeNull();
+
+      api.isAvailable.mockResolvedValue(true);
+      api.fetchFriend.mockResolvedValue(friendWire('FRND123', 'Sam'));
+      $<HTMLButtonElement>('friends-retry')!.click();
+      await settle();
+
+      expect($('friends-unavailable')).toBeNull();
+      expect($('friend-card')?.textContent).toContain('Sam');
+      expect($<HTMLButtonElement>('add-friend-button')!.disabled).toBe(false);
+    });
+
+    it('shows the notice when the server goes down before creating a code', async () => {
+      await settle();
+      api.isAvailable.mockResolvedValue(false);
+
+      $<HTMLButtonElement>('register-button')!.click();
+      await settle();
+
+      expect($('friends-unavailable')).toBeTruthy();
+    });
+
+    it('does not blame the friend code when the server goes down while adding', async () => {
+      registered();
+      await settle();
+      api.isAvailable.mockResolvedValue(false);
+
+      const input = $<HTMLInputElement>('friend-code-input')!;
+      input.value = 'ZZZZZZ';
+      input.dispatchEvent(new Event('input'));
+      $<HTMLButtonElement>('add-friend-button')!.click();
+      await settle();
+
+      expect($('friends-unavailable')).toBeTruthy();
+      expect($('form-error')?.textContent).not.toContain('No registered player');
+      expect(input.value).toBe('ZZZZZZ'); // ready for the retry
+    });
   });
 });

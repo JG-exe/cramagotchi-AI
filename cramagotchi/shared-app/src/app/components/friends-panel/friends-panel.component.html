@@ -2,6 +2,23 @@
      The sanctuary's SVG <symbol> library (#cram-body-…, #cram-face-…)
      is rendered by the sanctuary component in the same document, so the
      gallery's <use> references resolve there. -->
+<div role="status">
+  @if (!available()) {
+    <div class="friends-unavailable" data-testid="friends-unavailable">
+      <p class="friends-unavailable-text">
+        <strong>Friends is temporarily unavailable.</strong>
+        Your own progress is safe on this device.
+      </p>
+      <button
+        type="button"
+        class="refresh-friends"
+        data-testid="friends-retry"
+        [disabled]="checking()"
+        (click)="refreshFriends()"
+      >{{ checking() ? 'Checking…' : 'Try again' }}</button>
+    </div>
+  }
+</div>
 @if (registration(); as reg) {
   <section class="friends-card">
     <h2 class="friends-title">Friends</h2>
@@ -23,7 +40,7 @@
         (input)="onDraftInput($any($event.target).value)"
         data-testid="friend-code-input"
       />
-      <button type="submit" class="add-friend-button" data-testid="add-friend-button">
+      <button type="submit" class="add-friend-button" data-testid="add-friend-button" [disabled]="!available()">
         Add friend
       </button>
     </form>
@@ -65,7 +82,7 @@
     <p class="register-copy">
       Create your code to share your sanctuary with friends.
     </p>
-    <button type="button" class="register-button" data-testid="register-button" (click)="register()">
+    <button type="button" class="register-button" data-testid="register-button" [disabled]="!available()" (click)="register()">
       Create my code
     </button>
   </section>

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MonsterStoreService } from './services/monster-store.service';
+import { StorageNoticeComponent } from './components/storage-notice/storage-notice.component';
 import { ExamPortfolioComponent } from './components/exam-portfolio/exam-portfolio.component';
 import { TaskQueueComponent } from './components/task-queue/task-queue.component';
 import { MonsterSanctuaryComponent } from './components/monster-sanctuary/monster-sanctuary.component';
@@ -15,11 +16,14 @@ export type ViewPage = 'list' | 'add' | 'calendar' | 'friends';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, FriendsPanelComponent, ThemeToggleComponent, HighlightPickerComponent, AccountCardComponent],
+  imports: [StorageNoticeComponent, ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, FriendsPanelComponent, ThemeToggleComponent, HighlightPickerComponent, AccountCardComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  /** Phones: whether the colour and theme settings are showing. */
+  readonly customizeOpen = signal(false);
+
   readonly store = inject(MonsterStoreService);
 
   readonly pages: { id: ViewPage; label: string }[] = [
