@@ -158,7 +158,13 @@ API:
 - `POST /auth/logout` — revokes the session.
 - `GET /sync/events?since=` — auth: session token. Returns events after `since`
   plus the checkpoint if `since == 0` (or the checkpoint is newer).
-- `PUT /sync/checkpoint` — auth: session token. Stores the opaque blob.
+  Also `replacedSeq`: the seq of the last full override, 0 if there was none.
+- `PUT /sync/checkpoint` — auth: session token. Stores the opaque blob; 409
+  when it is older than the last override.
+- `PUT /sync/state` — auth: session token. Full override: wipes the event log,
+  stores `{stateJson}` as the checkpoint, returns `{seq}` and announces it to
+  connected devices as `{head}`.
+- `GET /health` — no auth, `{"status":"ok"}`.
 - `WS /sync/ws` — auth: session token at connect. Receives pushed envelopes;
   accepts client-pushed envelopes and acks.
 
@@ -183,7 +189,9 @@ replay).
     checkpoint baseline (that device seeds the account).
   - Signing in when the server already has state: the server state is adopted
     and the local save is overwritten (a confirmation prompt in the UI; no
-    automatic merge of two divergent saves in this phase).
+    automatic merge of two divergent saves in this phase). Keeping the local
+    save instead overwrites the account, after a second warning; declining
+    that warning cancels the sign-in.
 - **Angular UI:** account card (sign up / sign in / sign out, username display),
   sync-status chip, and the adopt-server-state confirmation dialog. Reuses the
   existing Material setup and consts tokens.

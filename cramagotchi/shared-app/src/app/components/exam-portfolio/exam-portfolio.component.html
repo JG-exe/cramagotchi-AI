@@ -3,8 +3,12 @@
     <header class="section-header">
       <h2 class="section-title">Deadlines &amp; Exams</h2>
       <span class="countdown-pill" data-testid="exam-countdown">
-        @if (store.nearestExamDays() !== null) {
+        @if (store.nearestExamDays() === 0) {
+          <span><span class="countdown-today">Today</span> → next {{ nearestIsExam() ? 'exam' : 'deadline' }}</span>
+        } @else if (store.nearestExamDays() !== null) {
           <strong>{{ store.nearestExamDays() }}</strong>&nbsp;{{ store.nearestExamDays() === 1 ? 'day' : 'days' }} → next {{ nearestIsExam() ? 'exam' : 'deadline' }}
+        } @else if (overdueCount() > 0) {
+          <span class="countdown-overdue">{{ overdueCount() }} overdue</span>
         } @else {
           <span class="countdown-prompt">No upcoming deadlines</span>
         }
@@ -20,164 +24,11 @@
       <div class="exams-list" data-testid="exams-list">
         @for (exam of store.exams(); track exam.id) {
           @if (editingExamId() === exam.id) {
-            <!-- Inline edit form for one deadline/exam chip -->
-            <form class="exam-edit-form" (ngSubmit)="saveEditExam()" data-testid="exam-edit-form">
-              <div class="field-exam-subject-wrap">
-                <label
-                  class="soft-field field-exam-subject"
-                  [class.alert-field]="editNameError() !== null"
-                  [appInvalidFlash]="editNameInvalidCount()"
-                >
-                  <input
-                    class="soft-field-input"
-                    type="text"
-                    name="editExamSubject"
-                    placeholder=" "
-                    [value]="editExamSubject()"
-                    (input)="onEditExamSubjectInput($any($event.target).value)"
-                    data-testid="exam-edit-subject"
-                  />
-                  <span class="soft-field-label">Subject</span>
-                </label>
-                @if (editNameError()) {
-                  <p class="form-error" data-testid="exam-edit-error">{{ editNameError() }}</p>
-                }
-              </div>
-              <div class="field-exam-date-wrap">
-                <label
-                  class="soft-field with-suffix field-exam-date"
-                  [class.alert-field]="editDateError() !== null"
-                  [appInvalidFlash]="editDateInvalidCount()"
-                >
-                  <input
-                    #dateEditField
-                    class="soft-field-input"
-                    type="text"
-                    inputmode="numeric"
-                    placeholder="YYYY-MM-DD"
-                    name="editExamDate"
-                    appDateMask
-                    [value]="editExamDate()"
-                    (input)="onEditExamDateInput($any($event.target).value)"
-                    (change)="onEditExamDateInput($any($event.target).value)"
-                    (click)="openDatePicker(pickerEdit, editExamDate(), 'edit')"
-                    data-testid="exam-edit-date"
-                  />
-                  <span class="soft-field-label">{{ editExamKind() === 'EXAM' ? 'Exam date' : 'Due date' }}</span>
-                  <span class="soft-field-suffix">
-                    <button
-                      type="button"
-                      class="date-pick-btn"
-                      (click)="openDatePicker(pickerEdit, editExamDate(), 'edit', 'button')"
-                      aria-label="Open date picker"
-                      data-testid="exam-date-picker-btn"
-                    >
-                      <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5 H13.5 V13.5 H2.5 Z M2.5 7.5 H13.5 M5 2.5 V5.5 M11 2.5 V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </button>
-                  </span>
-                </label>
-                @if (editDateError()) {
-                  <p class="form-error" data-testid="exam-edit-date-error">{{ editDateError() }}</p>
-                }
-                <input
-                  #pickerEdit
-                  type="date"
-                  class="date-picker-hidden"
-                  tabindex="-1"
-                  aria-hidden="true"
-                  (change)="onPickedEditDate(pickerEdit.value, dateEditField)"
-                />
-                @if (calendarOpen() === 'edit') {
-                  <div class="date-fallback-backdrop" (click)="closeFallbackCalendar()" data-testid="date-calendar-backdrop"></div>
-                  <div class="date-fallback" role="dialog" aria-modal="true" aria-label="Choose a date" data-testid="date-fallback-calendar">
-                    <div class="date-fallback-head">
-                      <button
-                        type="button"
-                        class="date-nav-btn"
-                        (click)="shiftCalendarMonth(-1)"
-                        aria-label="Previous month"
-                        data-testid="date-calendar-prev"
-                      ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                      <span class="date-fallback-title">{{ calendarMonthLabel() }}</span>
-                      <button
-                        type="button"
-                        class="date-nav-btn"
-                        (click)="shiftCalendarMonth(1)"
-                        aria-label="Next month"
-                        data-testid="date-calendar-next"
-                      ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                    </div>
-                    <div class="date-fallback-grid">
-                      @for (wd of calendarWeekdays; track $index) {
-                        <span class="date-fallback-wd">{{ wd }}</span>
-                      }
-                      @for (cell of calendarCells(); track $index) {
-                        <button
-                          type="button"
-                          class="date-cell"
-                          [class.date-cell-muted]="!cell.iso"
-                          [class.date-cell-selected]="!!cell.iso && cell.iso === editExamDate()"
-                          [disabled]="!cell.iso"
-                          (click)="selectFallbackDay('edit', cell, dateEditField)"
-                          data-testid="date-calendar-day"
-                        >{{ cell.day }}</button>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-              <div class="field-exam-time-wrap">
-                <label
-                  class="soft-field field-exam-time"
-                  [class.alert-field]="editTimeError() !== null"
-                  [appInvalidFlash]="editTimeInvalidCount()"
-                >
-                  <input
-                    class="soft-field-input"
-                    type="text"
-                    inputmode="numeric"
-                    placeholder="HH:mm"
-                    name="editExamTime"
-                    [value]="editExamTime()"
-                    (input)="onEditExamTimeInput($any($event.target).value)"
-                    data-testid="exam-edit-time"
-                  />
-                  <span class="soft-field-label">Time (opt.)</span>
-                </label>
-                @if (editTimeError()) {
-                  <p class="form-error" data-testid="exam-edit-time-error">{{ editTimeError() }}</p>
-                }
-              </div>
-              <app-sliding-toggle
-                data-testid="exam-edit-kind"
-                left="Deadline"
-                right="Exam"
-                leftTestId="exam-edit-kind-deadline"
-                rightTestId="exam-edit-kind-exam"
-                [value]="editExamKind()"
-                rightValue="EXAM"
-                (change)="onEditExamKindToggle($event)"
-              />
-              <div class="exam-edit-actions">
-                <button
-                  type="submit"
-                  class="btn-ghost btn-save-exam"
-                  [class.btn-submit-inactive]="!canSaveExam()"
-                  [appInvalidFlash]="editSaveInvalidCount()"
-                  data-testid="exam-edit-save"
-                >Save</button>
-                <button
-                  type="button"
-                  class="btn-ghost btn-cancel-exam"
-                  (click)="cancelEditExam()"
-                  data-testid="exam-edit-cancel"
-                >Cancel</button>
-              </div>
-            </form>
+            <app-exam-form [exam]="exam" (closed)="editingExamId.set(null)" />
           } @else {
-            <span class="exam-chip" [class.exam-chip-high]="exam.kind === 'EXAM'" data-testid="exam-chip">
+            <span class="exam-chip" [class.exam-chip-high]="exam.kind === 'EXAM'" [class.exam-chip-overdue]="exam.overdue" data-testid="exam-chip">
               <span class="kind-tag" [class.kind-tag-exam]="exam.kind === 'EXAM'">
-                {{ exam.kind === 'EXAM' ? 'Exam' : 'Due' }}
+                {{ exam.kind === 'EXAM' ? 'Exam' : exam.overdue ? 'Overdue' : 'Due' }}
               </span>
               @if (exam.subjectTag) {
                 <span
@@ -191,8 +42,12 @@
                   type="button"
                   class="btn-finish"
                   (click)="finishExam(exam.id)"
-                  aria-label="Finish early — done with this deadline; bonus XP while it is still days out"
-                  title="I'm done with this — bonus XP while it's still days out"
+                  [attr.aria-label]="exam.overdue
+                    ? 'Finish late — done with this deadline for ' + store.lateFinishXp + ' XP'
+                    : 'Finish early — done with this deadline; bonus XP while it is still days out'"
+                  [attr.title]="exam.overdue
+                    ? 'Finish late for ' + store.lateFinishXp + ' XP'
+                    : 'I\'m done with this — bonus XP while it\'s still days out'"
                   data-testid="exam-chip-finish"
                 >
                   <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -204,7 +59,7 @@
               <button
                 type="button"
                 class="btn-edit"
-                (click)="startEditExam(exam.id)"
+                (click)="editingExamId.set(exam.id)"
                 aria-label="Edit deadline or exam"
                 title="Edit"
                 data-testid="exam-chip-edit"
@@ -226,155 +81,7 @@
     }
 
     @if (view() !== 'list') {
-    <form class="exam-add-form" (ngSubmit)="onAddExam()" data-testid="exam-form">
-      <div class="field-exam-subject-wrap">
-        <label
-          class="soft-field field-exam-subject"
-          [class.alert-field]="examNameError() !== null"
-          [appInvalidFlash]="examNameInvalidCount()"
-        >
-          <input
-            class="soft-field-input"
-            type="text"
-            name="examSubject"
-            placeholder=" "
-            [value]="examSubjectInput()"
-            (input)="onExamSubjectInput($any($event.target).value)"
-            data-testid="exam-input-subject"
-          />
-          <span class="soft-field-label">Subject</span>
-        </label>
-        @if (examNameError()) {
-          <p class="form-error" data-testid="exam-form-error">{{ examNameError() }}</p>
-        }
-      </div>
-      <div class="field-exam-date-wrap">
-        <label
-          class="soft-field with-suffix field-exam-date"
-          [class.alert-field]="examDateError() !== null"
-          [appInvalidFlash]="examDateInvalidCount()"
-        >
-          <input
-            #dateAddField
-            class="soft-field-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="YYYY-MM-DD"
-            name="examDate"
-            appDateMask
-            [value]="examDateInput()"
-            (input)="onExamDateInput($any($event.target).value)"
-            (change)="onExamDateInput($any($event.target).value)"
-            (click)="openDatePicker(pickerAdd, examDateInput(), 'add')"
-            data-testid="exam-input-date"
-          />
-          <span class="soft-field-label">{{ examKindInput() === 'EXAM' ? 'Exam date' : 'Due date' }}</span>
-          <span class="soft-field-suffix">
-            <button
-              type="button"
-              class="date-pick-btn"
-              (click)="openDatePicker(pickerAdd, examDateInput(), 'add', 'button')"
-              aria-label="Open date picker"
-              data-testid="exam-date-picker-btn"
-            >
-              <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5 H13.5 V13.5 H2.5 Z M2.5 7.5 H13.5 M5 2.5 V5.5 M11 2.5 V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </span>
-        </label>
-        @if (examDateError()) {
-          <p class="form-error" data-testid="exam-date-error">{{ examDateError() }}</p>
-        }
-        @if (calendarOpen() === 'add') {
-          <div class="date-fallback-backdrop" (click)="closeFallbackCalendar()" data-testid="date-calendar-backdrop"></div>
-          <div class="date-fallback" role="dialog" aria-modal="true" aria-label="Choose a date" data-testid="date-fallback-calendar">
-            <div class="date-fallback-head">
-              <button
-                type="button"
-                class="date-nav-btn"
-                (click)="shiftCalendarMonth(-1)"
-                aria-label="Previous month"
-                data-testid="date-calendar-prev"
-              ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <span class="date-fallback-title">{{ calendarMonthLabel() }}</span>
-              <button
-                type="button"
-                class="date-nav-btn"
-                (click)="shiftCalendarMonth(1)"
-                aria-label="Next month"
-                data-testid="date-calendar-next"
-              ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <div class="date-fallback-grid">
-              @for (wd of calendarWeekdays; track $index) {
-                <span class="date-fallback-wd">{{ wd }}</span>
-              }
-              @for (cell of calendarCells(); track $index) {
-                <button
-                  type="button"
-                  class="date-cell"
-                  [class.date-cell-muted]="!cell.iso"
-                  [class.date-cell-selected]="!!cell.iso && cell.iso === examDateInput()"
-                  [disabled]="!cell.iso"
-                  (click)="selectFallbackDay('add', cell, dateAddField)"
-                  data-testid="date-calendar-day"
-                >{{ cell.day }}</button>
-              }
-            </div>
-          </div>
-        }
-        <input
-          #pickerAdd
-          type="date"
-          class="date-picker-hidden"
-          tabindex="-1"
-          aria-hidden="true"
-          (change)="onPickedAddDate(pickerAdd.value, dateAddField)"
-        />
-      </div>
-      <div class="field-exam-time-wrap">
-        <label
-          class="soft-field field-exam-time"
-          [class.alert-field]="examTimeError() !== null"
-          [appInvalidFlash]="examTimeInvalidCount()"
-        >
-          <input
-            class="soft-field-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="HH:mm"
-            name="examTime"
-            [value]="examTimeInput()"
-            (input)="onExamTimeInput($any($event.target).value)"
-            data-testid="exam-input-time"
-          />
-          <span class="soft-field-label">Time (opt.)</span>
-        </label>
-        @if (examTimeError()) {
-          <p class="form-error" data-testid="exam-time-error">{{ examTimeError() }}</p>
-        }
-      </div>
-      <div class="exam-add-actions">
-        <app-sliding-toggle
-          data-testid="exam-kind-toggle"
-          left="Deadline"
-          right="Exam"
-          leftTestId="exam-kind-deadline"
-          rightTestId="exam-kind-exam"
-          [value]="examKindInput()"
-          rightValue="EXAM"
-          (change)="onExamKindToggle($event)"
-        />
-        <button
-          type="submit"
-          class="btn-primary btn-submit btn-add-exam"
-          [class.btn-submit-inactive]="!canAddExam()"
-          [appInvalidFlash]="examAddInvalidCount()"
-          data-testid="exam-add-btn"
-        >
-          + Add
-        </button>
-      </div>
-    </form>
+      <app-exam-form />
     }
   </div>
   }

@@ -42,10 +42,11 @@
               <div
                 class="calendar-item"
                 [class.calendar-item-exam]="item.kind === 'EXAM'"
+                [class.calendar-item-overdue]="item.overdue"
                 [style.--subject-hue]="item.subjectTag ? subjectHue(item.subjectTag) : null"
                 data-testid="calendar-item"
               >
-                <span class="calendar-item-kind">{{ item.kind === 'EXAM' ? 'Exam' : 'Due' }}</span>
+                <span class="calendar-item-kind">{{ item.kind === 'EXAM' ? 'Exam' : item.overdue ? 'Overdue' : 'Due' }}</span>
                 @if (item.subjectTag) {
                   <span class="calendar-item-subject" data-testid="calendar-item-subject">{{ item.subjectTag }}</span>
                 }

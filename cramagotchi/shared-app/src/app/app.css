@@ -3,7 +3,24 @@
   max-width: var(--layout-max-width);
   margin: 0 auto;
   /* Mobile: the nav is docked to the viewport bottom — keep content clear. */
-  padding: var(--space-lg) var(--space-md) var(--nav-dock-clearance);
+  padding:
+    calc(var(--space-lg) + var(--safe-area-top))
+    calc(var(--space-md) + var(--safe-area-right))
+    var(--nav-dock-clearance)
+    calc(var(--space-md) + var(--safe-area-left));
+}
+
+/* Backs a status bar that overlays the page, so scrolled content does not
+   show through it. No height without a top safe area. */
+.app-shell::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dock);
+  height: var(--safe-area-top);
+  background: var(--color-bg-primary);
 }
 
 .app-header {
@@ -27,8 +44,8 @@
 }
 
 .app-logo {
-  width: 30px;
-  height: 30px;
+  width: var(--size-logo);
+  height: var(--size-logo);
   flex-shrink: 0;
 }
 
@@ -50,6 +67,17 @@
   margin-left: auto;
 }
 
+/* Wide screens show the settings in the header itself: no button, and the
+   wrappers take no part in the layout. */
+.customize-button {
+  display: none;
+}
+
+.customize-panel,
+.customize-content {
+  display: contents;
+}
+
 .app-layout {
   display: flex;
   flex-direction: column;
@@ -68,10 +96,14 @@
   z-index: var(--z-dock);
   display: flex;
   justify-content: center;
-  padding: var(--space-xs) var(--space-md) calc(var(--space-xs) + var(--safe-area-bottom));
+  padding:
+    var(--space-xs)
+    calc(var(--space-md) + var(--safe-area-right))
+    calc(var(--space-xs) + var(--safe-area-bottom))
+    calc(var(--space-md) + var(--safe-area-left));
   background: var(--color-bg-primary);
-  border-top: 1px solid var(--color-border-subtle);
-  box-shadow: 0 -4px 14px -6px color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
+  border-top: var(--stroke-thin) solid var(--color-border-subtle);
+  box-shadow: var(--shadow-dock);
 }
 
 .page-tabs {
@@ -146,7 +178,7 @@
 @media (min-width: 768px) {
   .app-shell {
     /* The nav returns to the page flow on desktop — no dock clearance. */
-    padding-bottom: var(--space-xl);
+    padding-bottom: calc(var(--space-xl) + var(--safe-area-bottom));
   }
 
   .page-nav-dock {
@@ -176,11 +208,111 @@
     grid-column: 2;
     grid-row: 1;
     position: sticky;
-    top: var(--space-lg);
+    top: calc(var(--space-lg) + var(--safe-area-top));
   }
 
   .task-panel {
     grid-column: 1;
     grid-row: 1;
+  }
+}
+
+/* ── Phones: Customize on the left edge, the account on the right. The
+   settings open on the lines below, sharing the same two edges. ── */
+@media (max-width: 767.98px) {
+  .app-header-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 var(--space-xs);
+    width: 100%;
+    margin: var(--space-2xs) 0 0;
+  }
+
+  /* Same look as the account button opposite. */
+  .customize-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--toggle-track);
+    padding: 0 var(--space-md);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-recessed);
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .customize-chevron {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+    transition: transform var(--duration-normal) var(--ease-standard);
+  }
+
+  .customize-button[aria-expanded="true"] .customize-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* A row growing from nothing to its content slides open at any height.
+     Hidden while closed, so Tab and screen readers skip it. */
+  .customize-panel {
+    display: grid;
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) var(--ease-standard),
+      visibility var(--duration-normal);
+  }
+
+  .customize-panel.customize-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .customize-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Margins rather than padding: padding would keep the closed row open. */
+  .app-highlight-picker {
+    flex: 1 1 100%;
+    margin-top: var(--space-xs);
+  }
+
+  .app-theme-toggle {
+    flex: 1 1 var(--width-header-toggle);
+  }
+
+  .app-account-card {
+    flex: 0 1 auto;
+  }
+
+  .page-tab {
+    min-height: var(--nav-tab-height);
+  }
+}
+
+/* Wide phones: both settings on one line. */
+@media (min-width: 600px) and (max-width: 767.98px) {
+  .app-highlight-picker {
+    flex-basis: var(--width-header-picker);
+  }
+
+  .app-theme-toggle {
+    margin-top: var(--space-xs);
   }
 }

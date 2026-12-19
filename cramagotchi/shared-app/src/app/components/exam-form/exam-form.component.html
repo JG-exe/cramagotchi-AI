@@ -1,0 +1,177 @@
+<form
+  [class.exam-add-form]="!exam()"
+  [class.exam-edit-form]="exam()"
+  (ngSubmit)="onSubmit()"
+  [attr.data-testid]="mode().testIds.form"
+>
+  <div class="field-exam-subject-wrap">
+    <label
+      class="soft-field field-exam-subject"
+      [class.alert-field]="nameError() !== null"
+      [appInvalidFlash]="nameInvalidCount()"
+    >
+      <input
+        class="soft-field-input"
+        type="text"
+        name="examSubject"
+        placeholder=" "
+        [value]="subject()"
+        (input)="onSubjectInput($any($event.target).value)"
+        [attr.data-testid]="mode().testIds.subject"
+      />
+      <span class="soft-field-label">Subject</span>
+    </label>
+    @if (nameError()) {
+      <p class="form-error" [attr.data-testid]="mode().testIds.subjectError">{{ nameError() }}</p>
+    }
+  </div>
+  <div class="field-exam-date-wrap">
+    <label
+      class="soft-field with-suffix field-exam-date"
+      [class.alert-field]="dateError() !== null"
+      [appInvalidFlash]="dateInvalidCount()"
+    >
+      <input
+        #dateField
+        class="soft-field-input"
+        type="text"
+        inputmode="numeric"
+        placeholder="YYYY-MM-DD"
+        name="examDate"
+        appDateMask
+        [value]="date()"
+        (input)="onDateInput($any($event.target).value)"
+        (change)="onDateInput($any($event.target).value)"
+        (click)="openDatePicker(picker)"
+        [attr.data-testid]="mode().testIds.date"
+      />
+      <span class="soft-field-label">{{ kind() === 'EXAM' ? 'Exam date' : 'Due date' }}</span>
+      <span class="soft-field-suffix">
+        <button
+          type="button"
+          class="date-pick-btn"
+          (click)="openDatePicker(picker, 'button')"
+          aria-label="Open date picker"
+          data-testid="exam-date-picker-btn"
+        >
+          <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5 H13.5 V13.5 H2.5 Z M2.5 7.5 H13.5 M5 2.5 V5.5 M11 2.5 V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </span>
+    </label>
+    @if (dateError()) {
+      <p class="form-error" [attr.data-testid]="mode().testIds.dateError">{{ dateError() }}</p>
+    }
+    @if (calendarOpen()) {
+      <div class="date-fallback-backdrop" (click)="closeFallbackCalendar()" data-testid="date-calendar-backdrop"></div>
+      <div class="date-fallback" role="dialog" aria-modal="true" aria-label="Choose a date" data-testid="date-fallback-calendar">
+        <div class="date-fallback-head">
+          <button
+            type="button"
+            class="date-nav-btn"
+            (click)="shiftCalendarMonth(-1)"
+            aria-label="Previous month"
+            data-testid="date-calendar-prev"
+          ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="date-fallback-title">{{ calendarMonthLabel() }}</span>
+          <button
+            type="button"
+            class="date-nav-btn"
+            (click)="shiftCalendarMonth(1)"
+            aria-label="Next month"
+            data-testid="date-calendar-next"
+          ><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="date-fallback-grid">
+          @for (wd of calendarWeekdays; track $index) {
+            <span class="date-fallback-wd">{{ wd }}</span>
+          }
+          @for (cell of calendarCells(); track $index) {
+            <button
+              type="button"
+              class="date-cell"
+              [class.date-cell-muted]="!cell.iso"
+              [class.date-cell-selected]="!!cell.iso && cell.iso === date()"
+              [disabled]="!cell.iso"
+              (click)="selectFallbackDay(cell, dateField)"
+              data-testid="date-calendar-day"
+            >{{ cell.day }}</button>
+          }
+        </div>
+      </div>
+    }
+    <input
+      #picker
+      type="date"
+      class="date-picker-hidden"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="onPickedDate(picker.value, dateField)"
+    />
+  </div>
+  <div class="field-exam-time-wrap">
+    <label
+      class="soft-field field-exam-time"
+      [class.alert-field]="timeError() !== null"
+      [appInvalidFlash]="timeInvalidCount()"
+    >
+      <input
+        class="soft-field-input"
+        type="text"
+        inputmode="numeric"
+        placeholder="HH:mm"
+        name="examTime"
+        [value]="time()"
+        (input)="onTimeInput($any($event.target).value)"
+        [attr.data-testid]="mode().testIds.time"
+      />
+      <span class="soft-field-label">Time (opt.)</span>
+    </label>
+    @if (timeError()) {
+      <p class="form-error" [attr.data-testid]="mode().testIds.timeError">{{ timeError() }}</p>
+    }
+  </div>
+  @if (exam()) {
+    <ng-container [ngTemplateOutlet]="kindToggle" />
+    <div class="exam-edit-actions">
+      <button
+        type="submit"
+        class="btn-ghost btn-save-exam"
+        [class.btn-submit-inactive]="!canSubmit()"
+        [appInvalidFlash]="submitInvalidCount()"
+        data-testid="exam-edit-save"
+      >Save</button>
+      <button
+        type="button"
+        class="btn-ghost btn-cancel-exam"
+        (click)="closed.emit()"
+        data-testid="exam-edit-cancel"
+      >Cancel</button>
+    </div>
+  } @else {
+    <div class="exam-add-actions">
+      <ng-container [ngTemplateOutlet]="kindToggle" />
+      <button
+        type="submit"
+        class="btn-primary btn-submit btn-add-exam"
+        [class.btn-submit-inactive]="!canSubmit()"
+        [appInvalidFlash]="submitInvalidCount()"
+        data-testid="exam-add-btn"
+      >
+        + Add
+      </button>
+    </div>
+  }
+</form>
+
+<ng-template #kindToggle>
+  <app-sliding-toggle
+    [attr.data-testid]="mode().testIds.kind"
+    left="Deadline"
+    right="Exam"
+    [leftTestId]="mode().testIds.kindDeadline"
+    [rightTestId]="mode().testIds.kindExam"
+    [value]="kind()"
+    rightValue="EXAM"
+    (change)="onKindToggle($event)"
+  />
+</ng-template>

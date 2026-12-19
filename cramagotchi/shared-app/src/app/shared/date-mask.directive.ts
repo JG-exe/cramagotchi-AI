@@ -7,7 +7,7 @@ import { Directive, ElementRef, HostListener } from '@angular/core';
  *
  * Pair it with `placeholder="YYYY-MM-DD"` so the expected format is visible
  * before typing, and with a hidden `<input type="date">` companion for the
- * native picker (see ExamPortfolioComponent.openDatePicker).
+ * native picker (see ExamFormComponent.openDatePicker).
  */
 @Directive({
   selector: 'input[appDateMask]',

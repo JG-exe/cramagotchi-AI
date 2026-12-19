@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { beforeEach, describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { App } from './app';
 import { MonsterStoreService } from './services/monster-store.service';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
@@ -24,6 +24,8 @@ import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
  * WebView. Use Playwright E2E for that layer.
  */
 
+/** The browser's own Storage; the name below is the KMP repository. */
+const BrowserStorage = globalThis.Storage;
 const Storage = com.cramagotchi.storage.StorageRepository;
 
 function setInput(el: HTMLInputElement, value: string): void {
@@ -46,6 +48,20 @@ describe('App smoke — real engine, full user journey', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({ imports: [App] });
+  });
+
+  it('warns on every page when progress cannot be saved', () => {
+    const setItem = vi.spyOn(BrowserStorage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      for (const page of ['list', 'add', 'calendar'] as const) {
+        goToPage(fixture, page);
+        expect(fixture.nativeElement.querySelector('[data-testid="storage-notice"]'), page).toBeTruthy();
+      }
+    } finally {
+      setItem.mockRestore();
+    }
   });
 
   it('boots and renders the study queue and exam portfolio panels', () => {

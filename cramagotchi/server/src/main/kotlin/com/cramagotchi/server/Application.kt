@@ -98,6 +98,9 @@ fun Application.module(
     val syncHub = SyncHub()
 
     routing {
+        /** Lets the apps tell this server from a host that answers in its place. */
+        get("/health") { call.respond(mapOf("status" to "ok")) }
+
         authRoutes(db)
         syncRoutes(db, syncHub)
 

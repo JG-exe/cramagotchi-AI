@@ -1,4 +1,5 @@
 import { InjectionToken, Injectable, computed, inject, signal } from '@angular/core';
+import { readItem, writeItem } from '../shared/browser-storage';
 
 /** User-selectable theme preference (the toggle's three states). */
 export type ThemePreference = 'system' | 'dark' | 'light';
@@ -31,12 +32,8 @@ const THEME_COLOR: Record<'light' | 'dark', string> = {
 };
 
 function readStoredPreference(): ThemePreference {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return stored === 'dark' || stored === 'light' ? stored : 'system';
-  } catch {
-    return 'system';
-  }
+  const stored = readItem(THEME_STORAGE_KEY);
+  return stored === 'dark' || stored === 'light' ? stored : 'system';
 }
 
 /**
@@ -73,11 +70,7 @@ export class ThemeService {
   }
 
   setPreference(preference: ThemePreference): void {
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, preference);
-    } catch {
-      /* private mode: theme stays session-only */
-    }
+    writeItem(THEME_STORAGE_KEY, preference);
     this.preference.set(preference);
     this.applyTheme();
   }

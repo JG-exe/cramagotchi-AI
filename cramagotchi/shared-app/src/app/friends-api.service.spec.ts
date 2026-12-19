@@ -166,4 +166,50 @@ describe('FriendsApiService', () => {
     fetchMock(404, '');
     await expect(service.addFriend('ABCD123', 'tok-1', 'ZZZZZZ')).resolves.toBe(false);
   });
+
+  // ── availability (GET /health) ───────────────────────────
+
+  describe('isAvailable', () => {
+    it('is true when the sync server reports ok', async () => {
+      freshStores();
+      const spy = fetchMock(200, '{"status":"ok"}');
+
+      await expect(service.isAvailable()).resolves.toBe(true);
+      expect(String(spy.mock.calls[0][0])).toBe(service.baseUrl + '/health');
+    });
+
+    it('is false when the server cannot be reached', async () => {
+      freshStores();
+      vi.spyOn(window, 'fetch').mockReset().mockRejectedValue(new TypeError('offline'));
+
+      await expect(service.isAvailable()).resolves.toBe(false);
+    });
+
+    // The host in front of the server can answer while the server is down.
+    it.each([
+      ['a 404 from the host', 404, '{"error":"not found"}'],
+      ['a 502 from the proxy', 502, '<html>Bad gateway</html>'],
+      ['a 200 page that is not the sync server', 200, '<html>Welcome</html>'],
+    ])('is false for %s', async (_what, status, body) => {
+      freshStores();
+      fetchMock(status, body);
+
+      await expect(service.isAvailable()).resolves.toBe(false);
+    });
+
+    it('gives up on a server that never answers', async () => {
+      freshStores();
+      vi.useFakeTimers();
+      try {
+        vi.spyOn(window, 'fetch').mockReset().mockImplementation(() => new Promise(() => {}));
+        let result: boolean | undefined;
+        void service.isAvailable().then(r => { result = r; }, () => {});
+
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(result).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });

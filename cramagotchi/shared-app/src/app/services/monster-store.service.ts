@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { com } from '../../assets/kmp/cramagotchi-shared-logic.js';
+import { readItem, writeItem } from '../shared/browser-storage';
 
 const Engine = com.cramagotchi.engine.CramagotchiEngine;
 const Model = com.cramagotchi.model;
@@ -8,6 +9,7 @@ const SnapshotPushPolicy = com.cramagotchi.sync.SnapshotPushPolicy;
 const SnapshotBuilder = com.cramagotchi.sync.SnapshotBuilder;
 const Sync = com.cramagotchi.sync;
 const SyncReducer = com.cramagotchi.sync.SyncReducer;
+const EventRoll = com.cramagotchi.sync.EventRoll;
 const SyncOutboxCodec = com.cramagotchi.sync.SyncOutboxCodec;
 
 /** How long a devoured task is kept before it is purged from storage. */
@@ -66,6 +68,8 @@ export interface ExamRef {
   /** Optional time of day, `HH:mm` (24h). Null/absent = all-day item. */
   timeIso?: string | null;
   kind?: ExamKind;
+  /** A deadline whose day is over. */
+  overdue?: boolean;
 }
 
 export interface MonsterState {
@@ -106,17 +110,15 @@ export interface AppState {
 /** One tier of the XP bar: progress within the current evolution window. */
 export interface XpProgress {
   current: number;
-  /** XP total at which the next stage begins (300 once maxed). */
+  /** XP total at which the next stage begins (the last one once maxed). */
   next: number;
   percent: number;
 }
 
-/** Evolution windows: [stageMinXp, nextStageXp) per tier. */
-const XP_TIERS: ReadonlyArray<{ from: number; to: number }> = [
-  { from: 0, to: 50 },
-  { from: 50, to: 150 },
-  { from: 150, to: 300 },
-];
+/** Evolution windows, [stageMinXp, nextStageXp) per tier, from the engine's stages. */
+const STAGE_MIN_XP = Model.EvolutionStage.values().map(stage => stage.minXp);
+const XP_TIERS: ReadonlyArray<{ from: number; to: number }> =
+  STAGE_MIN_XP.slice(1).map((to, i) => ({ from: STAGE_MIN_XP[i], to }));
 
 /**
  * XP-bar math, shared by the store and the test mocks — one implementation
@@ -158,21 +160,37 @@ export class MonsterStoreService {
    *  the calendar day changes. */
   readonly dayTick = signal(0);
 
-  /** Exam portfolio — every exam the user tracks. */
-  readonly exams = computed<ExamRef[]>(() =>
-    this.kmpState().exams.asJsReadonlyArrayView().map(toExamRef)
-  );
+  /** The current local day, as a time the engine can count from. Changes only
+   *  at midnight, so what depends on it is not redone every second. */
+  private readonly today = computed(() => {
+    this.dayTick();
+    const now = localTime(Date.now());
+    return now - (now % DAY_MS);
+  });
+
+  /**
+   * Every deadline and upcoming exam, overdue deadlines first. Past exams are
+   * hidden, not deleted: another device may have moved one to a later date
+   * while this one was offline, and a delete would win over that edit.
+   */
+  readonly exams = computed<ExamRef[]>(() => {
+    const items = this.kmpState().exams.asJsReadonlyArrayView()
+      .map(e => ({ ...toExamRef(e), overdue: Engine.isPast(e, this.today()) }))
+      .filter(e => !(e.overdue && e.kind === 'EXAM'));
+    return [...items.filter(e => e.overdue), ...items.filter(e => !e.overdue)];
+  });
+
+  /** XP for finishing a deadline after its day. */
+  readonly lateFinishXp: number = Engine.earlyFinishXp(-1);
 
   /** Days until the nearest upcoming exam across the portfolio. */
   readonly nearestExamDays = computed<number | null>(() => {
-    this.dayTick(); // re-evaluate when the interval ticks
-    return Engine.nearestExamDays(this.kmpState(), Date.now()) ?? null;
+    return Engine.nearestExamDays(this.kmpState(), this.today()) ?? null;
   });
 
   /** Nearest upcoming exam/deadline entry (exam day >= today), or null. */
   readonly nearestUpcomingExam = computed<ExamRef | null>(() => {
-    this.dayTick();
-    const nearest = Engine.nearestUpcomingExam(this.kmpState(), Date.now());
+    const nearest = Engine.nearestUpcomingExam(this.kmpState(), this.today());
     return nearest ? toExamRef(nearest) : null;
   });
 
@@ -203,13 +221,7 @@ export class MonsterStoreService {
   /** Server acknowledged the last queued snapshot push. */
   markSnapshotPushed(): void {
     this.lastPushedCollectionSize = this.kmpState().collection.asJsReadonlyArrayView().length;
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem(SNAPSHOT_BASELINE_KEY, String(this.lastPushedCollectionSize));
-      } catch {
-        // Ignore storage errors — a lost baseline only delays the next push.
-      }
-    }
+    writeItem(SNAPSHOT_BASELINE_KEY, String(this.lastPushedCollectionSize));
     this.snapshotPushPending.set(false);
   }
 
@@ -339,15 +351,20 @@ export class MonsterStoreService {
   completeTaskWithTime(taskId: string, actualMinutes: number | null): void {
     const before = this.kmpState();
     const beforeTask = before.tasks.find(t => t.id === taskId);
+    // Made up front: a graduation takes its colour and pose from the event id,
+    // so the other devices get the same ones.
+    const eventId = newUuid();
     this.kmpState.set(
-      Engine.completeTask(before, taskId, Date.now(), actualMinutes, Math.random(), Math.random())
+      Engine.completeTask(
+        before, taskId, Date.now(), actualMinutes, Math.random(), EventRoll.rollFor(eventId)
+      )
     );
     this.persistToStorage();
     this.emitEventIf(() => {
       const completed = this.kmpState().tasks.find(t => t.id === taskId);
       if (!completed || !completed.completed || (beforeTask && beforeTask.completed)) return null;
       return new Sync.TaskCompleted(
-        newUuid(),
+        eventId,
         Date.now(),
         taskId,
         completed.awardedXp ?? 0,
@@ -364,18 +381,19 @@ export class MonsterStoreService {
    */
   finishExam(examId: string): void {
     const now = Date.now();
-    const awardedXp = Engine.finishExamXp(this.kmpState(), examId, now);
+    const awardedXp = Engine.finishExamXp(this.kmpState(), examId, localTime(now));
     if (awardedXp == null) return;
+    const eventId = newUuid(); // up front, see completeTaskWithTime
     this.kmpState.set(
-      Engine.finishExamWithXp(this.kmpState(), examId, awardedXp, now, Math.random())
+      Engine.finishExamWithXp(this.kmpState(), examId, awardedXp, now, EventRoll.rollFor(eventId))
     );
     this.persistToStorage();
-    this.emitEventIf(() => new Sync.ExamDeleted(newUuid(), now, examId, awardedXp, now));
-    // celebrate: the monster jumps when a deadline is finished in advance
+    this.emitEventIf(() => new Sync.ExamDeleted(eventId, now, examId, awardedXp, now));
+    // celebrate: the monster jumps when a deadline is finished
     this.celebrateTick.update(t => t + 1);
   }
 
-  /** Ticks whenever a dated item is finished early — the sanctuary plays the jump. */
+  /** Ticks whenever a deadline is finished — the sanctuary plays the jump. */
   readonly celebrateTick = signal(0);
 
   /** Add an exam or deadline (subject label optional); deadline is the default kind. */
@@ -418,6 +436,9 @@ export class MonsterStoreService {
   }
 
   /**
+   * CURRENTLY UNUSED: tested and synced, but no screen calls it yet. Ideas
+   * for using it are in todo.md, "Renaming the monster".
+   *
    * Rename the active monster (phase 3 milestone 4). The engine has no
    * rename transition, so the store applies the data-class copy itself and
    * stamps the LWW clock (renamedAt) the SyncReducer compares against.
@@ -490,19 +511,13 @@ export class MonsterStoreService {
   }
 
   private persistOutbox(): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(OUTBOX_KEY, SyncOutboxCodec.serializeArray(this.pendingOutbox()));
-    } catch {
-      // Ignore storage errors — a lost queue entry only delays the sync.
-    }
+    writeItem(OUTBOX_KEY, SyncOutboxCodec.serializeArray(this.pendingOutbox()));
   }
 
   private restoreOutbox(): void {
-    if (typeof localStorage === 'undefined') return;
+    const raw = readItem(OUTBOX_KEY);
+    if (!raw) return;
     try {
-      const raw = localStorage.getItem(OUTBOX_KEY);
-      if (!raw) return;
       this.pendingOutbox.set(SyncOutboxCodec.deserializeArray(raw).slice());
     } catch {
       // A corrupted outbox never blocks the app from booting.
@@ -552,12 +567,7 @@ export class MonsterStoreService {
   }
 
   private persistToStorage(): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(Storage.STORAGE_KEY, Storage.serialize(this.kmpState()));
-    } catch {
-      // Ignore localStorage errors (e.g., storage quota or security)
-    }
+    writeItem(Storage.STORAGE_KEY, Storage.serialize(this.kmpState()));
     // Phase 2 push trigger: every mutation re-checks whether the gallery
     // grew past the acked baseline (SnapshotPushPolicy). Runs after the
     // boot save too, so offline-recovery graduations queue a push.
@@ -567,25 +577,18 @@ export class MonsterStoreService {
   }
 
   private loadPushBaseline(): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      const raw = localStorage.getItem(SNAPSHOT_BASELINE_KEY);
-      this.lastPushedCollectionSize = raw === null ? 0 : parseInt(raw, 10) || 0;
-    } catch {
-      this.lastPushedCollectionSize = 0;
-    }
+    this.lastPushedCollectionSize = parseInt(readItem(SNAPSHOT_BASELINE_KEY) ?? '', 10) || 0;
   }
 
   private restoreFromStorage(): void {
-    if (typeof localStorage === 'undefined') return;
+    const raw = readItem(Storage.STORAGE_KEY);
+    if (!raw) {
+      // First run: persist immediately so the freshly rolled egg hue
+      // and roster seed survive the next reload.
+      this.persistToStorage();
+      return;
+    }
     try {
-      const raw = localStorage.getItem(Storage.STORAGE_KEY);
-      if (!raw) {
-        // First run: persist immediately so the freshly rolled egg hue
-        // and roster seed survive the next reload.
-        this.persistToStorage();
-        return;
-      }
       const restored = Storage.deserialize(raw);
       if (restored) {
         // Legacy saves: backfill the roster (species at/below the monster's
@@ -638,6 +641,13 @@ type KmpExam = {
   timeIso?: string | null;
   kind?: { name: string } | string;
 };
+
+const DAY_MS = 86_400_000;
+
+/** The engine counts UTC days; shifted by the offset, those are local days. */
+function localTime(time: number): number {
+  return time - new Date(time).getTimezoneOffset() * 60_000;
+}
 
 function toExamRef(e: KmpExam): ExamRef {
   const kindName = typeof e.kind === 'string' ? e.kind : e.kind?.name;

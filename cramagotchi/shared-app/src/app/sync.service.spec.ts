@@ -26,6 +26,7 @@ import { MonsterStoreService } from './services/monster-store.service';
 describe('SyncService', () => {
   const Storage = com.cramagotchi.storage.StorageRepository;
   const SYNC_SEQ_KEY = 'cramagotchi_sync_seq';
+  const SYNC_OWNER_KEY = 'cramagotchi_sync_owner';
 
   const SESSION: AccountSession = { token: 'tok-1', userId: 'u-1', username: 'ada' };
 
@@ -62,6 +63,7 @@ describe('SyncService', () => {
     postEvents: ReturnType<typeof vi.fn>;
     getEvents: ReturnType<typeof vi.fn>;
     putCheckpoint: ReturnType<typeof vi.fn>;
+    replaceState: ReturnType<typeof vi.fn>;
   };
 
   /** Let every scheduled effect and async step settle. */
@@ -78,6 +80,7 @@ describe('SyncService', () => {
       postEvents: vi.fn(async () => []),
       getEvents: vi.fn(async () => ({ events: [], checkpoint: null })),
       putCheckpoint: vi.fn(async () => true),
+      replaceState: vi.fn(async () => null),
     };
     TestBed.overrideProvider(SyncApiService, { useValue: api });
     TestBed.overrideProvider(WsFactoryService, {
@@ -87,6 +90,12 @@ describe('SyncService', () => {
 
   const signedIn = (): void => {
     localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION));
+  };
+
+  /** Signed in on a device that finished its first sync with the account. */
+  const linked = (): void => {
+    signedIn();
+    localStorage.setItem(SYNC_OWNER_KEY, SESSION.userId);
   };
 
   beforeEach(() => {
@@ -180,7 +189,7 @@ describe('SyncService', () => {
   });
 
   it('drain posts pending outbox envelopes; acks drop entries and bump the seq', async () => {
-    signedIn();
+    linked();
     setup();
     const store = TestBed.inject(MonsterStoreService);
     store.addTask('Queued before boot', 'MEAL');
@@ -201,7 +210,7 @@ describe('SyncService', () => {
   });
 
   it('a failed drain keeps the entries and returns to OFFLINE', async () => {
-    signedIn();
+    linked();
     setup();
     const store = TestBed.inject(MonsterStoreService);
     store.addTask('Undelivered', 'SNACK');
@@ -329,7 +338,7 @@ describe('SyncService', () => {
   });
 
   it('the checkpoint upload serialises the current state', async () => {
-    signedIn();
+    linked();
     setup();
     const store = TestBed.inject(MonsterStoreService);
     store.addTask('Checkpointed', 'MEAL');
@@ -398,6 +407,61 @@ describe('SyncService', () => {
       await settle();
 
       expect(api.getEvents).toHaveBeenLastCalledWith('tok-1b', 42);
+    });
+
+    it('a new account made after long local use keeps everything and uploads the full save', async () => {
+      // A save from before sync existed: progress, but no queued events for it.
+      localStorage.setItem(Storage.STORAGE_KEY, JSON.stringify({
+        tasks: [{ id: 'old-1', title: 'Months ago', weight: 'MEAL', completed: false, createdAt: 1.7e12 }],
+        monster: { name: 'Veteran', xp: 120, stage: 'HATCHLING', status: 'IDLE', lastFedAt: 1.7e12 },
+        exams: [],
+        collection: [{ speciesId: 'GRADUATED_BEAST', hue: 40, collectedAt: 1.7e12, sleeping: false }],
+      }));
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Added just before signing up', 'SNACK'); // queued, and already in the save
+
+      const sync = TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(sync.status()).toBe('LIVE');
+      expect(store.pendingOutbox().length).toBe(0);
+      expect(store.monster().name).toBe('Veteran');
+
+      // The whole save goes up in one piece, so its queue is not sent on top:
+      // a second device would count that XP twice.
+      expect(api.postEvents).not.toHaveBeenCalled();
+      const [token, seq, stateJson] = api.putCheckpoint.mock.calls[0] as [string, number, string];
+      expect([token, seq]).toEqual(['tok-1', 0]);
+      const uploaded = JSON.parse(stateJson);
+      expect(uploaded.monster).toMatchObject({ name: 'Veteran', xp: 120 });
+      expect(uploaded.tasks.map((t: { title: string }) => t.title).sort())
+        .toEqual(['Added just before signing up', 'Months ago']);
+      expect(uploaded.collection).toHaveLength(1);
+    });
+
+    it('is not LIVE until a new account has the first full save, and retries it', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Made before signing up', 'MEAL');
+      api.putCheckpoint.mockResolvedValue(false); // the connection drops on the first upload
+
+      const sync = TestBed.inject(SyncService);
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+
+      expect(sync.status()).toBe('OFFLINE');
+      expect(api.postEvents).not.toHaveBeenCalled(); // no partial history on the server
+      expect(store.pendingOutbox().length).toBe(1);
+      expect(localStorage.getItem(SYNC_OWNER_KEY)).toBeNull();
+
+      api.putCheckpoint.mockClear();
+      api.putCheckpoint.mockResolvedValue(true);
+      window.dispatchEvent(new Event('online'));
+      await settle();
+
+      expect(sync.status()).toBe('LIVE');
+      expect(api.putCheckpoint.mock.calls[0][1]).toBe(0);
+      expect(store.tasks().map(t => t.title)).toEqual(['Made before signing up']);
     });
 
     it('adopting an account that only has events replaces the local save and drops its queue', async () => {
@@ -523,9 +587,146 @@ describe('SyncService', () => {
       expect(api.putCheckpoint).not.toHaveBeenCalled();
     });
 
+    it('a destroyed service never reconnects or touches storage again', async () => {
+      signedIn();
+      api.getEvents.mockResolvedValue(null);
+      const sync = TestBed.inject(SyncService);
+      sync.backoffMs = 5;
+      await settle();
+      expect(sync.status()).toBe('OFFLINE'); // a retry is now scheduled
+
+      TestBed.resetTestingModule();
+      localStorage.removeItem(SYNC_OWNER_KEY);
+      const calls = api.getEvents.mock.calls.length;
+      api.getEvents.mockResolvedValue({ events: [], checkpoint: null });
+      await new Promise(r => setTimeout(r, 60));
+
+      expect(api.getEvents.mock.calls.length).toBe(calls);
+      expect(localStorage.getItem(SYNC_OWNER_KEY)).toBeNull();
+    });
+
     it('serverHasState reports null when the server cannot be asked', async () => {
       api.getEvents.mockResolvedValue(null);
       await expect(TestBed.inject(SyncService).serverHasState('tok-1')).resolves.toBeNull();
+    });
+  });
+
+  // ── full override: this device's save replaces the account ────────────
+
+  describe('overriding an account', () => {
+    const overrideState = JSON.stringify({
+      tasks: [{ id: 'new-1', title: 'From the override', weight: 'MEAL', completed: false, createdAt: 1.7e12 }],
+      monster: { name: 'Winner', xp: 60, stage: 'HATCHLING', status: 'IDLE', lastFedAt: 1.7e12 },
+    });
+
+    beforeEach(() => setup());
+
+    it('uploads the local save, then signs in without adopting the old account', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Local progress', 'MEAL');
+      const sync = TestBed.inject(SyncService);
+      api.replaceState.mockResolvedValue(43);
+
+      await expect(sync.replaceAccountState(SESSION)).resolves.toBe(true);
+
+      const [token, stateJson] = api.replaceState.mock.calls[0] as [string, string];
+      expect(token).toBe('tok-1');
+      expect(Storage.deserialize(stateJson)!.tasks.map(t => t.title)).toEqual(['Local progress']);
+
+      TestBed.inject(SessionStoreService).commitSession(SESSION);
+      await settle();
+      expect(sync.status()).toBe('LIVE');
+      expect(api.getEvents).toHaveBeenLastCalledWith('tok-1', 43); // linked, continuing after the override
+      expect(api.postEvents).not.toHaveBeenCalled(); // the queue is already in the save
+      expect(store.tasks().map(t => t.title)).toEqual(['Local progress']);
+    });
+
+    it('still sends what was added while the override was uploading', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Before', 'SNACK');
+      let answer!: (seq: number) => void;
+      api.replaceState.mockImplementation(() => new Promise(resolve => { answer = resolve; }));
+      const pending = TestBed.inject(SyncService).replaceAccountState(SESSION);
+      pending.catch(() => undefined);
+      await settle();
+      store.addTask('During', 'SNACK');
+      const during = store.pendingOutbox().at(-1)!.envelope.event.eventId;
+
+      expect(api.replaceState).toHaveBeenCalledTimes(1);
+      answer(43);
+      await pending;
+
+      expect(store.pendingOutbox().map(e => e.envelope.event.eventId)).toEqual([during]);
+    });
+
+    it('a failed override changes nothing on this device', async () => {
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Local progress', 'MEAL');
+      const before = store.serializeState();
+      api.replaceState.mockResolvedValue(null);
+
+      await expect(TestBed.inject(SyncService).replaceAccountState(SESSION)).resolves.toBe(false);
+
+      expect(store.serializeState()).toBe(before);
+      expect(store.pendingOutbox().length).toBe(1);
+      expect(localStorage.getItem(SYNC_OWNER_KEY)).toBeNull();
+    });
+
+    it('another device switches to the override when it reconnects, dropping its old queue', async () => {
+      linked();
+      localStorage.setItem(SYNC_SEQ_KEY, '42');
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Old account work', 'SNACK');
+      api.getEvents.mockResolvedValue({
+        events: [], checkpoint: { seq: 43, stateJson: overrideState }, replacedSeq: 43,
+      });
+
+      const sync = TestBed.inject(SyncService);
+      await settle();
+
+      expect(sync.status()).toBe('LIVE');
+      expect(store.tasks().map(t => t.id)).toEqual(['new-1']);
+      expect(store.monster().name).toBe('Winner');
+      expect(store.pendingOutbox().length).toBe(0);
+      expect(api.postEvents).not.toHaveBeenCalled();
+      expect(sync.lastSyncedSeq()).toBe(43);
+    });
+
+    it('another device that is LIVE switches as soon as the server announces it', async () => {
+      linked();
+      localStorage.setItem(SYNC_SEQ_KEY, '42');
+      const store = TestBed.inject(MonsterStoreService);
+      const sync = TestBed.inject(SyncService);
+      await settle();
+      expect(sync.status()).toBe('LIVE');
+
+      api.getEvents.mockResolvedValue({
+        events: [{ seq: 44, event: wireTaskAdded('r-1', 'after-1') }],
+        checkpoint: { seq: 43, stateJson: overrideState },
+        replacedSeq: 43,
+      });
+      FakeWs.created[0].onmessage!({ data: JSON.stringify({ head: 44 }) });
+      await settle();
+
+      expect(store.tasks().map(t => t.id)).toEqual(['new-1', 'after-1']);
+      expect(sync.lastSyncedSeq()).toBe(44);
+    });
+
+    it('an override this device already has is not applied again', async () => {
+      linked();
+      localStorage.setItem(SYNC_SEQ_KEY, '43');
+      const store = TestBed.inject(MonsterStoreService);
+      store.addTask('Added after the override', 'SNACK');
+      const id = store.tasks()[0].id;
+      api.getEvents.mockResolvedValue({ events: [], checkpoint: null, replacedSeq: 43 });
+      api.postEvents.mockImplementation(async (_t: string, events: Array<{ eventId: string }>) =>
+        events.map((e, i) => ({ eventId: e.eventId, seq: 44 + i })));
+
+      TestBed.inject(SyncService);
+      await settle();
+
+      expect(store.tasks().map(t => t.id)).toEqual([id]);
+      expect(api.postEvents).toHaveBeenCalledTimes(1);
     });
   });
 

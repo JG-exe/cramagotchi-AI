@@ -16,6 +16,8 @@ import com.cramagotchi.model.AppState
  *   [CramagotchiEngine.completeTaskWithXp], which stamps lastFedAt from the
  *   event's completedAt so every device derives the identical sleep window.
  * - ExamDeleted carrying XP (an early finish) awards it once, with the removal.
+ * - Either can graduate the monster; [EventRoll] then decides colour and pose,
+ *   the same on every device.
  * - TaskEdited / ExamEdited / MonsterRenamed apply only if the incoming
  *   clientTs is newer than the entity's last recorded edit (LWW; the stamp
  *   lives on the entity: editedAt / renamedAt, falling back to createdAt).
@@ -27,7 +29,7 @@ object SyncReducer {
     fun apply(state: AppState, event: SyncEvent): AppState = when (event) {
         is TaskAdded -> applyTaskAdded(state, event)
         is TaskCompleted -> CramagotchiEngine.completeTaskWithXp(
-            state, event.taskId, event.awardedXp, event.completedAt
+            state, event.taskId, event.awardedXp, event.completedAt, EventRoll.rollFor(event.eventId)
         )
         is TaskEdited -> applyTaskEdited(state, event)
         is TaskDeleted -> state.copy(
@@ -37,7 +39,9 @@ object SyncReducer {
         else state.copy(exams = state.exams + event.exam)
         is ExamEdited -> applyExamEdited(state, event)
         is ExamDeleted -> event.awardedXp?.let { xp ->
-            CramagotchiEngine.finishExamWithXp(state, event.examId, xp, event.finishedAt ?: event.clientTs)
+            CramagotchiEngine.finishExamWithXp(
+                state, event.examId, xp, event.finishedAt ?: event.clientTs, EventRoll.rollFor(event.eventId)
+            )
         } ?: CramagotchiEngine.removeExam(state, event.examId)
         is MonsterRenamed -> applyMonsterRenamed(state, event)
     }

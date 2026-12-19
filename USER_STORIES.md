@@ -271,10 +271,15 @@ date), **so that** I can track all my upcoming exams in one place.
 the most urgent deadline is always in focus.
 
 **Acceptance criteria**
-- `nearestExamDays` returns whole calendar days (UTC) to the closest upcoming exam
-  (examDay ≥ today).
-- Past exams are ignored when a future exam exists.
-- Returns null when nothing is upcoming.
+- `nearestExamDays` returns whole calendar days to the closest upcoming exam
+  (examDay ≥ today). The app counts in the device's local days.
+- An item due today reads "Today" instead of "0 days".
+- Past exams disappear from the list and calendar at midnight. They are hidden,
+  not deleted, so a reschedule made on another device still arrives.
+- Overdue deadlines stay, marked "Overdue" and listed first. Finishing one
+  gives 5 XP (20% of the base 25).
+- Returns null when nothing is upcoming; the app then shows the number of
+  overdue deadlines, if any.
 
 ### US-5.4 — Legacy exam date migration
 

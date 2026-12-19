@@ -19,6 +19,13 @@ Accumulated notes for any agent picking this project up. Read together with
 - Any failure goes OFFLINE and retries with backoff (1 s up to 30 s) until sign-out.
 - A device is linked to one account (`cramagotchi_sync_owner`). Only an unlinked
   device adopts server state, and an unreadable checkpoint never replaces a save.
+- The first device on an empty account uploads its whole save as the checkpoint
+  and drops its queue. Progress from before sync existed has no events.
+- "Keep local save" overwrites the account (`PUT /sync/state`): the log is wiped,
+  seqs keep rising, and `replacedSeq` tells linked devices to take the new state
+  and drop their queue. This is the only time a linked device adopts.
+- Friends asks `GET /health` and checks the body, because the hosting panel
+  answers with its own 404 while the server is down.
 - `cramagotchi/contract/` holds wire-format fixtures read by both the server and
   the Angular tests. Change the format there first.
 
@@ -43,8 +50,12 @@ Accumulated notes for any agent picking this project up. Read together with
 - Event ids fall back to `evt-...` where `crypto.randomUUID` is missing (plain
   http on a non-localhost address). The server only accepts UUIDs, so those
   events would never sync.
-- `renameMonster` (and its sync event) is implemented and tested, but no screen
-  uses it yet.
+- The Android shell builds and its unit tests pass, but it has not been run on a
+  device since it was changed to serve the bundle at `/` and to keep the page
+  clear of the system bars. Check that first on a phone.
+- `renameMonster` (and its sync event) is implemented and tested, but currently
+  unused: no screen calls it. Kept on purpose; ideas are at the end of `todo.md`.
+- A graduation's egg colour and gallery pose come from the event id (`EventRoll`), so synced devices match.
 - No session TTL/expiry: tokens live until revoked (`revoked_at`). Fine for this
   phase; a freshness check on `last_seen_at` is an easy later hardening.
 - The phase-2 friend-code identity (`players` + device token) is still

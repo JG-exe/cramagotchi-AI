@@ -175,8 +175,8 @@ object CramagotchiEngine {
      * the awarding device computed the XP once and every other device replays
      * the [TaskCompleted] event with the same fixed amount, so all devices
      * converge. Mirrors [completeTask] exactly (completion stamp, feed cycle
-     * by task weight, evolution, graduation) but without the randomness —
-     * [hueRng] defaults to a fixed value so replays are deterministic.
+     * by task weight, evolution, graduation) but without the randomness:
+     * synced callers pass the event's own roll as [hueRng] (see EventRoll).
      */
     fun completeTaskWithXp(
         state: AppState,
@@ -317,14 +317,8 @@ object CramagotchiEngine {
     }
 
     /** Calculate the correct EvolutionStage for a given XP total. */
-    fun calculateEvolution(xp: Int): EvolutionStage {
-        return when {
-            xp >= 300 -> EvolutionStage.GRADUATED_BEAST
-            xp >= 150 -> EvolutionStage.SCHOLAR
-            xp >= 50 -> EvolutionStage.HATCHLING
-            else -> EvolutionStage.EGG
-        }
-    }
+    fun calculateEvolution(xp: Int): EvolutionStage =
+        EvolutionStage.entries.lastOrNull { xp >= it.minXp } ?: EvolutionStage.EGG
 
     /**
      * Days remaining until the exam (agents.md §5 Should Have), computed by
@@ -441,19 +435,35 @@ object CramagotchiEngine {
 
     /* ── Early-finish XP & the collectible roster ─────────────── */
 
+    /**
+     * Whole calendar days from [now] until [exam]; negative once past, null
+     * for an unparsable date. Days change at midnight UTC of [now], so pass a
+     * time shifted by the timezone offset to count in local days.
+     */
+    private fun daysUntil(exam: Exam, now: Double): Int? =
+        isoDaysFromCivil(exam.dateIso)
+            ?.let { (it - kotlin.math.floor(now / MILLIS_PER_DAY)).toInt() }
+
+    /** True once the item's whole day is over (same days as [nearestExamDays]). */
+    fun isPast(exam: Exam, now: Double): Boolean = (daysUntil(exam, now) ?: 0) < 0
+
     /** Base XP for finishing a deadline/exam (a MEAL-sized study milestone). */
     const val BASE_FINISH_XP = 25
+
+    /** A finish after the due day earns 20% of the base. */
+    const val LATE_FINISH_XP = BASE_FINISH_XP / 5
 
     /**
      * Total XP for finishing a dated item, tiered by the whole days still
      * remaining until its date (today-relative, same countdown basis as
      * [nearestExamDays]). The earlier the finish, the bigger the bonus;
-     * on/after the due day there is no bonus (zero punishment — never a
-     * penalty), just the base reward.
+     * the due day itself gives the base reward and later days
+     * [LATE_FINISH_XP]. XP already earned is never taken away.
      */
     fun earlyFinishXp(daysRemaining: Int): Int {
+        if (daysRemaining < 0) return LATE_FINISH_XP
         val bonus = when {
-            daysRemaining <= 0 -> 0
+            daysRemaining == 0 -> 0
             daysRemaining <= 2 -> 10
             daysRemaining <= 6 -> 20
             else -> 35
@@ -485,11 +495,7 @@ object CramagotchiEngine {
     fun finishExamXp(state: AppState, examId: String, now: Double): Int? {
         val exam = state.exams.firstOrNull { it.id == examId } ?: return null
         if (exam.kind == ExamKind.EXAM) return null
-        val todayDay = kotlin.math.floor(now / MILLIS_PER_DAY)
-        val daysRemaining = isoDaysFromCivil(exam.dateIso)
-            ?.let { (it - todayDay).toInt() }
-            ?: 0
-        return earlyFinishXp(daysRemaining)
+        return earlyFinishXp(daysUntil(exam, now) ?: 0)
     }
 
     /**

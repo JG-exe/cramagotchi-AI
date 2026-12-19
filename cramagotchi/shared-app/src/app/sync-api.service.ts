@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SERVER_URL } from './server-url';
+import { sendRequest } from './shared/send-request';
 import { toWireEnvelope } from './sync-protocol';
 
 /** KMP types from the generated declarations. */
@@ -18,6 +19,8 @@ export interface EventAck {
 export interface CatchUp {
   events: ReadonlyArray<{ seq: number; event: unknown }>;
   checkpoint: { seq: number; stateJson: string } | null;
+  /** Seq of the account's last full override; everything before it is void. */
+  replacedSeq?: number;
 }
 
 /**
@@ -36,11 +39,11 @@ export class SyncApiService {
    * Null on any failure.
    */
   async postEvents(token: string, events: ReadonlyArray<KmpSyncEvent>): Promise<EventAck[] | null> {
-    const response = await this.execute(fetch(this.baseUrl + '/sync/events', {
+    const response = await sendRequest(this.baseUrl + '/sync/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(events.map(toWireEnvelope)),
-    }));
+    });
     if (!response || response.status !== 200) return null;
 
     try {
@@ -62,15 +65,15 @@ export class SyncApiService {
    * optional checkpoint). Null on any failure.
    */
   async getEvents(token: string, since: number): Promise<CatchUp | null> {
-    const response = await this.execute(fetch(
+    const response = await sendRequest(
       `${this.baseUrl}/sync/events?since=${encodeURIComponent(String(since))}`,
       { method: 'GET', headers: { Authorization: `Bearer ${token}` } }
-    ));
+    );
     if (!response || response.status !== 200) return null;
 
     try {
       const parsed = JSON.parse(response.body) as {
-        events?: unknown; checkpoint?: unknown;
+        events?: unknown; checkpoint?: unknown; replacedSeq?: unknown;
       };
       if (!parsed || !Array.isArray(parsed.events)) return null;
 
@@ -85,7 +88,29 @@ export class SyncApiService {
         ? { seq: raw.seq, stateJson: JSON.stringify(raw.stateJson) }
         : null;
 
-      return { events, checkpoint };
+      const replacedSeq = typeof parsed.replacedSeq === 'number' ? parsed.replacedSeq : undefined;
+
+      return { events, checkpoint, replacedSeq };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * PUT /sync/state — wipes the account's progress and stores this save in
+   * its place. Returns the override's seq, or null on any failure.
+   */
+  async replaceState(token: string, stateJson: string): Promise<number | null> {
+    const response = await sendRequest(this.baseUrl + '/sync/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ stateJson: JSON.parse(stateJson) }),
+    });
+    if (!response || response.status !== 200) return null;
+
+    try {
+      const { seq } = JSON.parse(response.body) as { seq?: unknown };
+      return typeof seq === 'number' ? seq : null;
     } catch {
       return null;
     }
@@ -93,21 +118,11 @@ export class SyncApiService {
 
   /** PUT /sync/checkpoint — {seq, stateJson as an object}; true only on 204. */
   async putCheckpoint(token: string, seq: number, stateJson: string): Promise<boolean> {
-    const response = await this.execute(fetch(this.baseUrl + '/sync/checkpoint', {
+    const response = await sendRequest(this.baseUrl + '/sync/checkpoint', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ seq, stateJson: JSON.parse(stateJson) }),
-    }));
+    });
     return response !== null && response.status === 204;
-  }
-
-  /** Never throws: an unreachable server resolves to null. */
-  private async execute(request: Promise<Response>): Promise<{ status: number; body: string } | null> {
-    try {
-      const response = await request;
-      return { status: response.status, body: await response.text() };
-    } catch {
-      return null; // unreachable — every caller treats this as silent failure
-    }
   }
 }

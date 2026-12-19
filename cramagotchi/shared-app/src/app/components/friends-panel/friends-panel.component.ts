@@ -1,5 +1,4 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { com } from '../../../assets/kmp/cramagotchi-shared-logic.js';
 import { FriendsApiService, FriendSnapshot, Registration } from '../../friends-api.service';
 import { FriendRoster } from '../../friend-roster';
@@ -15,7 +14,6 @@ const FriendCode = com.cramagotchi.sync.FriendCode;
 @Component({
   selector: 'app-friends-panel',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './friends-panel.component.html',
   styleUrl: './friends-panel.component.css',
 })
@@ -34,22 +32,32 @@ export class FriendsPanelComponent implements OnInit {
   /** The add-friend input's current value. */
   readonly draftCode = signal('');
 
+  /** False once the server failed a check; shows the unavailable notice. */
+  readonly available = signal(true);
+
+  /** A check is running. */
+  readonly checking = signal(false);
+
   ngOnInit(): void {
     // Init at first change detection (not construction) so the identity
     // and roster reflect the latest persisted state when the panel opens.
     const stored = this.api.loadRegistration();
     this.registration.set(stored);
-    if (stored) void this.fetchAll();
+    void this.refreshFriends();
   }
 
-  /** Create the device identity; a failed attempt stays silent. */
+  /** Create the device identity; a failed attempt checks the server. */
   async register(): Promise<void> {
     try {
       const identity = await this.api.register();
-      if (identity) this.registration.set(identity);
+      if (identity) {
+        this.registration.set(identity);
+        return;
+      }
     } catch {
-      // Offline or server error — the prompt stays, no error spam.
+      // Same as a null identity: the prompt stays.
     }
+    await this.checkServer();
   }
 
   onDraftInput(value: string): void {
@@ -76,6 +84,8 @@ export class FriendsPanelComponent implements OnInit {
     try {
       const ok = await this.api.addFriend(registration.code, registration.deviceToken, code);
       if (!ok) {
+        // The notice explains an unavailable server; the code may be fine.
+        if (!await this.checkServer()) return;
         this.formError.set('No registered player with that friend code yet.');
         return;
       }
@@ -89,9 +99,20 @@ export class FriendsPanelComponent implements OnInit {
     }
   }
 
-  /** Re-fetch every roster friend's snapshot. */
+  /** Check the server and re-fetch every roster friend's snapshot. */
   async refreshFriends(): Promise<void> {
-    await this.fetchAll();
+    await Promise.all([
+      this.checkServer(),
+      this.registration() ? this.fetchAll() : undefined,
+    ]);
+  }
+
+  private async checkServer(): Promise<boolean> {
+    this.checking.set(true);
+    const available = await this.api.isAvailable();
+    this.available.set(available);
+    this.checking.set(false);
+    return available;
   }
 
   /** Lowercased species id for the shared gallery symbol: #cram-body-… */

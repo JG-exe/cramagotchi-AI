@@ -119,6 +119,16 @@ class Db(private val url: String) {
                     )
                     """.trimIndent()
                 )
+                // The seq of the account's last full override. Seqs continue
+                // from here, so devices that synced before can tell.
+                st.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS sync_resets (
+                        user_id TEXT   PRIMARY KEY REFERENCES users(id),
+                        seq     BIGINT NOT NULL
+                    )
+                    """.trimIndent()
+                )
             }
         }
     }
@@ -358,7 +368,7 @@ class Db(private val url: String) {
 
     /**
      * The sequencer. Appends [envelopes] to the user's event log inside ONE
-     * transaction, assigning each fresh event seq = max(seq) + 1. A repeated
+     * transaction, assigning each fresh event seq = head + 1. A repeated
      * [SyncEnvelope.eventId] (per user) is an idempotent no-op acked with its ORIGINAL seq — no second row.
      *
      * The transaction holds SQLite's write lock from its start, so concurrent
@@ -381,15 +391,7 @@ class Db(private val url: String) {
                     }
                     if (existing != null) return@map SyncAck(envelope.eventId, existing)
 
-                    val seq = conn.prepareStatement(
-                        "SELECT COALESCE(MAX(seq), 0) + 1 FROM sync_events WHERE user_id = ?"
-                    ).use { ps ->
-                        ps.setString(1, userId.toString())
-                        ps.executeQuery().use { rs ->
-                            rs.next()
-                            rs.getLong(1)
-                        }
-                    }
+                    val seq = headSeq(conn, userId) + 1
                     conn.prepareStatement(
                         """
                         INSERT INTO sync_events (user_id, seq, event_id, type, payload_json, client_ts, server_ts)
@@ -446,11 +448,62 @@ class Db(private val url: String) {
         }
     }
 
-    /** Highest assigned seq in the user's log; 0 when it is empty. */
-    fun headSeq(userId: UUID): Long = withConnection { conn ->
-        conn.prepareStatement("SELECT COALESCE(MAX(seq), 0) FROM sync_events WHERE user_id = ?").use { ps ->
+    /** Highest seq the user's account has reached; 0 when nothing was stored. */
+    fun headSeq(userId: UUID): Long = withConnection { conn -> headSeq(conn, userId) }
+
+    /** An override empties the log, so its own seq counts as well. */
+    private fun headSeq(conn: java.sql.Connection, userId: UUID): Long =
+        conn.prepareStatement(
+            """
+            SELECT MAX(
+                COALESCE((SELECT MAX(seq) FROM sync_events WHERE user_id = ?), 0),
+                COALESCE((SELECT seq FROM sync_resets WHERE user_id = ?), 0)
+            )
+            """.trimIndent()
+        ).use { ps ->
             ps.setString(1, userId.toString())
+            ps.setString(2, userId.toString())
             ps.executeQuery().use { rs -> rs.next(); rs.getLong(1) }
+        }
+
+    /** Seq of the last full override; 0 when the account was never overridden. */
+    fun replacedSeq(userId: UUID): Long = withConnection { conn ->
+        conn.prepareStatement("SELECT seq FROM sync_resets WHERE user_id = ?").use { ps ->
+            ps.setString(1, userId.toString())
+            ps.executeQuery().use { rs -> if (rs.next()) rs.getLong("seq") else 0L }
+        }
+    }
+
+    /**
+     * Full override: in one transaction, wipe the user's event log and make
+     * [stateJson] the only state. Returns the override's seq.
+     */
+    fun replaceState(userId: UUID, stateJson: String): Long = withConnection { conn ->
+        conn.autoCommit = false
+        try {
+            val seq = headSeq(conn, userId) + 1
+            conn.prepareStatement("DELETE FROM sync_events WHERE user_id = ?").use { ps ->
+                ps.setString(1, userId.toString())
+                ps.executeUpdate()
+            }
+            conn.prepareStatement(
+                """
+                INSERT INTO sync_resets (user_id, seq) VALUES (?, ?)
+                ON CONFLICT (user_id) DO UPDATE SET seq = excluded.seq
+                """.trimIndent()
+            ).use { ps ->
+                ps.setString(1, userId.toString())
+                ps.setLong(2, seq)
+                ps.executeUpdate()
+            }
+            check(putCheckpoint(conn, userId, seq, stateJson))
+            conn.commit()
+            seq
+        } catch (e: Exception) {
+            conn.rollback()
+            throw e
+        } finally {
+            conn.autoCommit = true
         }
     }
 
@@ -469,25 +522,31 @@ class Db(private val url: String) {
         }
     }
 
-    /** Store/overwrite the user's single checkpoint row. */
-    fun putCheckpoint(userId: UUID, seq: Long, stateJson: String) {
-        withConnection { conn ->
-            conn.prepareStatement(
-                """
-                INSERT INTO sync_checkpoints (user_id, seq, state_json, updated_at)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT (user_id) DO UPDATE
-                SET seq = excluded.seq, state_json = excluded.state_json, updated_at = excluded.updated_at
-                """.trimIndent()
-            ).use { ps ->
-                ps.setString(1, userId.toString())
-                ps.setLong(2, seq)
-                ps.setString(3, stateJson)
-                ps.setLong(4, System.currentTimeMillis())
-                ps.executeUpdate()
-            }
+    /**
+     * Store/overwrite the user's single checkpoint row. False, and nothing is
+     * stored, when it predates the last override: it describes deleted data.
+     */
+    fun putCheckpoint(userId: UUID, seq: Long, stateJson: String): Boolean =
+        withConnection { conn -> putCheckpoint(conn, userId, seq, stateJson) }
+
+    private fun putCheckpoint(conn: java.sql.Connection, userId: UUID, seq: Long, stateJson: String): Boolean =
+        conn.prepareStatement(
+            """
+            INSERT INTO sync_checkpoints (user_id, seq, state_json, updated_at)
+            SELECT ?, ?, ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM sync_resets WHERE user_id = ? AND seq > ?)
+            ON CONFLICT (user_id) DO UPDATE
+            SET seq = excluded.seq, state_json = excluded.state_json, updated_at = excluded.updated_at
+            """.trimIndent()
+        ).use { ps ->
+            ps.setString(1, userId.toString())
+            ps.setLong(2, seq)
+            ps.setString(3, stateJson)
+            ps.setLong(4, System.currentTimeMillis())
+            ps.setString(5, userId.toString())
+            ps.setLong(6, seq)
+            ps.executeUpdate() == 1
         }
-    }
 
     private fun newOpaqueToken(): String {
         val bytes = ByteArray(32)

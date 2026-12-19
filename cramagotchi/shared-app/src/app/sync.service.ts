@@ -1,10 +1,11 @@
 import { DestroyRef, Injectable, inject, effect, signal, untracked } from '@angular/core';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
-import { SyncApiService } from './sync-api.service';
+import { SyncApiService, type CatchUp } from './sync-api.service';
 import { SessionStoreService, type AccountSession } from './session-store.service';
 import { WsFactoryService, type WsLike } from './ws-factory.service';
 import { MonsterStoreService } from './services/monster-store.service';
 import { fromWireEvent } from './sync-protocol';
+import { readItem, writeItem } from './shared/browser-storage';
 
 const Storage = com.cramagotchi.storage.StorageRepository;
 
@@ -28,9 +29,11 @@ const MAX_BACKOFF_MS = 30_000;
  *   1. catch-up: GET /sync/events?since=<lastSyncedSeq>, apply each event
  *      through the KMP SyncReducer, persist lastSyncedSeq. The first cycle
  *      for an account links the device: it starts from seq 0 and, when the
- *      account already has progress, replaces the local save with it. A
+ *      account already has progress, replaces the local save with it. An
+ *      empty account gets the whole local save first, in one piece. A
  *      linked device never adopts checkpoints: the log covers its gap, and
- *      adopting would drop its own unsent work;
+ *      adopting would drop its own unsent work. The one exception is an
+ *      account that another device has overridden since;
  *   2. push: POST the pending outbox envelopes;
  *   3. checkpoint upload: PUT the serialized state (once per cycle);
  *   4. live: open the WebSocket. The server greets it with the log's head
@@ -60,6 +63,7 @@ export class SyncService {
   private readonly store = inject(MonsterStoreService);
   private readonly api = inject(SyncApiService);
   private readonly wsFactory = inject(WsFactoryService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private socket: WsLike | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -98,11 +102,11 @@ export class SyncService {
         }
       };
       window.addEventListener('online', onOnline);
-      // The app-lifetime root service never needs this in production, but
-      // per-test injector destruction must not leak listeners into the
-      // shared test window.
-      inject(DestroyRef).onDestroy(() => window.removeEventListener('online', onOnline));
+      this.destroyRef.onDestroy(() => window.removeEventListener('online', onOnline));
     }
+    // The app never destroys this service, but every test does: a leftover
+    // retry would write into the storage of whichever test runs next.
+    this.destroyRef.onDestroy(() => this.closeSocket());
   }
 
   /**
@@ -125,12 +129,32 @@ export class SyncService {
    * already knows it through the shared StorageRepository.
    */
   hasLocalSave(): boolean {
-    if (typeof localStorage === 'undefined') return false;
-    try {
-      return localStorage.getItem(Storage.STORAGE_KEY) !== null;
-    } catch {
-      return false; // storage errors: nothing provably saved
-    }
+    return readItem(Storage.STORAGE_KEY) !== null;
+  }
+
+  /**
+   * Overwrites the account with this device's save and links the device to
+   * it. Call before committing the session. False when the server failed us;
+   * the local save is untouched either way.
+   */
+  async replaceAccountState(session: AccountSession): Promise<boolean> {
+    const seq = await this.uploadSave(stateJson => this.api.replaceState(session.token, stateJson));
+    if (seq === null) return false;
+    this.saveSyncedSeq(seq);
+    this.saveOwner(session.userId);
+    return true;
+  }
+
+  /**
+   * Sends the whole save through `send`, which resolves to its seq or null.
+   * On success the events queued so far are dropped, the save contains them;
+   * anything added during the upload stays queued.
+   */
+  private async uploadSave(send: (stateJson: string) => Promise<number | null>): Promise<number | null> {
+    const included = this.store.pendingOutbox().map(entry => entry.envelope.event.eventId);
+    const seq = await send(this.store.serializeState());
+    if (seq !== null) this.store.applyOutboxAcks(included.map(eventId => ({ eventId, seq })));
+    return seq;
   }
 
   /** One connection attempt; schedules the next one when it fails. */
@@ -168,8 +192,16 @@ export class SyncService {
         // Unreadable: never trade the local save for it.
         if (remote.checkpoint && !restored) return false;
         this.store.adoptRemoteState(restored ?? null);
+      } else {
+        // Progress from before sync existed has no events, so an account
+        // with only part of the history must never be visible to others.
+        const uploaded = await this.uploadSave(async stateJson =>
+          await this.api.putCheckpoint(session.token, 0, stateJson) ? 0 : null);
+        if (uploaded === null || !this.isCurrent(session)) return false;
       }
       this.saveSyncedSeq(remote.checkpoint?.seq ?? 0);
+    } else if (!this.adoptOverride(remote)) {
+      return false;
     }
     for (const item of remote.events) this.applyLogged(item.seq, item.event);
     this.saveOwner(session.userId);
@@ -181,6 +213,20 @@ export class SyncService {
 
     this.status.set('LIVE');
     this.openSocket(session);
+    return true;
+  }
+
+  /**
+   * When the account was overridden after this device last synced, its save
+   * and queue describe deleted data: take the new state. False when that
+   * state is unreadable.
+   */
+  private adoptOverride(remote: CatchUp): boolean {
+    if ((remote.replacedSeq ?? 0) <= this.lastSyncedSeq()) return true;
+    const restored = remote.checkpoint && Storage.deserialize(remote.checkpoint.stateJson);
+    if (!remote.checkpoint || !restored) return false;
+    this.store.adoptRemoteState(restored);
+    this.saveSyncedSeq(remote.checkpoint.seq);
     return true;
   }
 
@@ -204,7 +250,7 @@ export class SyncService {
   /** Fetch and apply everything after lastSyncedSeq. False when unreachable. */
   private async catchUp(session: AccountSession): Promise<boolean> {
     const remote = await this.api.getEvents(session.token, this.lastSyncedSeq());
-    if (!remote || !this.isCurrent(session)) return false;
+    if (!remote || !this.isCurrent(session) || !this.adoptOverride(remote)) return false;
     for (const item of remote.events) this.applyLogged(item.seq, item.event);
     return true;
   }
@@ -291,6 +337,7 @@ export class SyncService {
   }
 
   private scheduleReconnect(session: AccountSession): void {
+    if (this.destroyRef.destroyed) return;
     const delay = Math.min(MAX_BACKOFF_MS, this.backoffMs * 2 ** this.reconnectAttempts);
     this.reconnectAttempts += 1;
     this.retryTimer = setTimeout(() => {
@@ -325,41 +372,20 @@ export class SyncService {
    * without an owner predates the owner key, so it is the current account's.
    */
   private isLinkedTo(userId: string): boolean {
-    if (typeof localStorage === 'undefined') return this.lastSyncedSeq() > 0;
-    try {
-      const owner = localStorage.getItem(SYNC_OWNER_KEY);
-      return owner === null ? this.lastSyncedSeq() > 0 : owner === userId;
-    } catch {
-      return this.lastSyncedSeq() > 0;
-    }
+    const owner = readItem(SYNC_OWNER_KEY);
+    return owner === null ? this.lastSyncedSeq() > 0 : owner === userId;
   }
 
   private saveOwner(userId: string): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(SYNC_OWNER_KEY, userId);
-    } catch {
-      // Ignore storage errors, same as the seq below.
-    }
+    writeItem(SYNC_OWNER_KEY, userId);
   }
 
   private loadSyncedSeq(): number {
-    if (typeof localStorage === 'undefined') return 0;
-    try {
-      const raw = localStorage.getItem(SYNC_SEQ_KEY);
-      return raw === null ? 0 : parseInt(raw, 10) || 0;
-    } catch {
-      return 0;
-    }
+    return parseInt(readItem(SYNC_SEQ_KEY) ?? '', 10) || 0;
   }
 
   private saveSyncedSeq(seq: number): void {
     this.lastSyncedSeq.set(seq);
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(SYNC_SEQ_KEY, String(seq));
-    } catch {
-      // Ignore storage errors — a lost checkpoint only re-fetches work.
-    }
+    writeItem(SYNC_SEQ_KEY, String(seq));
   }
 }

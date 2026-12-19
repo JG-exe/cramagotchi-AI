@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MonsterStoreService, TaskWeight } from '../../services/monster-store.service';
 import { SlidingToggleComponent } from '../../shared/sliding-toggle.component';
@@ -10,7 +9,6 @@ import { subjectHue } from '../../shared/subject-hue';
   selector: 'app-task-queue',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     SlidingToggleComponent,
     InvalidFlashDirective,

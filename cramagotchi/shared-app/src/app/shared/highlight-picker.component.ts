@@ -68,9 +68,9 @@ import { HighlightService } from '../services/highlight.service';
       .highlight-picker {
         display: inline-flex;
         align-items: center;
-        gap: var(--space-2xs, 0.25rem);
-        padding: 4px 6px;
-        border-radius: var(--radius-pill, 9999px);
+        gap: var(--space-2xs);
+        padding: var(--inset-swatches);
+        border-radius: var(--radius-pill);
         background: var(--color-surface-recessed, #f2eee8);
       }
 
@@ -78,12 +78,12 @@ import { HighlightService } from '../services/highlight.service';
       .highlight-swatch {
         appearance: none;
         border: none;
-        width: 18px;
-        height: 18px;
+        width: var(--size-swatch);
+        height: var(--size-swatch);
         padding: 0;
-        border-radius: var(--radius-pill, 9999px);
+        border-radius: var(--radius-pill);
         cursor: pointer;
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-espresso-dark, #2c221e) 18%, transparent);
+        box-shadow: inset 0 0 0 var(--stroke-thin) color-mix(in srgb, var(--color-espresso-dark, #2c221e) 18%, transparent);
         transition: transform var(--duration-fast, 150ms) var(--ease-standard, ease);
       }
 
@@ -93,15 +93,14 @@ import { HighlightService } from '../services/highlight.service';
 
       .highlight-swatch-active {
         box-shadow:
-          inset 0 0 0 1px color-mix(in srgb, var(--color-espresso-dark, #2c221e) 18%, transparent),
-          0 0 0 2px var(--color-surface-elevated, #fffdf9),
-          0 0 0 3.5px var(--color-text-primary, #2c221e);
+          inset 0 0 0 var(--stroke-thin) color-mix(in srgb, var(--color-espresso-dark, #2c221e) 18%, transparent),
+          var(--ring-selected);
       }
 
       .highlight-divider {
-        width: 1px;
+        width: var(--stroke-thin);
         align-self: stretch;
-        margin: 2px 3px;
+        margin: var(--inset-swatch-divider);
         background: var(--color-border-subtle, #e2e8f0);
       }
 
@@ -111,34 +110,34 @@ import { HighlightService } from '../services/highlight.service';
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: var(--space-2xs, 0.25rem);
-        padding: 2px 8px 2px 2px;
-        border-radius: var(--radius-pill, 9999px);
+        gap: var(--space-2xs);
+        padding: var(--inset-swatch-custom);
+        border-radius: var(--radius-pill);
         background: var(--color-surface-elevated, #fffdf9);
-        box-shadow: var(--shadow-diffuse-sm, 0 4px 14px -2px rgba(44, 34, 30, 0.08));
+        box-shadow: var(--shadow-diffuse-sm);
         cursor: pointer;
       }
 
       .highlight-custom-chip {
-        width: 20px;
-        height: 20px;
+        width: var(--size-swatch-custom);
+        height: var(--size-swatch-custom);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius-sm, 6px);
+        border-radius: var(--radius-sm);
         color: var(--color-espresso-dark, #2c221e);
         mix-blend-mode: normal;
       }
 
       .highlight-custom-chip svg {
-        width: 12px;
-        height: 12px;
-        filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.9));
+        width: var(--size-icon-custom);
+        height: var(--size-icon-custom);
+        filter: drop-shadow(var(--shadow-icon-halo));
       }
 
       .highlight-custom-text {
         font-family: inherit;
-        font-size: var(--text-2xs, 0.68rem);
+        font-size: var(--text-2xs);
         font-weight: var(--weight-semibold, 600);
         color: var(--color-text-muted, #6e5d55);
         white-space: nowrap;
@@ -155,6 +154,30 @@ import { HighlightService } from '../services/highlight.service';
         cursor: pointer;
         border: none;
         padding: 0;
+      }
+
+      /* Phones: fills the header row, swatches spread evenly across it. */
+      @media (max-width: 767.98px) {
+        .highlight-picker {
+          flex: 1;
+          justify-content: space-between;
+          min-height: var(--toggle-track);
+          padding: var(--toggle-inset) var(--toggle-inset) var(--toggle-inset) var(--space-sm);
+        }
+
+        .highlight-swatch {
+          width: var(--size-check);
+          height: var(--size-check);
+        }
+
+        .highlight-custom-label {
+          align-self: stretch;
+          padding: 0 var(--space-sm) 0 var(--space-xs);
+        }
+
+        .highlight-custom-text {
+          font-size: var(--text-xs);
+        }
       }
     `,
   ],

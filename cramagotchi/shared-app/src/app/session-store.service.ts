@@ -1,5 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { SERVER_URL } from './server-url';
+import { readItem, removeItem, writeItem } from './shared/browser-storage';
+import { sendRequest } from './shared/send-request';
 
 /** The account session as minted by the auth endpoints. */
 export interface AccountSession {
@@ -53,11 +55,11 @@ export class SessionStoreService {
     const path = mode === 'register' ? '/auth/register' : '/auth/login';
     const expectedStatus = mode === 'register' ? 201 : 200;
 
-    const response = await this.execute(fetch(this.baseUrl + path, {
+    const response = await sendRequest(this.baseUrl + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
-    }));
+    });
     if (!response) {
       this.lastAuthFailure.set('unreachable');
       return null;
@@ -102,10 +104,10 @@ export class SessionStoreService {
    * so there is nothing to clear — only the server token to burn.
    */
   discard(session: AccountSession): void {
-    void this.execute(fetch(this.baseUrl + '/auth/logout', {
+    void sendRequest(this.baseUrl + '/auth/logout', {
       method: 'POST',
       headers: { Authorization: `Bearer ${session.token}` },
-    }));
+    });
   }
 
   /** POST /auth/register → 201 {token,userId,username}. Null on failure. */
@@ -130,13 +132,7 @@ export class SessionStoreService {
   logout(): void {
     const current = this.session();
     this.session.set(null);
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch {
-        // storage errors: the in-memory session is cleared either way
-      }
-    }
+    removeItem(SESSION_KEY);
     if (!current) return;
     this.discard(current); // fire-and-forget; the local session is already gone
   }
@@ -151,10 +147,9 @@ export class SessionStoreService {
   }
 
   private loadPersisted(): AccountSession | null {
-    if (typeof localStorage === 'undefined') return null;
+    const raw = readItem(SESSION_KEY);
+    if (!raw) return null;
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<AccountSession>;
       return parsed.token && parsed.userId && parsed.username
         ? { token: parsed.token, userId: parsed.userId, username: parsed.username }
@@ -165,21 +160,6 @@ export class SessionStoreService {
   }
 
   private persistSession(session: AccountSession): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {
-      // Ignore storage errors — the signal still holds the session.
-    }
-  }
-
-  /** Never throws: an unreachable server resolves to null. */
-  private async execute(request: Promise<Response>): Promise<{ status: number; body: string } | null> {
-    try {
-      const response = await request;
-      return { status: response.status, body: await response.text() };
-    } catch {
-      return null; // unreachable — every caller treats this as silent failure
-    }
+    writeItem(SESSION_KEY, JSON.stringify(session));
   }
 }

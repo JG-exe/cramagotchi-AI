@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { SERVER_URL } from './server-url';
+import { readItem, removeItem, writeItem } from './shared/browser-storage';
+import { sendRequest, type HttpResult } from './shared/send-request';
 import { com } from '../assets/kmp/cramagotchi-shared-logic.js';
 import type { CollectedMonster } from './services/monster-store.service';
 import { MonsterStoreService } from './services/monster-store.service';
@@ -15,6 +17,9 @@ type KmpHttpHeader = import('../assets/kmp/cramagotchi-shared-logic.js').com.cra
 
 /** localStorage key holding the device's own identity (phase 2). */
 export const REGISTRATION_KEY = 'cramagotchi_registration';
+
+/** How long a silent server may take before it counts as unavailable. */
+const HEALTH_TIMEOUT_MS = 5_000;
 
 /** The device's own identity as minted by `POST /players`. */
 export interface Registration {
@@ -37,23 +42,7 @@ export interface FriendSnapshot {
  * are erased at runtime on JS, so this plain object is cast to the KMP
  * interface type at the call boundary.
  */
-const localStorageKv = {
-  get(key: string): string | null {
-    return typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
-  },
-  set(key: string, value: string): void {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(key, value);
-  },
-  remove(key: string): void {
-    if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
-  },
-} as unknown as KmpKvStore;
-
-/** Outcome of executing a request spec: (status, body), or null offline. */
-interface Executed {
-  status: number;
-  body: string;
-}
+const localStorageKv = { get: readItem, set: writeItem, remove: removeItem } as unknown as KmpKvStore;
 
 /**
  * The web transport for the snapshot API (phase 2, docs/PHASE2-BACKEND.md).
@@ -70,16 +59,44 @@ export class FriendsApiService {
 
   /** The persisted identity, or null when this device never registered. */
   loadRegistration(): Registration | null {
-    if (typeof localStorage === 'undefined') return null;
+    const raw = readItem(REGISTRATION_KEY);
+    if (!raw) return null;
     try {
-      const raw = localStorage.getItem(REGISTRATION_KEY);
-      if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<Registration>;
       return parsed.code && parsed.deviceToken
         ? { code: parsed.code, deviceToken: parsed.deviceToken }
         : null;
     } catch {
       return null;
+    }
+  }
+
+  /** Whether the sync server itself answers GET /health. Never throws. */
+  async isAvailable(): Promise<boolean> {
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<false>(resolve => {
+      timer = setTimeout(() => {
+        resolve(false);
+        abort.abort();
+      }, HEALTH_TIMEOUT_MS);
+    });
+    try {
+      return await Promise.race([this.checkHealth(abort.signal), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** The body counts too: a host or proxy may answer in the server's place. */
+  private async checkHealth(signal: AbortSignal): Promise<boolean> {
+    try {
+      const response = await fetch(this.baseUrl + '/health', { signal, cache: 'no-store' });
+      if (!response.ok) return false;
+      const body = await response.json() as { status?: unknown } | null;
+      return body?.status === 'ok';
+    } catch {
+      return false;
     }
   }
 
@@ -93,9 +110,7 @@ export class FriendsApiService {
     if (!registration) return null;
 
     const persisted: Registration = { code: registration.code, deviceToken: registration.deviceToken };
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(REGISTRATION_KEY, JSON.stringify(persisted));
-    }
+    writeItem(REGISTRATION_KEY, JSON.stringify(persisted));
     return persisted;
   }
 
@@ -139,24 +154,16 @@ export class FriendsApiService {
     return Api.parseAddFriend(response.status) === null;
   }
 
-  /**
-   * Execute a KMP-built request spec. Never throws: an unreachable server
-   * resolves to null so every caller's failure path is the same.
-   */
-  private async execute(spec: KmpHttpRequestSpec): Promise<Executed | null> {
-    try {
-      const headers: Record<string, string> = {};
-      const entries = spec.headerEntries().asJsReadonlyArrayView() as ReadonlyArray<KmpHttpHeader>;
-      entries.forEach(h => { headers[h.name] = h.value; });
-      const response = await fetch(this.baseUrl + spec.path, {
-        method: spec.method,
-        headers,
-        body: spec.body ?? undefined,
-      });
-      return { status: response.status, body: await response.text() };
-    } catch {
-      return null; // unreachable — every caller treats this as silent failure
-    }
+  /** Send a KMP-built request spec; null when the server is unreachable. */
+  private execute(spec: KmpHttpRequestSpec): Promise<HttpResult | null> {
+    const headers: Record<string, string> = {};
+    const entries = spec.headerEntries().asJsReadonlyArrayView() as ReadonlyArray<KmpHttpHeader>;
+    entries.forEach(h => { headers[h.name] = h.value; });
+    return sendRequest(this.baseUrl + spec.path, {
+      method: spec.method,
+      headers,
+      body: spec.body ?? undefined,
+    });
   }
 }
 
