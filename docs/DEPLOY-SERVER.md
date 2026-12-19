@@ -63,7 +63,7 @@ WantedBy=multi-user.target
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now cramagotchi
-curl -i http://localhost:3015/players/X     # 404 = the server answers
+curl http://localhost:3015/health     # {"status":"ok"} = the server answers
 journalctl -u cramagotchi -e                # the log, if it does not
 ```
 
@@ -85,7 +85,7 @@ Tunnel or the reverse proxy.
 ## 5. Check
 
 ```bash
-curl -i https://cramagotchi-api.arch-box.net/players/X     # 404 = the server answers
+curl https://cramagotchi-api.arch-box.net/health     # {"status":"ok"} = the server answers
 ```
 
 Then release the app, create an account, sign in on a second device and check

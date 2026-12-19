@@ -77,11 +77,24 @@ data class CheckpointOut(val seq: Long, val stateJson: JsonObject)
 
 /** GET /sync/events response. */
 @Serializable
-data class SyncCatchUp(val events: List<SyncEventOut>, val checkpoint: CheckpointOut?)
+data class SyncCatchUp(
+    val events: List<SyncEventOut>,
+    val checkpoint: CheckpointOut?,
+    /** Seq of the last full override (0 = never): state synced before it is void. */
+    val replacedSeq: Long
+)
 
 /** PUT /sync/checkpoint body; stateJson is an opaque JSON object. */
 @Serializable
 data class CheckpointPut(val seq: Long, val stateJson: JsonObject)
+
+/** PUT /sync/state body; stateJson is an opaque JSON object. */
+@Serializable
+data class StatePut(val stateJson: JsonObject)
+
+/** PUT /sync/state response: the override's seq. */
+@Serializable
+data class StateReplaced(val seq: Long)
 
 /**
  * Per-user fan-out hub. Sessions join after authenticating; broadcasts go to
@@ -183,19 +196,29 @@ fun Route.syncRoutes(db: Db, hub: SyncHub) {
             val userId = call.authenticatedUserId(db)
                 ?: return@get call.respond(HttpStatusCode.Unauthorized)
             val since = call.request.queryParameters["since"]?.toLongOrNull() ?: 0L
-            val events = db.syncEventsSince(userId, since)
-                .mapNotNull { stored -> stored.toEnvelope()?.let { SyncEventOut(stored.seq, it) } }
-            val checkpoint = db.latestCheckpoint(userId)
+            var replacedSeq = db.replacedSeq(userId)
+            var events: List<SyncEventOut>
+            var checkpoint: StoredCheckpoint?
+            while (true) {
+                events = db.syncEventsSince(userId, since)
+                    .mapNotNull { stored -> stored.toEnvelope()?.let { SyncEventOut(stored.seq, it) } }
+                checkpoint = db.latestCheckpoint(userId)
+                // An override in between would mix old and new: read again.
+                val after = db.replacedSeq(userId)
+                if (after == replacedSeq) break
+                replacedSeq = after
+            }
             val includeCheckpoint = since == 0L || (checkpoint != null && checkpoint.seq > since)
             call.respond(
                 SyncCatchUp(
                     events = events,
-                    checkpoint = if (includeCheckpoint) checkpoint?.toOut() else null
+                    checkpoint = if (includeCheckpoint) checkpoint?.toOut() else null,
+                    replacedSeq = replacedSeq
                 )
             )
         }
 
-        /** Store/overwrite the single checkpoint row; 204. */
+        /** Store/overwrite the single checkpoint row; 204, or 409 when it predates an override. */
         put("/checkpoint") {
             val userId = call.authenticatedUserId(db)
                 ?: return@put call.respond(HttpStatusCode.Unauthorized)
@@ -204,8 +227,28 @@ fun Route.syncRoutes(db: Db, hub: SyncHub) {
             } catch (_: Exception) {
                 return@put call.respond(HttpStatusCode.BadRequest)
             }
-            db.putCheckpoint(userId, put.seq, syncJson.encodeToString(JsonObject.serializer(), put.stateJson))
-            call.respond(HttpStatusCode.NoContent)
+            val stored = db.putCheckpoint(
+                userId, put.seq, syncJson.encodeToString(JsonObject.serializer(), put.stateJson)
+            )
+            call.respond(if (stored) HttpStatusCode.NoContent else HttpStatusCode.Conflict)
+        }
+
+        /**
+         * Full override: wipes the account's progress and stores this state
+         * in its place; 200 {seq}. The user's connected sessions get a {head}
+         * frame, which makes them catch up and find the override.
+         */
+        put("/state") {
+            val userId = call.authenticatedUserId(db)
+                ?: return@put call.respond(HttpStatusCode.Unauthorized)
+            val put = try {
+                call.receive<StatePut>()
+            } catch (_: Exception) {
+                return@put call.respond(HttpStatusCode.BadRequest)
+            }
+            val seq = db.replaceState(userId, syncJson.encodeToString(JsonObject.serializer(), put.stateJson))
+            hub.broadcast(userId, except = null, message = syncJson.encodeToString(SyncHead.serializer(), SyncHead(seq)))
+            call.respond(StateReplaced(seq))
         }
 
         /**
