@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Verifies the Android app's KMP engine integration and the asset packaging
@@ -47,5 +48,29 @@ class AndroidAppTest {
         )
         val afterRestore = CramagotchiEngine.addTask(restored, "New", TaskWeight.MEAL, 2000.0)
         assertTrue(afterRestore.tasks[0].id != afterRestore.tasks[1].id)
+    }
+
+    @Test
+    fun testShellServesEveryFileThePageAsksFor() {
+        // Gradle runs unit tests from the module folder.
+        val bundle = File("build/generated/webappAssets/webapp")
+        val page = File(bundle, assetPathFor("")).readText()
+        assertTrue(page.contains("<base href=\"/\">"))
+
+        val references = Regex("""(?:src|href)="([^"/:][^":]*)"""").findAll(page)
+            .map { it.groupValues[1] }.toSet()
+        assertTrue(references.any { it.endsWith(".js") })
+        assertTrue(references.any { it.endsWith(".css") })
+        references.forEach { assertTrue("missing $it", File(bundle, assetPathFor(it)).isFile) }
+    }
+
+    @Test
+    fun testShellColoursMatchThePageThemes() {
+        val colours = File("src/main/res/values/colors.xml").readText()
+        val themes = File("../shared-app/src/app/services/theme.service.ts").readText()
+        for (theme in listOf("light", "dark")) {
+            val page = Regex("""$theme: '(#[0-9A-Fa-f]{6})'""").find(themes)!!.groupValues[1]
+            assertTrue(colours.contains("""<color name="page_$theme">$page</color>"""))
+        }
     }
 }

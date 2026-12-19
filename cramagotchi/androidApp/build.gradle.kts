@@ -70,6 +70,16 @@ val bundleWebApp by tasks.creating(Sync::class) {
 tasks.matching { it.name.contains("MergeDebugAssets", ignoreCase = true) || it.name.contains("MergeReleaseAssets", ignoreCase = true) }
     .configureEach { dependsOn(bundleWebApp) }
 
+// The unit tests read these files, so a change in them has to rerun the tests.
+tasks.matching { it.name.matches(Regex("test(Debug|Release)UnitTest")) }
+    .configureEach {
+        inputs.files(
+            bundleWebApp,
+            file("src/main/res/values/colors.xml"),
+            rootProject.file("shared-app/src/app/services/theme.service.ts")
+        )
+    }
+
 // The lint-vital task also reads the generated webapp assets — Gradle's
 // implicit-dependency validation requires the declared edge.
 tasks.matching { it.name.contains("LintVital", ignoreCase = true) }
