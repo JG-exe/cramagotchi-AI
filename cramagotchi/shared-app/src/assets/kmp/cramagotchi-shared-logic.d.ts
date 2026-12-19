@@ -36,7 +36,9 @@ export declare namespace com.cramagotchi.engine {
         addExam(state: com.cramagotchi.model.AppState, subjectTag: Nullable<string>, dateIso: string, now: number, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>, id?: Nullable<string>): com.cramagotchi.model.AppState;
         removeExam(state: com.cramagotchi.model.AppState, examId: string): com.cramagotchi.model.AppState;
         updateExam(state: com.cramagotchi.model.AppState, examId: string, subjectTag: Nullable<string>, dateIso: string, kind?: com.cramagotchi.model.ExamKind, timeIso?: Nullable<string>, editedAt?: Nullable<number>): com.cramagotchi.model.AppState;
+        isPast(exam: com.cramagotchi.model.Exam, now: number): boolean;
         get BASE_FINISH_XP(): number;
+        get LATE_FINISH_XP(): number;
         earlyFinishXp(daysRemaining: number): number;
         finishExam(state: com.cramagotchi.model.AppState, examId: string, now: number, hueRng?: number): com.cramagotchi.model.AppState;
         finishExamXp(state: com.cramagotchi.model.AppState, examId: string, now: number): Nullable<number>;
@@ -333,6 +335,11 @@ export declare namespace com.cramagotchi.storage {
         get STORAGE_KEY(): string;
         serialize(state: com.cramagotchi.model.AppState): string;
         deserialize(jsonStr: string): Nullable<com.cramagotchi.model.AppState>;
+    };
+}
+export declare namespace com.cramagotchi.sync {
+    const EventRoll: {
+        rollFor(eventId: string): number;
     };
 }
 export declare namespace com.cramagotchi.sync {
