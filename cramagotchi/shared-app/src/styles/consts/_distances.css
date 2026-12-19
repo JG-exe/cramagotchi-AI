@@ -1,6 +1,7 @@
 /* ─── Spacing scale, radii, layout & stroke widths ─────────────────── */
 
 :root {
+    --space-3xs: 2px;
     --space-2xs: 0.25rem;
     --space-xs: 0.5rem;
     --space-sm: 0.75rem;
@@ -17,11 +18,81 @@
     --radius-pill: 9999px;
 
     --layout-max-width: 1080px;
-    --stroke-monster: 2.75px;
+    /* Borders, outlines and inset rings */
+    --stroke-thin: 1px;
+    --stroke-soft: 1.5px;
+    --stroke-strong: 2px;
+    --stroke-accent: 3px;
 
-    /* Bottom clearance under the mobile-docked page nav (nav height plus
-       breathing room); grows with the device safe area. */
-    --nav-dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    /* Round and square controls */
+    --size-check: 24px;
+    --size-check-done: 18px;
+    --size-calendar-nav: 1.9rem;
+    --size-date-cell: 28px;
+    --size-swatch: 18px;
+    --size-swatch-custom: 20px;
+
+    /* Icons and dots */
+    --size-logo: 30px;
+    --size-icon-lg: 16px;
+    --size-icon-md: 14px;
+    --size-icon-check: 13px;
+    --size-icon-custom: 12px;
+    --size-icon-check-done: 11px;
+    --size-dot: 8px;
+
+    /* Monster artwork and progress bars */
+    --size-monster: 200px;
+    --size-monster-thumb: 44px;
+    --size-collected-card: 64px;
+    --size-collected-column: 5.5rem;
+    --size-break-bar: 0.5rem;
+    --size-xp-bar: 1.25rem;
+
+    /* Sliding toggles: track height, option height, gap around the thumb */
+    --toggle-track: 40px;
+    --toggle-track-compact: 34px;
+    --toggle-option: 34px;
+    --toggle-option-compact: 28px;
+    --toggle-inset: 3px;
+
+    /* Field, label and popup widths */
+    --width-field-subject: 160px;
+    --width-field-date: 170px;
+    --width-field-time: 130px;
+    --width-field-estimate: 130px;
+    --width-field-minutes: 110px;
+    /* Phone header: the least width the picker and the theme toggle need */
+    --width-header-picker: 15rem;
+    --width-header-toggle: 11.5rem;
+    --width-account-name: 9rem;
+    --width-account-popup: 20rem;
+    --popup-top-phone: 5rem;
+    --width-date-popup: 232px;
+    --width-month-label: 9.5rem;
+    --width-month-label-compact: 7rem;
+    --height-calendar-day: 4.25rem;
+
+    /* Insets that sit between steps of the spacing scale */
+    --inset-input: 0.7rem 0.95rem;
+    --inset-finish: 5px;
+    --inset-swatches: 4px 6px;
+    --inset-swatch-divider: 2px 3px;
+    --inset-swatch-custom: 2px 8px 2px 2px;
+    --offset-popup: 6px;
+
+    /* Device safe areas (status bar, notch, gesture bar); see the
+       @supports below. */
+    --safe-area-top: 0px;
+    --safe-area-right: 0px;
+    --safe-area-bottom: 0px;
+    --safe-area-left: 0px;
+
+    /* Phone-docked page nav: its height follows from its own parts, and the
+       page keeps that much plus breathing room free at the bottom. */
+    --nav-tab-height: 2.25rem;
+    --nav-dock-height: calc(var(--nav-tab-height) + 2 * var(--space-2xs) + 2 * var(--space-xs) + var(--stroke-thin));
+    --nav-dock-clearance: calc(var(--nav-dock-height) + var(--space-lg) + var(--safe-area-bottom));
 
     /* Layering ladder: docked page nav < date-picker backdrop < popup.
        Nothing else may hardcode a z-index above the dock. */
@@ -32,4 +103,16 @@
     /* Page nav pill track width — one value for the docked mobile bar and
        the in-flow desktop nav alike. */
     --nav-track-max-width: 420px;
+}
+
+/* The desktop app's JavaFX WebView has no env(), and one unsupported value
+   voids the whole declaration using it (it cost the page its margins).
+   Never use env() directly in a component stylesheet. */
+@supports (padding: env(safe-area-inset-bottom, 0px)) {
+    :root {
+        --safe-area-top: env(safe-area-inset-top, 0px);
+        --safe-area-right: env(safe-area-inset-right, 0px);
+        --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-area-left: env(safe-area-inset-left, 0px);
+    }
 }

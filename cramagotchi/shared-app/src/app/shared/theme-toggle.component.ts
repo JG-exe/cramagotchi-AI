@@ -33,21 +33,21 @@ import { ThemePreference, ThemeService } from '../services/theme.service';
         display: inline-grid;
         grid-template-columns: 1fr 1fr 1fr;
         align-items: stretch;
-        min-height: 34px;
-        padding: 3px;
-        border-radius: var(--radius-pill, 9999px);
+        min-height: var(--toggle-track-compact);
+        padding: var(--toggle-inset);
+        border-radius: var(--radius-pill);
         background: var(--color-surface-recessed, #f2eee8);
       }
 
       .theme-thumb {
         position: absolute;
-        top: 3px;
-        bottom: 3px;
-        left: 3px;
-        width: calc((100% - 6px) / 3);
-        border-radius: var(--radius-pill, 9999px);
+        top: var(--toggle-inset);
+        bottom: var(--toggle-inset);
+        left: var(--toggle-inset);
+        width: calc((100% - 2 * var(--toggle-inset)) / 3);
+        border-radius: var(--radius-pill);
         background: var(--color-surface-elevated, #fffdf9);
-        box-shadow: var(--shadow-diffuse-sm, 0 4px 14px -2px rgba(44, 34, 30, 0.08));
+        box-shadow: var(--shadow-diffuse-sm);
         transition: transform var(--duration-glide, 220ms) var(--ease-standard, ease);
         pointer-events: none;
       }
@@ -60,14 +60,14 @@ import { ThemePreference, ThemeService } from '../services/theme.service';
         background: transparent;
         color: var(--color-text-muted, #6e5d55);
         font-family: inherit;
-        font-size: var(--text-xs, 0.75rem);
+        font-size: var(--text-xs);
         font-weight: var(--weight-semibold, 600);
-        min-height: 28px;
+        min-height: var(--toggle-option-compact);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         padding: 0 var(--space-sm);
-        border-radius: var(--radius-pill, 9999px);
+        border-radius: var(--radius-pill);
         cursor: pointer;
         white-space: nowrap;
         transition: color var(--duration-fast) var(--ease-standard, ease);
@@ -76,6 +76,20 @@ import { ThemePreference, ThemeService } from '../services/theme.service';
       .theme-option-active {
         color: var(--color-text-primary, #2c221e);
         font-weight: var(--weight-bold, 700);
+      }
+
+      /* Phones: fills the header row; equal columns keep the thumb's inset
+         the same on both sides. */
+      @media (max-width: 767.98px) {
+        :host {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          min-height: var(--toggle-track);
+        }
+
+        .theme-option {
+          padding: 0 var(--space-2xs);
+          font-size: var(--text-sm);
+        }
       }
     `,
   ],

@@ -28,11 +28,34 @@
     --color-accent-snack: var(--color-ochre-base);
     --color-status-hungry: var(--color-terracotta-base);
     --color-status-sleep: var(--color-moss-sleep);
+    --color-overdue-text: color-mix(in srgb, var(--color-status-hungry) 55%, var(--color-espresso-dark));
 
     /* Computed Borders & Soft Diffusion Shadows (warm espresso alpha) */
     --color-border-subtle: color-mix(in srgb, var(--color-espresso-dark) 8%, transparent);
     --shadow-diffuse-sm: 0 4px 14px -2px color-mix(in srgb, var(--color-espresso-dark) 6%, transparent);
     --shadow-diffuse-md: 0 12px 32px -6px color-mix(in srgb, var(--color-espresso-dark) 9%, transparent);
+
+    /* Same in both themes */
+    --color-scrim: rgba(34, 26, 21, 0.6);
+    --shadow-chip: 0 4px 14px -2px rgba(44, 34, 30, 0.08);
+    --shadow-chip-high: 0 6px 16px -2px rgba(44, 34, 30, 0.16);
+    --shadow-monster-card: 0 12px 32px -6px rgba(44, 34, 30, 0.10);
+    --shadow-icon-halo: 0 0 1.5px rgba(255, 255, 255, 0.9);
+
+    --shadow-dock: 0 -4px 14px -6px color-mix(in srgb, var(--color-espresso-dark) 12%, transparent);
+    --shadow-edit-field: inset 0 1px 2px color-mix(in srgb, var(--color-espresso-dark) 4%, transparent);
+    --ring-focus: 0 0 0 3px color-mix(in srgb, var(--color-sage-base) 14%, transparent);
+    --ring-selected:
+        0 0 0 2px var(--color-surface-elevated),
+        0 0 0 3.5px var(--color-text-primary);
+    --shadow-finish:
+        0 6px 18px -4px color-mix(in srgb, var(--color-espresso-dark) 32%, transparent),
+        0 1px 3px -1px color-mix(in srgb, var(--color-espresso-dark) 18%, transparent),
+        inset 0 1.5px 0 color-mix(in srgb, var(--color-surface-elevated) 40%, transparent);
+    --shadow-finish-hover:
+        0 9px 24px -5px color-mix(in srgb, var(--color-espresso-dark) 38%, transparent),
+        0 2px 4px -1px color-mix(in srgb, var(--color-espresso-dark) 20%, transparent),
+        inset 0 1.5px 0 color-mix(in srgb, var(--color-surface-elevated) 40%, transparent);
 
     /* Recessed field depth: wide-blur inset shadows that sink inputs below
        the card level (soft-field reference) — the long fall-off makes the

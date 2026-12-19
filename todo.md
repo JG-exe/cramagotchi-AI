@@ -309,8 +309,8 @@ Metric: **V** = done
   before (or on) its date. Completing strictly before the deadline grants bonus
   XP on top of the normal reward; the earlier the finish, the bigger the bonus
   (tiered by days remaining — e.g. same-day = small, ≥ several days out = most).
-  Finishing on/after the due date gives no bonus (zero-punishment: no penalty,
-  just no extra). Finishing removes the chip like remove does, but feeds XP and
+  Finishing on the due date gives no bonus; after it, 20% of the base (changed
+  2026-12-19, was the full base). Finishing removes the chip like remove does, but feeds XP and
   the monster. Pure logic (days-between, bonus tiers) should live in shared-logic
   KMP so all three platforms share it; UI button per chip in `exam-portfolio`.
   **Shipped:** engine `finishExam()` + `earlyFinishXp()` tiers (base 25; +10 at
@@ -571,3 +571,28 @@ Metric: **V** = done
   filled with the currently picked colour.
 
   Verified: 131/131 `ng test` (4 new), `ng build` clean.
+
+---
+
+# Renaming the monster (built, currently unused)
+
+`renameMonster()` in `monster-store.service.ts` is finished and tested, and
+its `MonsterRenamed` event already syncs between devices (the latest rename
+wins). No screen calls it, so every monster is called "Munch". Kept on purpose.
+
+What could be done with it, roughly from small to large:
+
+- X **Rename in place:** a pencil next to the name in the monster card, with the
+  same Save/Cancel as the task and deadline edit forms. Only needs UI, plus a
+  maximum name length.
+- X **Tell friends apart:** the friends view shows the monster's name as the
+  friend's name, so everyone is "Munch" there now. Renaming fixes that without
+  a separate profile name. The name would then be visible to friends, which the
+  form should say. Snapshots are only pushed on start and graduation, so a
+  rename would also have to queue one.
+- X **Name the new egg:** offer an optional name when a monster graduates and a
+  new egg appears. Skippable and shown once, to stay out of the way of studying.
+  Today the new egg simply keeps the old name.
+- X **Names in the gallery:** remember what each retired monster was called.
+  Needs a name field on the collected monster in shared-logic, with old saves
+  reading as "no name".

@@ -1,0 +1,151 @@
+<div class="account-card" data-testid="account-card">
+  <button
+    #opener
+    type="button"
+    class="account-button"
+    data-testid="account-button"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="buttonLabel()"
+    (click)="open() ? close() : openPopup()"
+  >
+    @if (session(); as current) {
+      <span
+        class="sync-dot"
+        data-testid="account-sync-dot"
+        [class.sync-dot-offline]="status() === 'OFFLINE'"
+        [class.sync-dot-syncing]="status() === 'SYNCING'"
+        [class.sync-dot-live]="status() === 'LIVE'"
+      ></span>
+      <span class="account-name" data-testid="account-username-display">{{ current.username }}</span>
+    } @else {
+      Sign in
+    }
+  </button>
+
+  @if (open()) {
+    <div class="account-backdrop" data-testid="account-backdrop" (click)="onBackdrop()"></div>
+    <div
+      #popup
+      class="account-popup"
+      data-testid="account-popup"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="account-popup-title"
+    >
+      <header class="account-popup-header">
+        <h2 id="account-popup-title" class="account-popup-title">Account</h2>
+        <button
+          type="button"
+          class="account-close"
+          data-testid="account-close-button"
+          aria-label="Close"
+          [disabled]="overwriting()"
+          (click)="close()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </header>
+      @if (session(); as current) {
+        <p class="account-line">Signed in as <strong>{{ current.username }}</strong></p>
+        <span
+          class="sync-chip"
+          data-testid="sync-chip"
+          role="status"
+          [class.sync-chip-offline]="status() === 'OFFLINE'"
+          [class.sync-chip-syncing]="status() === 'SYNCING'"
+          [class.sync-chip-live]="status() === 'LIVE'"
+        >{{ status() }}</span>
+        <button #start type="button" class="account-action" data-testid="account-signout-button" (click)="signOut()">
+          Sign out
+        </button>
+      } @else if (confirmingOverwrite() && pendingAdoption(); as pending) {
+        <div #start tabindex="-1" class="adopt-panel" data-testid="overwrite-prompt" role="alertdialog" aria-labelledby="overwrite-prompt-text">
+          <p id="overwrite-prompt-text" class="adopt-text">
+            This will permanently delete all progress in the account
+            <strong>{{ pending.username }}</strong>, on all devices, and replace it
+            with the save on this device. This cannot be undone.
+          </p>
+          <div class="adopt-actions">
+            <button
+              type="button"
+              class="account-action account-action-danger"
+              data-testid="overwrite-confirm-button"
+              [disabled]="busy()"
+              (click)="confirmOverwrite()"
+            >{{ busy() ? 'Overwriting…' : 'Delete and overwrite' }}</button>
+            <button
+              type="button"
+              class="account-action account-action-muted"
+              data-testid="overwrite-cancel-button"
+              [disabled]="busy()"
+              (click)="cancelSignIn()"
+            >Cancel sign-in</button>
+          </div>
+        </div>
+      } @else if (pendingAdoption(); as pending) {
+        <div #start tabindex="-1" class="adopt-panel" data-testid="adopt-prompt" role="alertdialog" aria-labelledby="adopt-prompt-text">
+          <p id="adopt-prompt-text" class="adopt-text">
+            The server already has progress for <strong>{{ pending.username }}</strong>.
+            Adopt it and replace the local save on this device?
+          </p>
+          <div class="adopt-actions">
+            <button type="button" class="account-action" data-testid="adopt-confirm-button" (click)="confirmAdoption()">
+              Adopt server progress
+            </button>
+            <button type="button" class="account-action account-action-muted" data-testid="adopt-keep-local-button" (click)="confirmingOverwrite.set(true)">
+              Keep local save
+            </button>
+          </div>
+        </div>
+      } @else {
+        <p class="account-line">
+          Keep your progress in sync between devices. Optional: everything works without an account.
+        </p>
+        @if (error(); as message) {
+          <p class="account-error" data-testid="account-error" role="alert">{{ message }}</p>
+        }
+        <input
+          #start
+          class="account-field"
+          aria-label="Username"
+          data-testid="account-username-input"
+          type="text"
+          autocomplete="username"
+          placeholder="Username"
+          [value]="username()"
+          (input)="onUsername($event)"
+        />
+        <input
+          class="account-field"
+          aria-label="Password"
+          data-testid="account-password-input"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Password"
+          [value]="password()"
+          (input)="onPassword($event)"
+          (keydown.enter)="signIn()"
+        />
+        <div class="account-actions">
+          <button
+            type="button"
+            class="account-action"
+            data-testid="account-signin-button"
+            [disabled]="busy()"
+            (click)="signIn()"
+          >Sign in</button>
+          <button
+            type="button"
+            class="account-action account-action-muted"
+            data-testid="account-signup-button"
+            [disabled]="busy()"
+            (click)="signUp()"
+          >Create account</button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,285 @@
+/* The add and edit form for a deadline or exam. */
+
+/* No box of its own: the form takes part in the parent's layout. */
+:host {
+  display: contents;
+}
+
+/* Inline edit form taking the chip's place; same calm row style as the add form. */
+.exam-edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-recessed,
+    color-mix(in srgb, var(--color-espresso-dark, #2C221E) 4%, var(--color-cream-base, #FAF6F0)));
+  border-radius: var(--radius-md);
+}
+
+.exam-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+}
+
+/* ── Add form ──────────────────────────────────────────────────────── */
+.exam-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: flex-start;
+}
+
+/* Field wrappers hold the field plus its own inline error, so each warning
+   appears directly beneath the input it belongs to. The wrappers take the
+   flex sizing the raw fields used to carry. */
+.field-exam-subject-wrap {
+  flex: 1;
+  min-width: var(--width-field-subject);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.field-exam-date-wrap {
+  width: var(--width-field-date);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+/* Optional HH:mm field — narrower than the date field, same family. */
+.field-exam-time-wrap {
+  width: var(--width-field-time);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.field-exam-time {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.field-exam-time-wrap .form-error {
+  margin: 0;
+  padding-left: var(--space-2xs);
+  max-width: 100%;
+}
+
+.field-exam-subject {
+  width: 100%;
+}
+
+.field-exam-date {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+/* Row of field+error wrappers can wrap as one column on narrow panes. */
+.field-exam-subject-wrap .form-error,
+.field-exam-date-wrap .form-error {
+  margin: 0;
+  padding-left: var(--space-2xs);
+  max-width: 100%;
+}
+
+/* (field chrome comes from the global soft-field treatment in styles.css;
+   .soft-field already sizes to its wrapper) */
+
+/* Segmented Deadline/Exam importance toggle now lives in the shared
+   SlidingToggleComponent — one track, one thumb gliding between options. */
+.exam-add-actions app-sliding-toggle {
+  margin-top: 0;
+}
+
+.exam-add-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+
+.btn-add-exam {
+  margin-top: 0;
+  /* Flat sage like the task maker's add button — readable at rest and,
+     when inactive, still legible instead of a washed-out default. */
+}
+
+/* The calendar suffix button inside a soft field */
+.soft-field-suffix {
+  position: absolute;
+  right: var(--space-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+}
+
+/* ── Native date picker companion ──────────────────────────────────── */
+.date-picker-hidden {
+  position: absolute;
+  width: var(--stroke-thin);
+  height: var(--stroke-thin);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.date-pick-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0 var(--space-2xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  align-self: center;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.date-pick-btn:hover,
+.date-pick-btn:focus-visible {
+  color: var(--color-sage-base);
+}
+
+/* ── Fallback calendar (engines without native showPicker, e.g.
+      JavaFX WebView on desktop) ─────────────────────────────────────── */
+
+.date-fallback-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: transparent;
+}
+
+.date-fallback {
+  position: absolute;
+  top: calc(100% + var(--offset-popup));
+  left: 0;
+  z-index: var(--z-popup);
+  width: var(--width-date-popup);
+  padding: var(--space-xs);
+  background: var(--color-surface, #FAF6F0);
+  border: var(--stroke-thin) solid color-mix(in srgb, var(--color-espresso-dark, #2C221E) 12%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-diffuse-sm);
+}
+
+.date-fallback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-2xs);
+}
+
+.date-fallback-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary, #2C221E);
+}
+
+.date-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-date-cell);
+  height: var(--size-date-cell);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.date-nav-btn:hover {
+  color: var(--color-text-primary, #2C221E);
+  background: color-mix(in srgb, var(--color-espresso-dark, #2C221E) 6%, transparent);
+}
+
+.date-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-3xs);
+  text-align: center;
+}
+
+.date-fallback-wd {
+  font-size: var(--text-weekday);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  padding: var(--space-3xs) 0;
+}
+
+.date-cell {
+  height: var(--size-date-cell);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-xs);
+  color: var(--color-text-primary, #2C221E);
+  cursor: pointer;
+}
+
+.date-cell:hover {
+  background: color-mix(in srgb, var(--color-espresso-dark, #2C221E) 8%, transparent);
+}
+
+.date-cell-muted {
+  color: color-mix(in srgb, var(--color-text-muted, #9A8F86) 55%, transparent);
+  cursor: default;
+}
+
+.date-cell-selected {
+  background: var(--color-sage-base, #6E9E7B);
+  color: #FFFDF9;
+}
+
+/* ── Phones: every row fills the form, so fields, toggle and buttons share
+   one left and one right edge. ── */
+@media (max-width: 767.98px) {
+  /* Own row, so the date field starts at the left edge and its calendar
+     popup stays on screen. */
+  .field-exam-subject-wrap {
+    flex: 1 1 100%;
+  }
+
+  .field-exam-date-wrap {
+    flex: 1 1 var(--width-field-date);
+  }
+
+  .field-exam-time-wrap {
+    flex: 1 1 var(--width-field-time);
+  }
+
+  .exam-add-actions {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  .exam-add-actions app-sliding-toggle {
+    flex: 1;
+  }
+
+  .exam-edit-form app-sliding-toggle {
+    flex: 1 1 100%;
+  }
+
+  .exam-edit-actions {
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--space-xs);
+  }
+
+  .exam-edit-actions .btn-ghost {
+    flex: 1;
+  }
+}

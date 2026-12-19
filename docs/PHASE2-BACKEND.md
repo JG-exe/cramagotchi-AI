@@ -20,12 +20,29 @@ implementation happens in a later phase via the normal `feat/*` workflow.
 
 ## Backend choice
 
-**Ktor (Kotlin) + Postgres, self-hosted** (small VPS, Render, or Fly.io).
+**Ktor (Kotlin) + Postgres, self-hosted on the owner's personal server.**
 
 Why not Supabase/Firebase: DTOs would have to be re-declared in TypeScript and we
 would lose model sharing with the existing KMP module. Ktor lets us put
 `@Serializable` request/response types in a shared module consumed by the web app,
 `androidApp`, and `desktopApp` alike.
+
+Why not Spring Boot (considered): it would work, but Ktor is the cheaper option on a
+personal server — a Ktor service runs in a fraction of the RAM (tens of MB vs. a few
+hundred MB for Spring Boot's application context), starts in ~1s instead of ~10s, and
+shares the exact same Kotlin/`kotlinx.serialization` DTO story. Spring Boot's
+conveniences (DI, Spring Data, actuator) buy nothing here for a handful of endpoints
+and no game logic.
+
+### Deployment
+
+> Superseded: the server uses a SQLite file instead of Postgres. See
+> [DEPLOY-SERVER.md](DEPLOY-SERVER.md).
+
+Same flow as the frontend: a GitHub webhook pushes to the personal server, which
+pulls and rebuilds. The backend ships as a self-contained artifact in that flow
+(fat JAR via the Gradle application/shadow plugin, run as a systemd service, with
+Postgres running on the same box). No cloud PaaS, no Render/Fly.
 
 The server never runs game logic. `CramagotchiEngine` stays client-side, pure, and
 deterministic; the backend is a dumb, mostly-anonymous snapshot store.
@@ -90,8 +107,8 @@ Ktor clients are wired per target (web/Android/desktop) in a thin platform layer
 
 1. `feat/collection-sharing-domain` — KMP snapshot codegen + engine/store support
    (`commonTest` first, human review pause before implementing).
-2. `feat/backend` — Ktor server, schema, endpoints, integration tests; deployment target
-   decided at implementation time (Render default).
+2. `feat/backend` — Ktor server, schema, endpoints, integration tests; deploys to the
+   personal server via the existing GitHub webhook (same flow as the frontend).
 3. `feat/shared-network` — Ktor client module + DTO sharing across all three app targets.
 4. `feat/friends-ui` — Angular compare gallery and friend-code UI.
 

@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readItem, removeItem, writeItem } from '../shared/browser-storage';
 import { deriveFullPalette, isHexColour } from '../shared/colour';
 
 /**
@@ -22,12 +23,8 @@ export class HighlightService {
 
   setBase(hex: string | null): void {
     const value = hex && isHexColour(hex) ? hex.toLowerCase() : null;
-    try {
-      if (value) localStorage.setItem(HIGHLIGHT_STORAGE_KEY, value);
-      else localStorage.removeItem(HIGHLIGHT_STORAGE_KEY);
-    } catch {
-      /* private mode: highlight stays session-only */
-    }
+    if (value) writeItem(HIGHLIGHT_STORAGE_KEY, value);
+    else removeItem(HIGHLIGHT_STORAGE_KEY);
     this.base.set(value);
     if (value) this.writeOverrides(value);
     else this.removeOverrides();
@@ -64,10 +61,6 @@ export const HIGHLIGHT_STORAGE_KEY = 'cramagotchi.highlight';
 export const ACCENT_STYLE_ELEMENT_ID = 'cramagotchi-accent-overrides';
 
 function readStoredBase(): string | null {
-  try {
-    const stored = localStorage.getItem(HIGHLIGHT_STORAGE_KEY);
-    return stored && isHexColour(stored) ? stored.toLowerCase() : null;
-  } catch {
-    return null;
-  }
+  const stored = readItem(HIGHLIGHT_STORAGE_KEY);
+  return stored && isHexColour(stored) ? stored.toLowerCase() : null;
 }

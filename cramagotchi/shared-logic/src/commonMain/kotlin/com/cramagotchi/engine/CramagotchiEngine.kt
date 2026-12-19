@@ -60,17 +60,22 @@ object CramagotchiEngine {
         )
     }
 
-    /** Add a new uncompleted task to the state, with an optional time estimate. */
+    /**
+     * Add a new uncompleted task to the state, with an optional time estimate.
+     * Synced clients pass a globally unique [id]: the [nextId] default is only
+     * unique within one save, so two devices would mint the same one.
+     */
     fun addTask(
         state: AppState,
         title: String,
         weight: TaskWeight,
         now: Double,
         subjectTag: String? = null,
-        estimatedMinutes: Double? = null
+        estimatedMinutes: Double? = null,
+        id: String? = null
     ): AppState {
         val newTask = StudyTask(
-            id = nextId(state),
+            id = id ?: nextId(state),
             title = title,
             subjectTag = subjectTag,
             weight = weight,
@@ -93,7 +98,8 @@ object CramagotchiEngine {
      * A blank/trimmed-empty title keeps the previous value — the engine
      * never corrupts the task. A null or non-positive estimate clears the
      * estimate (the caller sends the complete edit form, so null means
-     * "no estimate", never "leave old value").
+     * "no estimate", never "leave old value"). Synced clients pass
+     * [editedAt] so an older remote edit cannot overwrite this one.
      */
     fun updateTask(
         state: AppState,
@@ -101,7 +107,8 @@ object CramagotchiEngine {
         title: String,
         weight: TaskWeight,
         subjectTag: String? = null,
-        estimatedMinutes: Double? = null
+        estimatedMinutes: Double? = null,
+        editedAt: Double? = null
     ): AppState {
         val taskIndex = state.tasks.indexOfFirst { it.id == taskId }
         if (taskIndex == -1) return state
@@ -117,7 +124,8 @@ object CramagotchiEngine {
             title = trimmedTitle,
             weight = weight,
             subjectTag = cleanTag,
-            estimatedMinutes = safeEstimate
+            estimatedMinutes = safeEstimate,
+            editedAt = editedAt ?: task.editedAt
         )
         return state.copy(tasks = updatedTasks)
     }
@@ -159,11 +167,35 @@ object CramagotchiEngine {
             ) 1.5 else 1.0
         val awardedXp = (task.weight.xpValue * variation * accuracyBonus).roundToInt()
 
+        return completeTaskWithXp(state, taskId, awardedXp, now, hueRng)
+    }
+
+    /**
+     * Apply a task completion whose XP was already decided — the sync path:
+     * the awarding device computed the XP once and every other device replays
+     * the [TaskCompleted] event with the same fixed amount, so all devices
+     * converge. Mirrors [completeTask] exactly (completion stamp, feed cycle
+     * by task weight, evolution, graduation) but without the randomness:
+     * synced callers pass the event's own roll as [hueRng] (see EventRoll).
+     */
+    fun completeTaskWithXp(
+        state: AppState,
+        taskId: String,
+        awardedXp: Int,
+        completedAt: Double,
+        hueRng: Double = 0.5
+    ): AppState {
+        val taskIndex = state.tasks.indexOfFirst { it.id == taskId }
+        if (taskIndex == -1) return state
+
+        val task = state.tasks[taskIndex]
+        if (task.completed) return state
+
         // Mark the task as completed
         val updatedTasks = state.tasks.copyOf()
         updatedTasks[taskIndex] = task.copy(
             completed = true,
-            completedAt = now,
+            completedAt = completedAt,
             awardedXp = awardedXp
         )
 
@@ -171,18 +203,18 @@ object CramagotchiEngine {
         val newXp = state.monster.xp + awardedXp
         val newStage = calculateEvolution(newXp)
 
-        var next = state.copy(
+        val next = state.copy(
             tasks = updatedTasks,
             // The break the task earned: snacks buy a short one, meals a long one.
             monster = feedMonster(
                 state.monster,
                 newXp,
                 newStage,
-                now,
+                completedAt,
                 if (task.weight == TaskWeight.SNACK) SNACK_FEED_CYCLE_MS else MEAL_FEED_CYCLE_MS
             )
         )
-        return graduateIfNeeded(next, now, hueRng)
+        return graduateIfNeeded(next, completedAt, hueRng)
     }
 
     /**
@@ -285,14 +317,8 @@ object CramagotchiEngine {
     }
 
     /** Calculate the correct EvolutionStage for a given XP total. */
-    fun calculateEvolution(xp: Int): EvolutionStage {
-        return when {
-            xp >= 300 -> EvolutionStage.GRADUATED_BEAST
-            xp >= 150 -> EvolutionStage.SCHOLAR
-            xp >= 50 -> EvolutionStage.HATCHLING
-            else -> EvolutionStage.EGG
-        }
-    }
+    fun calculateEvolution(xp: Int): EvolutionStage =
+        EvolutionStage.entries.lastOrNull { xp >= it.minXp } ?: EvolutionStage.EGG
 
     /**
      * Days remaining until the exam (agents.md §5 Should Have), computed by
@@ -350,17 +376,21 @@ object CramagotchiEngine {
             ?.first
     }
 
-    /** Add an exam or deadline to the portfolio, with a unique id. Deadlines are the default kind. */
+    /**
+     * Add an exam or deadline to the portfolio. Deadlines are the default
+     * kind. Synced clients pass a globally unique [id], as for [addTask].
+     */
     fun addExam(
         state: AppState,
         subjectTag: String?,
         dateIso: String,
         now: Double,
         kind: ExamKind = ExamKind.DEADLINE,
-        timeIso: String? = null
+        timeIso: String? = null,
+        id: String? = null
     ): AppState {
         val exam = Exam(
-            id = nextExamId(state),
+            id = id ?: nextExamId(state),
             subjectTag = subjectTag?.trim()?.takeIf { it.isNotEmpty() },
             dateIso = dateIso,
             timeIso = timeIso?.trim()?.takeIf { it.isNotEmpty() },
@@ -379,7 +409,7 @@ object CramagotchiEngine {
      * time and kind. Unknown ids are a no-op. A blank subject clears it; the
      * date is stored verbatim (the UI validates the `YYYY-MM-DD` shape, and
      * the countdown already tolerates an unparseable date by skipping it);
-     * a blank time clears the optional time-of-day.
+     * a blank time clears the optional time-of-day. [editedAt] as in [updateTask].
      */
     fun updateExam(
         state: AppState,
@@ -387,7 +417,8 @@ object CramagotchiEngine {
         subjectTag: String?,
         dateIso: String,
         kind: ExamKind = ExamKind.DEADLINE,
-        timeIso: String? = null
+        timeIso: String? = null,
+        editedAt: Double? = null
     ): AppState {
         val index = state.exams.indexOfFirst { it.id == examId }
         if (index == -1) return state
@@ -396,26 +427,43 @@ object CramagotchiEngine {
             subjectTag = subjectTag?.trim()?.takeIf { it.isNotEmpty() },
             dateIso = dateIso,
             timeIso = timeIso?.trim()?.takeIf { it.isNotEmpty() },
-            kind = kind
+            kind = kind,
+            editedAt = editedAt ?: updated[index].editedAt
         )
         return state.copy(exams = updated)
     }
 
     /* ── Early-finish XP & the collectible roster ─────────────── */
 
+    /**
+     * Whole calendar days from [now] until [exam]; negative once past, null
+     * for an unparsable date. Days change at midnight UTC of [now], so pass a
+     * time shifted by the timezone offset to count in local days.
+     */
+    private fun daysUntil(exam: Exam, now: Double): Int? =
+        isoDaysFromCivil(exam.dateIso)
+            ?.let { (it - kotlin.math.floor(now / MILLIS_PER_DAY)).toInt() }
+
+    /** True once the item's whole day is over (same days as [nearestExamDays]). */
+    fun isPast(exam: Exam, now: Double): Boolean = (daysUntil(exam, now) ?: 0) < 0
+
     /** Base XP for finishing a deadline/exam (a MEAL-sized study milestone). */
     const val BASE_FINISH_XP = 25
+
+    /** A finish after the due day earns 20% of the base. */
+    const val LATE_FINISH_XP = BASE_FINISH_XP / 5
 
     /**
      * Total XP for finishing a dated item, tiered by the whole days still
      * remaining until its date (today-relative, same countdown basis as
      * [nearestExamDays]). The earlier the finish, the bigger the bonus;
-     * on/after the due day there is no bonus (zero punishment — never a
-     * penalty), just the base reward.
+     * the due day itself gives the base reward and later days
+     * [LATE_FINISH_XP]. XP already earned is never taken away.
      */
     fun earlyFinishXp(daysRemaining: Int): Int {
+        if (daysRemaining < 0) return LATE_FINISH_XP
         val bonus = when {
-            daysRemaining <= 0 -> 0
+            daysRemaining == 0 -> 0
             daysRemaining <= 2 -> 10
             daysRemaining <= 6 -> 20
             else -> 35
@@ -439,20 +487,36 @@ object CramagotchiEngine {
         now: Double,
         hueRng: Double = 0.5
     ): AppState {
-        val exam = state.exams.firstOrNull { it.id == examId } ?: return state
-        if (exam.kind == ExamKind.EXAM) return state
-        val todayDay = kotlin.math.floor(now / MILLIS_PER_DAY)
-        val daysRemaining = isoDaysFromCivil(exam.dateIso)
-            ?.let { (it - todayDay).toInt() }
-            ?: 0
-        val newXp = state.monster.xp + earlyFinishXp(daysRemaining)
-        val newStage = calculateEvolution(newXp)
+        val awardedXp = finishExamXp(state, examId, now) ?: return state
+        return finishExamWithXp(state, examId, awardedXp, now, hueRng)
+    }
 
+    /** XP [finishExam] would award right now; null when it would refuse. */
+    fun finishExamXp(state: AppState, examId: String, now: Double): Int? {
+        val exam = state.exams.firstOrNull { it.id == examId } ?: return null
+        if (exam.kind == ExamKind.EXAM) return null
+        return earlyFinishXp(daysUntil(exam, now) ?: 0)
+    }
+
+    /**
+     * Apply a finish whose XP was already decided: the sync path, like
+     * [completeTaskWithXp]. Unknown ids are a no-op, so redelivery never
+     * awards twice.
+     */
+    fun finishExamWithXp(
+        state: AppState,
+        examId: String,
+        awardedXp: Int,
+        finishedAt: Double,
+        hueRng: Double = 0.5
+    ): AppState {
+        if (state.exams.none { it.id == examId }) return state
+        val newXp = state.monster.xp + awardedXp
         val next = state.copy(
             exams = state.exams.filter { it.id != examId },
-            monster = feedMonster(state.monster, newXp, newStage, now)
+            monster = feedMonster(state.monster, newXp, calculateEvolution(newXp), finishedAt)
         )
-        return graduateIfNeeded(next, now, hueRng)
+        return graduateIfNeeded(next, finishedAt, hueRng)
     }
 
     /** Map an rng double to a hue, coerced into [0, 359] (overflow callers can't crash it). */

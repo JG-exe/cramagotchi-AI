@@ -8,10 +8,15 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Cramagotchi"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:theme="@style/Theme.Cramagotchi">
+        <!-- Rotation and resizing keep the running page instead of reloading it.
+             uiMode is left out: a new activity is what hands the WebView the
+             other system theme. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

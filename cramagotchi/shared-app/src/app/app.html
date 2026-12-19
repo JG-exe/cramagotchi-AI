@@ -14,16 +14,41 @@
     </h1>
     <p class="app-tagline">Calm, zero-punishment study sanctuary</p>
     <div class="app-header-controls">
-      <app-highlight-picker class="app-highlight-picker" />
-      <app-theme-toggle class="app-theme-toggle" />
+      <!-- Phones only: reveals the settings below the two buttons. -->
+      <button
+        type="button"
+        class="customize-button"
+        data-testid="customize-button"
+        aria-controls="customize-panel"
+        [attr.aria-expanded]="customizeOpen()"
+        (click)="customizeOpen.set(!customizeOpen())"
+      >
+        Customize
+        <svg class="customize-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 9 L12 15 L18 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <div
+        class="customize-panel"
+        id="customize-panel"
+        data-testid="customize-panel"
+        [class.customize-open]="customizeOpen()"
+      >
+        <div class="customize-content">
+          <app-highlight-picker class="app-highlight-picker" />
+          <app-theme-toggle class="app-theme-toggle" />
+        </div>
+      </div>
+      <!-- Account card (milestone 5): sign in/out + sync status chip -->
+      <app-account-card class="app-account-card" />
     </div>
   </header>
 
-  <!-- View pages: List / Add / Calendar — one recessed track, one thumb
+  <!-- View pages: List / Add / Calendar / Friends — one recessed track, one thumb
        gliding between the pages (same pattern as the Deadline/Exam toggle).
        On mobile the nav sits in a docked bottom bar so it never floats. -->
   <div class="page-nav-dock">
-    <nav class="page-tabs" role="tablist" aria-label="Views" data-testid="page-tabs" (keydown)="onNavKeydown($event)">
+    <nav class="page-tabs" role="tablist" [style.--tab-count]="pages.length" aria-label="Views" data-testid="page-tabs" (keydown)="onNavKeydown($event)">
     <span
       class="page-tab-thumb"
       aria-hidden="true"
@@ -47,6 +72,8 @@
     </nav>
   </div>
 
+  <app-storage-notice />
+
   <main class="app-layout">
     <!-- Study tasks panel: the active view page -->
     <section class="task-panel" data-testid="task-panel">
@@ -66,6 +93,11 @@
         @case ('calendar') {
           <div class="page-view" role="tabpanel" id="page-calendar" aria-labelledby="page-tab-calendar" tabindex="0" data-testid="page-calendar">
             <app-calendar-view />
+          </div>
+        }
+        @case ('friends') {
+          <div class="page-view" role="tabpanel" id="page-friends" aria-labelledby="page-tab-friends" tabindex="0" data-testid="page-friends">
+            <app-friends-panel />
           </div>
         }
       }

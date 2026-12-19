@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
 import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster } from './services/monster-store.service';
-import { isValidIsoDate, formatExamDateDisplay } from './components/exam-portfolio/exam-portfolio.component';
+import { isValidIsoDate, formatExamDateDisplay } from './shared/exam-date';
 
 /**
  * Invalid & edge-case input guards, exercised through the real DOM event

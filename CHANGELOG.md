@@ -5,6 +5,41 @@ All notable changes to Cramagotchi. The format loosely follows
 [Semantic Versioning](https://semver.org/). Releases reach `main` through
 review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 
+## [3.4.0] — Accounts, sync, friends and a new phone layout
+
+**Android may be unstable:** this version builds and passes its unit tests,
+but has not been run on a device yet.
+
+### Added
+- **Accounts and sync (optional)** — sign in to keep progress the same on
+  every device; changes made offline are sent on reconnect. If both the
+  account and the device have progress, you choose which to keep.
+- **Friends** — share your monster collection with a friend code.
+- **Sync server** — Ktor with SQLite, rate limits, live updates and a health
+  check. See `docs/DEPLOY-SERVER.md`. The app works locally without it.
+- **Notices** when the server is unavailable or progress cannot be saved on
+  the device.
+- **Overdue deadlines** are highlighted and listed first.
+
+### Changed
+- A deadline finished after its day gives 5 XP instead of 25.
+- Past exams are hidden from midnight, and days follow the device's local
+  time instead of UTC.
+- The countdown says "Today" when the next item is today, and shows the
+  number of overdue deadlines when nothing else is coming.
+- The account is a small header button that opens a popup.
+- Phones: navigation stays at the bottom; colours and theme open from a
+  Customize button.
+
+### Fixed
+- Phone pages were wider than the screen.
+- Desktop and web share the same layout and fonts.
+- Synced devices could give the same graduated monster a different colour or
+  pose. Monsters that already differ stay that way.
+- Android opened a page that is not in the app (not yet confirmed on a
+  device).
+- Android `versionCode` 8, `versionName` 3.4.0.
+
 ## [3.3.0] — Highlight colour picker
 
 ### Added

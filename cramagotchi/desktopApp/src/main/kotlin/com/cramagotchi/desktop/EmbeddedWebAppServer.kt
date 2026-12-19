@@ -3,9 +3,11 @@ package com.cramagotchi.desktop
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.io.File
+import java.net.BindException
 import java.net.InetSocketAddress
 import java.nio.file.Files
 import java.util.concurrent.Executors
+import java.util.logging.Logger
 
 /**
  * Serves the bundled Angular web app (extracted from classpath resources)
@@ -47,16 +49,33 @@ class EmbeddedWebAppServer private constructor(
     companion object {
         private const val RESOURCE_ROOT = "/webapp"
 
+        /**
+         * Fixed, because localStorage (the whole save) belongs to the origin
+         * and the port is part of it. Changing this orphans every save.
+         */
+        private const val PREFERRED_PORT = 41763
+
         fun start(): EmbeddedWebAppServer {
             val rootDir = Files.createTempDirectory("cramagotchi-webapp").toFile()
             extractResources(rootDir)
 
-            val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+            val server = try {
+                bind(PREFERRED_PORT)
+            } catch (_: BindException) {
+                // Taken by another program or a second window: still open, but
+                // on an origin that cannot see the usual save.
+                Logger.getLogger("cramagotchi.desktop")
+                    .warning("Port $PREFERRED_PORT is taken; this session cannot see the saved progress.")
+                bind(0)
+            }
             server.createContext("/", EmbeddedWebAppServer(server, rootDir).Handler())
             server.executor = Executors.newFixedThreadPool(2)
             server.start()
             return EmbeddedWebAppServer(server, rootDir)
         }
+
+        private fun bind(port: Int): HttpServer =
+            HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
 
         private fun extractResources(targetDir: File) {
             val names = EmbeddedWebAppServer::class.java.getResourceAsStream("$RESOURCE_ROOT/files.txt")
@@ -82,6 +101,7 @@ class EmbeddedWebAppServer private constructor(
             "ico" -> "image/x-icon"
             "svg" -> "image/svg+xml"
             "png" -> "image/png"
+            "ttf" -> "font/ttf"
             "woff2" -> "font/woff2"
             else -> "application/octet-stream"
         }

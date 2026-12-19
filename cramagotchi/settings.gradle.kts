@@ -25,5 +25,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "cramagotchi"
 include(":shared-logic")
+include(":server")
 include(":desktopApp")
 include(":androidApp")

@@ -14,9 +14,9 @@ import kotlin.test.assertTrue
  *    portfolio (like removeExam) AND feeds the monster the awarded XP.
  *  - EXAM-kind entries are NEVER finishable — the exam day is its own
  *    milestone — so finishing one is a no-op; only plain deadlines finish.
- *  - `earlyFinishXp(daysRemaining)` = base 25 + tier bonus: 0 bonus on/after
- *    the due day (days <= 0), +10 at 1–2 days, +20 at 3–6 days, +35 at ≥7
- *    days. Never negative, no punishment for finishing late.
+ *  - `earlyFinishXp(daysRemaining)` = base 25 + tier bonus: no bonus on the
+ *    due day, +10 at 1–2 days, +20 at 3–6 days, +35 at ≥7 days. After the
+ *    due day it is 20% of the base: 5. Never zero, never negative.
  *  - Finishing feeds the monster exactly like completing a task: EATING
  *    3 s → SLEEPING 25 min; while SLEEPING the XP queues without resetting
  *    the sleep timer.
@@ -39,9 +39,14 @@ class FinishExamTest {
     // ── pure tier function ───────────────────────────────────
 
     @Test
-    fun testEarlyFinishXpBaseIsTheFloor() {
+    fun testFinishXpOnTheDueDayIsTheBase() {
         assertEquals(25, CramagotchiEngine.earlyFinishXp(0))
-        assertEquals(25, CramagotchiEngine.earlyFinishXp(-3))
+    }
+
+    @Test
+    fun testLateFinishXpIsAFifthOfTheBaseHoweverLate() {
+        assertEquals(5, CramagotchiEngine.earlyFinishXp(-1))
+        assertEquals(5, CramagotchiEngine.earlyFinishXp(-300))
     }
 
     @Test
@@ -65,10 +70,22 @@ class FinishExamTest {
     }
 
     @Test
-    fun testFinishAfterDueDayAlsoAwardsBaseOnly() {
-        val state = stateWithExamAt("2026-11-27")
+    fun testFinishAfterDueDayAwardsAFifthAndStillFeeds() {
+        val state = stateWithExamAt("2026-11-30")
         val finished = CramagotchiEngine.finishExam(state, state.exams[0].id, dec1)
-        assertEquals(25, finished.monster.xp)
+        assertEquals(5, finished.monster.xp)
+        assertEquals(0, finished.exams.size)
+        assertEquals(MonsterStatus.EATING, finished.monster.status)
+    }
+
+    @Test
+    fun testAnItemIsPastOnlyOnceItsWholeDayIsOver() {
+        fun isPast(dateIso: String) =
+            CramagotchiEngine.isPast(stateWithExamAt(dateIso).exams[0], dec1)
+        assertEquals(true, isPast("2026-11-30"))
+        assertEquals(false, isPast("2026-12-01"))
+        assertEquals(false, isPast("2026-12-02"))
+        assertEquals(false, isPast("not a date"))
     }
 
     @Test

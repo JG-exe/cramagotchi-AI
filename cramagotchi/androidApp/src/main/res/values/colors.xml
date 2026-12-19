@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as THEME_COLOR in the web app's theme.service.ts. -->
+    <color name="page_light">#FAF6F0</color>
+    <color name="page_dark">#221A15</color>
+    <color name="page_background">@color/page_light</color>
+</resources>

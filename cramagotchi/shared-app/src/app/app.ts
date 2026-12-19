@@ -1,29 +1,36 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MonsterStoreService } from './services/monster-store.service';
+import { StorageNoticeComponent } from './components/storage-notice/storage-notice.component';
 import { ExamPortfolioComponent } from './components/exam-portfolio/exam-portfolio.component';
 import { TaskQueueComponent } from './components/task-queue/task-queue.component';
 import { MonsterSanctuaryComponent } from './components/monster-sanctuary/monster-sanctuary.component';
 import { CalendarViewComponent } from './components/calendar-view/calendar-view.component';
+import { FriendsPanelComponent } from './components/friends-panel/friends-panel.component';
 import { ThemeToggleComponent } from './shared/theme-toggle.component';
 import { HighlightPickerComponent } from './shared/highlight-picker.component';
+import { AccountCardComponent } from './components/account-card/account-card.component';
 
-/** The three view pages the header tabs switch between. */
-export type ViewPage = 'list' | 'add' | 'calendar';
+/** The four view pages the header tabs switch between. */
+export type ViewPage = 'list' | 'add' | 'calendar' | 'friends';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, ThemeToggleComponent, HighlightPickerComponent],
+  imports: [StorageNoticeComponent, ExamPortfolioComponent, TaskQueueComponent, MonsterSanctuaryComponent, CalendarViewComponent, FriendsPanelComponent, ThemeToggleComponent, HighlightPickerComponent, AccountCardComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  /** Phones: whether the colour and theme settings are showing. */
+  readonly customizeOpen = signal(false);
+
   readonly store = inject(MonsterStoreService);
 
   readonly pages: { id: ViewPage; label: string }[] = [
     { id: 'list', label: 'List' },
     { id: 'add', label: 'Add' },
     { id: 'calendar', label: 'Calendar' },
+    { id: 'friends', label: 'Friends' },
   ];
 
   /** Active view page — List on boot. */

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { signal, computed } from '@angular/core';
 import { App } from './app';
 import { MonsterStoreService, MonsterState, StudyTask, ExamRef, CollectedMonster, xpProgressFor } from './services/monster-store.service';
-import { subjectHue } from './components/task-queue/task-queue.component';
+import { subjectHue } from './shared/subject-hue';
 
 /**
  * TDD Test Suite for the Angular App component.
@@ -12,7 +12,7 @@ import { subjectHue } from './components/task-queue/task-queue.component';
  */
 
 /** Test ids for the view-page tab bar and page containers. */
-const PAGE_TABS = ['list', 'add', 'calendar'] as const;
+const PAGE_TABS = ['list', 'add', 'calendar', 'friends'] as const;
 type ViewPage = (typeof PAGE_TABS)[number];
 
 /** Navigates the rendered App to a view page by clicking its tab. */
@@ -805,17 +805,18 @@ function makeExam(id: string, days: number, subjectTag?: string): ExamRef {
   return { id, subjectTag, dateIso: isoDaysFromNow(days) };
 }
 
-// ── View pages: List / Add / Calendar ─────────────────────
+// ── View pages: List / Add / Calendar / Friends ────────────
 
 /**
- * TDD Test Suite for the three-page view split.
+ * TDD Test Suite for the four-page view split.
  * Written FIRST — must be reviewed before implementation.
  *
  * Contract under test:
- * - A tab bar offers List, Add and Calendar; List is active on boot.
+ * - A tab bar offers List, Add, Calendar and Friends; List is active on boot.
  * - List page: deadline chips + study queue + devoured history, no add forms.
  * - Add page: the task form and the deadline/exam form, no lists.
  * - Calendar page: the month-grid calendar of deadlines and exams.
+ * - Friends page: the friends panel (identity card or register prompt).
  * - The monster sanctuary stays visible on every page.
  */
 describe('App (view pages)', () => {
@@ -887,6 +888,22 @@ describe('App (view pages)', () => {
     expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
   });
 
+  it('shows the Friends page with the friends panel and no queues or forms', () => {
+    const compiled = renderOn('friends');
+
+    expect(compiled.querySelector('[data-testid="page-friends"]')).toBeTruthy();
+    // The panel mounts; depending on this device's registration state it
+    // shows either the create-code prompt or the my-code card.
+    expect(compiled.querySelector('app-friends-panel')).toBeTruthy();
+    const identity =
+      compiled.querySelector('[data-testid="register-prompt"]') ??
+      compiled.querySelector('[data-testid="my-code"]');
+    expect(identity).toBeTruthy();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="task-form"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-form"]')).toBeNull();
+  });
+
   it('keeps the monster sanctuary visible on every page', () => {
     for (const page of PAGE_TABS) {
       const compiled = renderOn(page);
@@ -953,6 +970,10 @@ describe('App (view pages)', () => {
     fixture.detectChanges();
     expect(thumb.style.transform).toBe('translateX(200%)');
 
+    (compiled.querySelector('[data-testid="page-tab-friends"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(thumb.style.transform).toBe('translateX(300%)');
+
     (compiled.querySelector('[data-testid="page-tab-list"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(thumb.style.transform).toBe('translateX(0%)');
@@ -989,10 +1010,30 @@ describe('App (view pages)', () => {
     expect(document.activeElement).toBe(compiled.querySelector('[data-testid="page-tab-add"]'));
   });
 
+  it('draws no empty card on the List page when there are no deadlines', () => {
+    mockStore.exams.set([]);
+    const compiled = render();
+    expect(compiled.querySelector('[data-testid="exams-list"]')).toBeNull();
+    expect(compiled.querySelector('[data-testid="exam-countdown"]')).toBeTruthy();
+    expect(compiled.querySelector('.exam-card')).toBeNull();
+
+    // The Add page still needs the card for its form.
+    expect(renderOn('add').querySelector('.exam-card [data-testid="exam-form"]')).toBeTruthy();
+  });
+
+  it('lays the nav out in exactly one column per tab, so no tab wraps', () => {
+    const compiled = render();
+    const nav = compiled.querySelector('[data-testid="page-tabs"]') as HTMLElement;
+
+    const tabs = nav.querySelectorAll('.page-tab').length;
+    expect(tabs).toBe(4);
+    expect(nav.style.getPropertyValue('--tab-count')).toBe(String(tabs));
+  });
+
   it('keeps every page tab a real button above the thumb, inside the dock', () => {    const compiled = render();
 
     const tabs = compiled.querySelectorAll('.page-tabs .page-tab');
-    expect(tabs.length).toBe(3);
+    expect(tabs.length).toBe(4);
     for (const tab of Array.from(tabs)) {
       expect((tab as HTMLButtonElement).tagName).toBe('BUTTON');
     }

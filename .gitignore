@@ -19,6 +19,11 @@ node_modules/
 .angular/
 **/dist/
 
+# Local sync server database
+*.db
+*.db-shm
+*.db-wal
+
 # IDE
 .idea/
 *.iml

@@ -265,3 +265,25 @@ optgroup {
   color: #A35D45;
   color: color-mix(in srgb, var(--color-status-hungry) 70%, var(--color-espresso-dark));
 }
+
+/* ── Phones ────────────────────────────────────────────────────────── */
+@media (max-width: 767.98px) {
+  /* Focused fields scroll to above the docked nav, not under it. */
+  html {
+    scroll-padding-bottom: var(--nav-dock-clearance);
+  }
+
+  /* iOS zooms the page in when a focused field's text is under 16px, which
+     leaves the page wider than the screen. */
+  .soft-field-input {
+    font-size: var(--text-base);
+  }
+}
+
+/* The account popup covers the page on phones: nothing behind it scrolls. */
+@media (max-width: 767.98px) {
+  html.account-open,
+  html.account-open body {
+    overflow: hidden;
+  }
+}
