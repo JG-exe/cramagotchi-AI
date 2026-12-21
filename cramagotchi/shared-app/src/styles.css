@@ -15,6 +15,23 @@
 
 html {
   color-scheme: light;
+  /* No grey/blue flash over whatever is tapped on mobile: every control
+     already has its own pressed/active look. Keyboard focus rings
+     (:focus-visible) are untouched. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Controls behave like app buttons, not web text: a long press neither
+   selects the label nor opens the link/callout menu. Not on <label>:
+   soft fields wrap their <input> in one, and iOS Safari can refuse typing
+   into an input under user-select: none. */
+button,
+a,
+[role="tab"],
+[role="button"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
