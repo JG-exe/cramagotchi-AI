@@ -5,6 +5,20 @@ All notable changes to Cramagotchi. The format loosely follows
 [Semantic Versioning](https://semver.org/). Releases reach `main` through
 review-gated pull requests from `dev`; every release gets a `vX.Y.Z` tag.
 
+## [3.5.0] — Install as an app on phones
+
+### Added
+- **Install on your phone** — the web app can be added to the home screen
+  on Android ("Install app") and iOS ("Add to Home Screen"). It then opens
+  like an app, without the address bar or browser toolbar, with its own
+  egg icon and name. Android offers this only when the site is served over
+  HTTPS. The installed app still needs a connection to load.
+
+### Fixed
+- Phones: tapping the navigation or a button no longer flashes a grey/blue
+  highlight, and a long press no longer selects the button's text.
+- Android `versionCode` 9, `versionName` 3.5.0.
+
 ## [3.4.0] — Accounts, sync, friends and a new phone layout
 
 **Android may be unstable:** this version builds and passes its unit tests,
