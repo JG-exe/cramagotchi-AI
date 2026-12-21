@@ -7,7 +7,7 @@ little randomness — and never take anything away from the player.
 
 This project explores agentic development.
 
-Latest release: **v3.4.0** (`main`). Development happens on `dev` and reaches
+Latest release: **v3.5.0** (`main`). Development happens on `dev` and reaches
 `main` through review-gated pull requests. New versions on `main` trigger a
 deploy webhook that updates the live site automatically.
 
@@ -82,6 +82,7 @@ npx ng test --watch=false          # Angular vitest suites
 - Monster art & motion: single line-art SVG system (per-stage body symbols + status faces) with grounded, shared animations.
 - Feeding state machine: completing a task triggers EATING, then a 25-minute SLEEPING focus lock ("Digesting peacefully..."), then IDLE. XP never decays and hunger never kills anything.
 - Calendar page: every deadline and exam on a month grid.
+- Installable on phones: add the web app to the home screen (Android "Install app", iOS "Add to Home Screen") and it opens like an app, without browser bars.
 - Accounts and sync (optional, needs the sync server): sign in to keep progress the same on every device, with offline changes sent on reconnect. Friends can share their collection with a friend code.
 - Evolution at 50/150/300 XP: EGG → HATCHLING → SCHOLAR → GRADUATED_BEAST.
 

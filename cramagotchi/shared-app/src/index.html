@@ -23,6 +23,20 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Installable web app: opened from the home screen it runs standalone,
+       with no browser address bar or toolbar (Android via the manifest,
+       iOS via the apple-* tags, which Safari reads instead). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="application-name" content="Cramagotchi">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cramagotchi">
+  <!-- "default" keeps the clock readable on the light theme; the page's
+       safe-area padding already clears the status bar. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 </head>
 <body>
   <app-root></app-root>
