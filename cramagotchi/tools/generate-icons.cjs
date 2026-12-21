@@ -14,6 +14,9 @@
 // Outputs:
 //   shared-app/public/favicon.ico        16/32/48 px, egg on rounded cream card
 //   androidApp/src/main/res/mipmap-*/ic_launcher.png   48..192 px, egg on transparency
+//   shared-app/public/icons/icon-{192,512}.png          PWA "any" icons, rounded cream card
+//   shared-app/public/icons/icon-maskable-512.png       PWA maskable, full-bleed cream square
+//   shared-app/public/icons/apple-touch-icon.png        180 px iOS home-screen icon, opaque square
 //
 // NOTE: shared-app/public/favicon.svg (the primary page icon) and the inline
 // egg in monster-sanctuary.component.html are hand-maintained; keep the path
@@ -26,6 +29,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const FAVICON_OUT = path.join(ROOT, 'shared-app', 'public', 'favicon.ico');
+const PWA_DIR = path.join(ROOT, 'shared-app', 'public', 'icons');
 const MIPMAP_SIZES = { 'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192 };
 
 const CARD = [250, 246, 240];   // #FAF6F0 rounded card (favicon backdrop)
@@ -74,14 +78,19 @@ function distSeg(px, py, ax, ay, bx, by) {
 // One coverage sample at 220-viewBox coordinates -------------------------------
 // opts.card  — paint the rounded cream card backdrop (favicon) or stay
 //              transparent outside the egg (launcher mipmap)
+//              'square' paints a full-bleed opaque square (the OS applies
+//              its own mask: iOS home screen, Android maskable icons)
 // opts.zoom  — zoom about the egg's centre (launchers want a fuller egg)
 function sample(u, v, { card = true, zoom = 1 } = {}) {
-  if (card) {
+  if (card === true) {
     const R = 48;
     const cx = Math.max(R, Math.min(220 - R, u)), cy = Math.max(R, Math.min(220 - R, v));
     if (Math.hypot(u - cx, v - cy) > R) return [0, 0, 0, 0];
   }
   let color = CARD, alpha = card ? 1 : 0;
+  // Everything below lives inside the egg's box (+ stroke): skip it outside,
+  // which keeps the 512 px renders fast.
+  if (u < 58 || u > 162 || v < 49 || v > 175) return [...color, alpha];
   if (pointInPoly(u, v, eggPoly)) { color = FILL; alpha = 1; }
   for (const [sx, sy, sr] of speckles) {
     if (Math.hypot(u - sx, v - sy) <= sr) {
@@ -193,6 +202,20 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     const out = path.join(dir, 'ic_launcher.png');
     fs.writeFileSync(out, encodePng(render(size, { card: false, zoom: 1.5 }), size));
+    console.log('wrote', out, fs.statSync(out).size, 'bytes');
+  }
+  fs.mkdirSync(PWA_DIR, { recursive: true });
+  const pwaIcons = [
+    ['icon-192.png', 192, { card: true, zoom: 1.15 }],
+    ['icon-512.png', 512, { card: true, zoom: 1.15 }],
+    // Maskable safe zone is the centre circle of 80% diameter: zoom 1.3
+    // keeps the egg (max ~58 units from centre) inside its 88-unit radius.
+    ['icon-maskable-512.png', 512, { card: 'square', zoom: 1.3 }],
+    ['apple-touch-icon.png', 180, { card: 'square', zoom: 1.3 }],
+  ];
+  for (const [name, size, opts] of pwaIcons) {
+    const out = path.join(PWA_DIR, name);
+    fs.writeFileSync(out, encodePng(render(size, opts), size));
     console.log('wrote', out, fs.statSync(out).size, 'bytes');
   }
   if (process.argv.includes('--preview')) {
